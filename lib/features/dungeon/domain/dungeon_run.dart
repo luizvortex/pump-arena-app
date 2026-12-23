@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../../combat/domain/combat_engine.dart';
 import '../../combat/domain/enemy.dart';
+import '../../combat/domain/hunter_health.dart';
 import '../../combat/domain/hunter_power.dart';
 import '../../pose/domain/exercise.dart';
 import 'dungeon.dart';
@@ -16,6 +17,9 @@ enum RunPhase {
 
   /// O inimigo está caindo.
   cleared,
+
+  /// O Caçador ficou sem vida.
+  fallen,
 }
 
 /// Situação de um andar em um instante.
@@ -29,6 +33,10 @@ class DungeonState {
     required this.battle,
     required this.previousHits,
     required this.completed,
+    required this.health,
+    required this.strikes,
+    this.attackIn,
+    this.lost = false,
   });
 
   final Dungeon dungeon;
@@ -43,6 +51,19 @@ class DungeonState {
   /// Golpes nos inimigos anteriores desta sessão.
   final List<Hit> previousHits;
   final bool completed;
+
+  final HunterHealth health;
+
+  /// Dano de cada golpe recebido neste andar.
+  final List<double> strikes;
+
+  /// Segundos até o próximo golpe do inimigo; nulo se ele não pode atacar.
+  final int? attackIn;
+
+  /// O Caçador caiu. Os inimigos já derrotados continuam derrotados.
+  final bool lost;
+
+  bool get finished => completed || lost;
 
   DungeonFloor get floor => dungeon.floors[floorIndex];
   Enemy get enemy => battle.enemy;
@@ -79,6 +100,13 @@ class DungeonRun {
     ];
   }
 
+  /// A queda do Caçador antes do resultado.
+  static const fallenTime = Duration(milliseconds: 2200);
+
+  /// Maior intervalo entre dois quadros que ainda conta como tempo parado.
+  /// Além disso a câmera estava fechada, e ninguém é atacado.
+  static const _maxStep = Duration(seconds: 1);
+
   static const switchTime = Duration(milliseconds: 6000);
   static const introTime = Duration(milliseconds: 3500);
 
@@ -97,6 +125,16 @@ class DungeonRun {
   /// Repetições feitas enquanto o inimigo caía; atingem o próximo.
   final List<double> _queued = [];
 
+  late HunterHealth _health = HunterHealth.full(power);
+  final List<double> _strikes = [];
+
+  /// Tempo de luta desde a última repetição ou o último golpe recebido.
+  Duration _idle = Duration.zero;
+
+  /// O inimigo só ataca depois da primeira repetição: antes dela a pessoa
+  /// ainda está se posicionando.
+  bool _engaged = false;
+
   late CombatEngine _engine;
 
   /// Índice do primeiro inimigo depois de cada grupo.
@@ -107,6 +145,7 @@ class DungeonRun {
   Duration? _phaseStart;
   Duration _now = Duration.zero;
   bool _completed = false;
+  bool _lost = false;
 
   List<Enemy> get _enemies => dungeon.floors[floorIndex].enemies;
   bool get _isLast => _enemyIndex == _enemies.length - 1;
@@ -118,13 +157,14 @@ class DungeonRun {
   Exercise get exercise => _engine.stateAt(_now).exercise;
 
   bool get acceptsReps => switch (_phase) {
-    RunPhase.intro || RunPhase.switching => false,
+    RunPhase.intro || RunPhase.switching || RunPhase.fallen => false,
     RunPhase.fighting => true,
     RunPhase.cleared => _nextEntersNow,
   };
 
   /// Avança o relógio; chamar a cada quadro.
   void update(Duration now) {
+    final step = now - _now;
     _now = now;
     final elapsed = now - (_phaseStart ??= now);
     switch (_phase) {
@@ -134,9 +174,24 @@ class DungeonRun {
         if (elapsed >= switchTime) _fight();
       case RunPhase.fighting:
         _engine.update(now);
+        _threaten(step);
       case RunPhase.cleared:
         if (elapsed >= (_isLast ? finalClearedTime : clearedTime)) _next();
+      case RunPhase.fallen:
+        if (elapsed >= fallenTime) _lost = true;
     }
+  }
+
+  /// O inimigo golpeia quem fica parado.
+  void _threaten(Duration step) {
+    if (!_engaged || step > _maxStep) return;
+    _idle += step;
+    if (_idle < _engine.window) return;
+    _idle = Duration.zero;
+    final before = _health.current;
+    _health = _health.hurt(_engine.enemy.attack * (1 - power.defense));
+    _strikes.add(before - _health.current);
+    if (_health.isEmpty) _enter(RunPhase.fallen);
   }
 
   void attack(double amplitude) {
@@ -145,11 +200,14 @@ class DungeonRun {
       _queued.add(amplitude);
       return;
     }
+    _engaged = true;
+    _idle = Duration.zero;
     final before = exercise;
     _engine.attack(amplitude, _now);
     final battle = _engine.stateAt(_now);
     if (battle.defeated) {
       _combo = battle.combo;
+      _health = _health.rest();
       _enter(RunPhase.cleared);
     } else if (battle.exercise != before) {
       _combo = battle.combo;
@@ -165,6 +223,7 @@ class DungeonRun {
   void _fight() {
     // A troca de inimigo não quebra o combo.
     _engine.resumeCombo(_combo, _now);
+    _idle = Duration.zero;
     _enter(RunPhase.fighting);
     final queued = [..._queued];
     _queued.clear();
@@ -190,6 +249,10 @@ class DungeonRun {
     }
   }
 
+  int? get _attackIn => _engaged && _phase == RunPhase.fighting
+      ? ((_engine.window - _idle).inMilliseconds / 1000).ceil()
+      : null;
+
   DungeonState get state => DungeonState(
     dungeon: dungeon,
     floorIndex: floorIndex,
@@ -202,5 +265,9 @@ class DungeonRun {
     battle: _engine.stateAt(_now),
     previousHits: List.unmodifiable(_previousHits),
     completed: _completed,
+    health: _health,
+    strikes: List.unmodifiable(_strikes),
+    attackIn: _attackIn,
+    lost: _lost,
   );
 }

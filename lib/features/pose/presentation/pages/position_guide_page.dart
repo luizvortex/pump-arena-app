@@ -177,6 +177,14 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
                     title: 'Capriche na luz',
                     text: 'Ambiente escuro atrapalha a contagem.',
                   ),
+                  if (widget.dungeon != null)
+                    const _Tip(
+                      icon: Icons.favorite_border,
+                      title: 'Parado, você apanha',
+                      text:
+                          'O inimigo ataca a cada 5 segundos sem repetição. '
+                          'Para descansar, saia: o que você derrotou fica salvo.',
+                    ),
                 ],
               ),
             ),

@@ -21,12 +21,12 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
 |---|---|
 | História, registro, avatar e sorteio de classe | ✅ Pronto; falta testar a leitura do rosto em celular |
 | Câmera e contagem dos três exercícios | ✅ Pronto; **nunca calibrado em celular** |
-| Três dungeons, 15 andares, 76 inimigos | ✅ Pronto; os inimigos ainda não atacam |
+| Três dungeons, 15 andares, 76 inimigos | ✅ Pronto; os inimigos atacam quem para |
 | XP, nível, atributos, sequência | ✅ Pronto |
 | Missões, rotina, tarefas, baús e ouro | ✅ Pronto; faltam lembretes, e o ouro não compra nada |
 | Alimentação com foto do prato | ✅ Pronto; falta testar com comida de verdade |
 | Itens, forja e mercado | Só o desenho das telas, com itens de exemplo |
-| Rank | Não existe; a carta mostra "ainda não revelado" |
+| Rank | Regra decidida (seção 3.1); falta construir |
 | Conta e nuvem | Não existe: apagar o app ou trocar de celular perde tudo |
 | Efeito da classe na luta | Não existe: a classe muda só o visual |
 | Cobrança da troca de classe | Não existe; o botão mostra o preço |
@@ -37,13 +37,12 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
    limite de 3 andares por dia vence os 15 em 5 dias de treino. Depois, só resta repetir.
 2. **Dá para subir sem treinar.** Só marcando água, comida, sono e tarefas, a pessoa passa
    do nível 28 em um ano, e cada nível dá pontos de Força. Isso contraria o princípio 1.
-3. **A luta não tem risco.** Sem ataque inimigo não há como perder, e Resistência e
-   Vitalidade não servem para nada.
+3. ~~A luta não tem risco.~~ Resolvido: os inimigos atacam (seção 5.3).
 4. **A classe não faz diferença**, mas trocar de novo está anunciado por R$ 4,99.
 5. **A vitória mostra um item que a pessoa não recebe.** Está avisado como exemplo, mas
    precisa sair antes de publicar.
-6. **O rank tem duas ideias em conflito:** subir com o nível (seção 3.1) ou ser revelado
-   conforme o primeiro treino (decisão 4 da seção 12).
+6. ~~O rank tinha duas ideias em conflito.~~ Decidido: todos começam no E e o nível faz o
+   rank subir (seção 3.1).
 
 ---
 
@@ -93,7 +92,7 @@ Como a história conversa com o jogo:
 | Torre do outro mundo | Os andares de cada dungeon |
 | Só volta quem conclui a torre | Sair no meio é **descansar no andar** 💡: o Caçador continua lá dentro e retoma de onde parou |
 | O Sistema dá a classe | Sorteio no primeiro acesso (seção 3.3) |
-| O Sistema mostra o rank | Revelado mais adiante; quando e como ainda é decisão sua |
+| O Sistema mostra o rank | Revelado ao cumprir as missões iniciais (seção 3.1) 🎯 |
 
 ## 1.3 Princípios
 
@@ -208,7 +207,12 @@ simulado com as regras reais de hoje, para quem treina 4 dias por semana (50 rep
 | **Nunca treina, só marca** | **nível 9** | **15** | **28** |
 | Treina 6x no limite e cumpre tudo | nível 18 | 28 | 52 |
 
-Subir de rank exige também vencer uma **Prova de Rank**: uma dungeon solo.
+**Decidido** 🎯
+
+- Todos começam no **rank E**, e é o **nível** que faz o rank subir. Não há prova em dungeon:
+  as masmorras são só uma das atividades do app.
+- O rank fica escondido até a pessoa jogar um pouco e cumprir as **missões iniciais**. A lista
+  delas ainda será definida.
 
 ## 3.2 Atributos 💡
 
@@ -218,7 +222,7 @@ Cada atributo cresce com o que você faz de verdade:
 |---|---|---|
 | Força | Flexão | Dano |
 | Agilidade | Agachamento, passos | Tempo da janela de combo |
-| Resistência | Abdominal, constância semanal | Defesa |
+| Resistência | Abdominal, constância semanal | Menos dano recebido |
 | Vitalidade | Sono, água, alimentação | Vida máxima |
 | Foco | Tarefas do dia, horários cumpridos | Chance de crítico |
 
@@ -237,13 +241,14 @@ efeito = máximo × pontos ÷ (pontos + 150)
 | Força: dano | 20% | 0,39% | 3,33% | 10% |
 | Foco: chance de crítico | 5% | 0,10% | 0,83% | 2,5% |
 | Agilidade: tempo de combo | 2 s | 0,04 s | 0,33 s | 1 s |
+| Resistência: defesa | 20% | 0,39% | 3,33% | 10% |
+| Vitalidade: vida | 20 | 0,4 | 3,3 | 10 |
 
 - Caverna inteira, em média, a 60% de amplitude: 78 repetições sem bônus, 75 com 30 pontos
   em Força e em Foco, 70 com 150 em cada. A vida dos inimigos não precisou mudar.
 - Repetição com 80% de amplitude sempre bate mais que uma de 40% com Força no máximo.
 - O valor inicial da classe **não** conta, só o que foi conquistado. Assim nenhuma classe
   sai na frente, e o sorteio pago não compra força.
-- Resistência e Vitalidade esperam os inimigos atacarem (seção 5.3).
 
 ## 3.3 Classes
 
@@ -449,7 +454,7 @@ Esta tabela substitui a da seção 6.2 do documento 1.0.
 - Slime (40 de vida), Slime Duplo (52) e Slime de Espinhos (66). A vida é maior porque
   o agachamento causa mais dano.
 - **O Slime Rei tem 180 de vida em três partes iguais:** agachamento, abdominal e
-  flexão, com 6 segundos em cada troca. Parado, recupera 3 por segundo.
+  flexão, com 6 segundos em cada troca. Parado, recupera 1 por segundo.
 - Abertura própria: um slime cai do teto, salta na câmera e estoura em gosma.
 - O portal abre ao conquistar a Cripta. Depois, passa a exigir também o rank C.
 
@@ -481,11 +486,43 @@ dungeon calculada para exigir um total de repetições, e não de vida:
 
 O item ajuda a vencer com folga, causar números maiores e enfrentar o rank acima.
 
-## 5.3 O inimigo ataca 💡
+## 5.3 O inimigo ataca ✅ 🎯
 
-O documento 1.0 dá vida ao jogador, mas não diz como ele a perde. Proposta: a cada 5 s
-sem repetição, o inimigo ataca. Ritmo constante é a defesa. Perder toda a vida encerra a
-dungeon com metade do XP e sem item. O tempo de respiro entre os inimigos nunca conta.
+Ritmo constante é a defesa. Quem fica 5 segundos sem repetição leva um golpe, e outro a cada
+5 segundos parado.
+
+| Regra 💡 | Valor |
+|---|---|
+| Vida do Caçador | 100, sempre cheia ao entrar no andar |
+| Fôlego | +10 de vida a cada inimigo derrotado |
+| Resistência | Até 20% menos dano recebido (30 pontos: 3,33%) |
+| Vitalidade | Até 20 de vida a mais (30 pontos: 3,3) |
+| Agilidade | O tempo a mais de combo também adia o golpe |
+
+| Inimigos | Dano por golpe | Chefe |
+|---|---|---|
+| Goblins | 3 a 6 | 7 |
+| Esqueletos | 4 a 6 | 7 |
+| Slimes | 4 a 6 | 5, porque a luta é a mais longa |
+
+- **Começa só depois da primeira repetição**, para dar tempo de se posicionar. Apresentações,
+  troca de exercício, queda de inimigo e câmera fechada não contam como tempo parado.
+- **Cair não castiga.** Os inimigos derrotados continuam derrotados e as repetições rendem XP
+  por inteiro; só não há prêmio de andar vencido. A proposta antiga, de cortar metade do XP,
+  saiu por contrariar o princípio 2.
+- **Sair e salvar** é o jeito certo de descansar: na volta, a vida está cheia.
+- Os chefes curam 1 por segundo, em vez de 2 ou 3: curar e bater ao mesmo tempo ficou injusto.
+
+Chance de vencer o último andar, simulada com uma repetição a cada 3 s e 60% de amplitude:
+
+| Ritmo | Caverna | Cripta | Covil |
+|---|---|---|---|
+| Séries de 8, 15 s de descanso | 100% | 100% | 100% |
+| Séries de 8, 20 s de descanso | 100% | 100% | 82% |
+| Séries de 8, 30 s de descanso | 95% | 38% | 0% |
+| Séries de 4, 60 s de descanso | 0% | 0% | 0% |
+
+Falta conferir em celular, com gente de verdade cansada.
 
 ## 5.4 Portais 💡
 
@@ -708,10 +745,10 @@ Cada etapa termina com algo que dá para usar e com imagens para você validar.
 | Etapa | Entrega | Situação |
 |---|---|---|
 | **1. Dungeons** | Abdominal e agachamento, Cripta, Covil | Feita; falta calibrar em celular |
-| **2. O Sistema** | Conta, perfil, nível, rank, atributos, missões do dia | Faltam conta e rank |
+| **2. O Sistema** | Conta, perfil, nível, rank, atributos, missões do dia | Falta a conta; o rank está decidido, falta construir |
 | **3. Rotina** | Água, refeição, tarefas pessoais, sono, lembretes | Faltam lembretes |
 | **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Só as telas; precisa da conta |
-| **5. Forja e classes** | Forja, melhoria, bônus de classe, Prova de Rank | Depois da etapa 4 |
+| **5. Forja e classes** | Forja, melhoria, bônus de classe | Depois da etapa 4 |
 | **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Depois das etapas 4 e 5 |
 | **7. Comunidade** | Portais diários, guildas, temporadas | Depois da etapa 6 |
 | **8. Dinheiro real** ⚖️ | Site, identidade, pagamento | Sinal verde da seção 7.3 |
@@ -736,8 +773,7 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 |---|---|---|
 | 1 | O que pode ser vendido por dinheiro real? | Só itens visuais; equipamentos ficam no ouro |
 | 2 | Idade mínima do app | 18 anos no começo: simplifica lei, saúde e mercado |
-| 3 | Como o inimigo ataca? | A cada 5 s sem repetição |
-| 4 | Quando o rank é revelado, e como? | Após o primeiro treino, conforme o resultado |
+| 4 | Quais são as missões iniciais que revelam o rank? | Uma de cada área: treinar, água, refeição, sono, uma tarefa e o primeiro andar |
 | 5 | O que acontece ao falhar no dia? | Perde metade do bônus da sequência |
 | 6 | O repositório continua público? | Tornar privado: hoje qualquer pessoa lê este plano |
 | 7 | Quem não treina pode subir de nível? | Pode, mas só até o nível 10; acima disso, o nível pede treino |

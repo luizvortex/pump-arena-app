@@ -6,7 +6,7 @@ import 'package:pump_arena/features/combat/domain/enemy.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
 
 void main() {
-  const boss = Enemy(name: 'Teste', sprite: '', hp: 100000);
+  const boss = Enemy(name: 'Teste', sprite: '', hp: 100000, attack: 1);
 
   double damage(double amplitude, {int combo = 1, bool critical = false}) =>
       CombatEngine.damage(

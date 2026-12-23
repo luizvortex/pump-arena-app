@@ -10,9 +10,11 @@ import '../../../dungeon/domain/dungeon_run.dart';
 import '../../../dungeon/presentation/widgets/enemy_pips.dart';
 import '../../../dungeon/presentation/widgets/exercise_switch.dart';
 import '../../../dungeon/presentation/widgets/floor_intro.dart';
+import '../../../dungeon/presentation/widgets/strike_flash.dart';
 import '../../../combat/domain/combat_engine.dart';
 import '../../../combat/presentation/widgets/enemy_health_bar.dart';
 import '../../../combat/presentation/widgets/enemy_view.dart';
+import '../../../combat/presentation/widgets/hunter_health_bar.dart';
 import '../../../progress/data/progress_store.dart';
 import '../../../progress/domain/change.dart';
 import '../../../progress/domain/workout.dart';
@@ -93,7 +95,9 @@ class _WorkoutPageState extends State<WorkoutPage> {
     super.dispose();
   }
 
-  static bool _completed(DungeonState? dungeon) => dungeon?.completed ?? false;
+  static bool _over(DungeonState? dungeon) => dungeon?.finished ?? false;
+
+  static int _strikes(WorkoutState state) => state.dungeon?.strikes.length ?? 0;
 
   /// Guarda o que foi feito até agora. Chamar de novo só atualiza.
   Future<Gain?> _save() async {
@@ -160,9 +164,14 @@ class _WorkoutPageState extends State<WorkoutPage> {
           ),
           BlocListener<WorkoutCubit, WorkoutState>(
             bloc: _cubit,
-            listenWhen: (a, b) =>
-                _completed(b.dungeon) && !_completed(a.dungeon),
+            listenWhen: (a, b) => _over(b.dungeon) && !_over(a.dungeon),
             listener: (_, _) => _finish(),
+          ),
+          BlocListener<WorkoutCubit, WorkoutState>(
+            bloc: _cubit,
+            listenWhen: (a, b) => _strikes(b) > _strikes(a),
+            // Com o celular no chão, a vibração também se ouve.
+            listener: (_, _) => HapticFeedback.heavyImpact(),
           ),
         ],
         child: BlocBuilder<WorkoutCubit, WorkoutState>(
@@ -203,6 +212,11 @@ class _WorkoutPageState extends State<WorkoutPage> {
                   ),
                 ),
                 Positioned.fill(
+                  child: StrikeFlash(
+                    strikes: state.dungeon?.strikes ?? const [],
+                  ),
+                ),
+                Positioned.fill(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 400),
                     child: switch (state.dungeon) {
@@ -215,6 +229,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
                           key: const ValueKey('troca'),
                           exercise: run.battle.exercise,
                         ),
+                      final run? when run.phase == RunPhase.fallen =>
+                        const HunterFall(key: ValueKey('queda')),
                       _ => const SizedBox.shrink(),
                     },
                   ),
@@ -271,7 +287,12 @@ class _VideoArea extends StatelessWidget {
       duration: const Duration(milliseconds: 450),
       curve: Curves.easeOutCubic,
       rect: rect,
-      child: EnemyView(battle: battle, mirrored: index.isOdd, waiting: waiting),
+      child: EnemyView(
+        battle: battle,
+        strikes: run.strikes.length,
+        mirrored: index.isOdd,
+        waiting: waiting,
+      ),
     );
 
     return Positioned(
@@ -454,9 +475,9 @@ class _Panel extends StatelessWidget {
     final battle = state.dungeon?.battle;
     if (battle != null) {
       if (battle.defeated) return 'DERROTADO!';
+      final left = state.dungeon?.attackIn;
+      if (left != null && left <= 2) return 'NÃO PARE! $left';
       if (battle.healing) return 'ELE ESTÁ SE CURANDO!';
-      final left = battle.idleSecondsLeft;
-      if (left != null && left <= 3) return 'NÃO PARE! $left';
     }
     return switch (state.status) {
       PoseStatus.notVisible => 'Apareça inteiro, de lado',
@@ -470,9 +491,8 @@ class _Panel extends StatelessWidget {
   }
 
   bool get _alert {
-    final battle = state.dungeon?.battle;
-    return battle != null &&
-        (battle.healing || (battle.idleSecondsLeft ?? 9) <= 3);
+    final run = state.dungeon;
+    return run != null && (run.battle.healing || (run.attackIn ?? 9) <= 2);
   }
 
   /// Retorno sobre a amplitude das últimas repetições.
@@ -540,6 +560,10 @@ class _Panel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          if (state.dungeon case final run?) ...[
+            HunterHealthBar(health: run.health),
+            const SizedBox(height: 14),
+          ],
           OutlinedButton(
             onPressed: onFinish,
             style: OutlinedButton.styleFrom(

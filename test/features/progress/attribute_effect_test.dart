@@ -79,6 +79,8 @@ void main() {
     expect(power.damageBonus, 0);
     expect(power.critBonus, 0);
     expect(power.comboBonus, Duration.zero);
+    expect(power.defense, 0);
+    expect(power.healthBonus, 0);
   });
 
   test('os pontos chegam à luta', () {
@@ -112,5 +114,10 @@ void main() {
     expect(AttributeEffect.describe(Attribute.strength, 3), '+0,39% de dano');
     expect(AttributeEffect.describe(Attribute.agility, 3), '+0,04 s de combo');
     expect(AttributeEffect.describe(Attribute.focus, 3), '+0,10% de crítico');
+    expect(
+      AttributeEffect.describe(Attribute.endurance, 3),
+      '+0,39% de defesa',
+    );
+    expect(AttributeEffect.describe(Attribute.vitality, 3), '+0,4 de vida');
   });
 }

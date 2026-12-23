@@ -119,7 +119,7 @@ class _Boss extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           [
-            'Não pare por mais de 5 segundos:\nele recupera vida.',
+            'Não pare por mais de 5 segundos:\nele ataca e recupera vida.',
             ?switch (run.enemy.exercises) {
               [_, final next] => 'No meio da luta, mude para ${next.singular}.',
               [final a, final b, final c] =>

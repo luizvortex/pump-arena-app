@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pump_arena/features/combat/domain/combat_engine.dart';
 import 'package:pump_arena/features/combat/domain/enemy.dart';
+import 'package:pump_arena/features/combat/domain/hunter_power.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon_run.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
@@ -159,19 +160,18 @@ void main() {
 
     setUp(() => engine = CombatEngine(Enemy.chefeGoblin));
 
-    test('só se cura depois de 5 segundos parado, 2 por segundo', () {
+    test('só se cura depois de 5 segundos parado, 1 por segundo', () {
       expect(hpAt(60), 60);
       engine.attack(1, const Duration(seconds: 60));
       final hurt = hpAt(60);
       expect(hpAt(65), hurt);
-      expect(hpAt(66), closeTo(hurt + 2, 1e-6));
-      expect(hpAt(66.5), closeTo(hurt + 3, 1e-6));
-      expect(hpAt(100), 60);
+      expect(hpAt(66), closeTo(hurt + 1, 1e-6));
+      expect(hpAt(66.5), closeTo(hurt + 1.5, 1e-6));
+      expect(hpAt(200), 60);
     });
 
-    test('avisa a contagem e para de curar ao voltar', () {
+    test('para de curar ao voltar', () {
       engine.attack(0, const Duration(seconds: 1));
-      expect(engine.stateAt(const Duration(seconds: 4)).idleSecondsLeft, 2);
       expect(engine.stateAt(const Duration(seconds: 7)).healing, isTrue);
       hpAt(7);
       engine.attack(0, const Duration(seconds: 7));
@@ -218,11 +218,125 @@ void main() {
     run.attack(1);
     expect(run.state.battle.hits.last.combo, combo + 1);
     // Curar acima da metade não traz o abdominal de volta.
-    for (var i = 0; i < 60; i++) {
+    for (var i = 0; i < 50; i++) {
       pass(const Duration(seconds: 1));
     }
     expect(run.state.battle.hp, greaterThan(40));
     expect(run.exercise, Exercise.pushUp);
+  });
+
+  group('o inimigo ataca', () {
+    void fight({HunterPower power = const HunterPower(), int floor = 0}) {
+      run = DungeonRun(dungeon, floorIndex: floor, power: power);
+      ms = 0;
+      run.update(Duration.zero);
+      pass(DungeonRun.introTime);
+    }
+
+    test('só depois da primeira repetição, a cada 5 s parado', () {
+      fight();
+      pass(const Duration(seconds: 30));
+      expect(run.state.strikes, isEmpty);
+      expect(run.state.attackIn, isNull);
+
+      run.attack(0);
+      expect(run.state.attackIn, 5);
+      pass(const Duration(milliseconds: 4900));
+      expect(run.state.strikes, isEmpty);
+      pass(const Duration(milliseconds: 100));
+      expect(run.state.strikes, [Enemy.goblinBatedor.attack]);
+      expect(run.state.health.current, 97);
+      pass(const Duration(seconds: 5));
+      expect(run.state.strikes, hasLength(2));
+    });
+
+    test('repetição e troca de inimigo recomeçam a contagem', () {
+      fight();
+      for (var i = 0; !run.state.completed && i < 60; i++) {
+        pass(const Duration(seconds: 4));
+        run.attack(0);
+      }
+      expect(run.state.completed, isTrue);
+      expect(run.state.strikes, isEmpty);
+    });
+
+    test('câmera fechada não conta como parado', () {
+      fight();
+      run.attack(0);
+      ms += 60000;
+      run.update(Duration(milliseconds: ms));
+      pass(const Duration(seconds: 4));
+      expect(run.state.strikes, isEmpty);
+    });
+
+    test('derrotar um inimigo devolve fôlego, sem passar do máximo', () {
+      fight();
+      run.attack(0);
+      pass(const Duration(seconds: 20));
+      expect(run.state.health.current, 88);
+      defeat();
+      expect(run.state.health.current, 98);
+      pass(DungeonRun.clearedTime);
+      defeat();
+      expect(run.state.health.current, 100);
+    });
+
+    test('sem vida, cai; os derrotados continuam derrotados', () {
+      fight();
+      defeat();
+      pass(DungeonRun.clearedTime);
+      run.attack(0);
+      while (run.state.phase == RunPhase.fighting) {
+        pass(const Duration(seconds: 1));
+      }
+      expect(run.state.phase, RunPhase.fallen);
+      expect(run.state.health.current, 0);
+      expect(run.acceptsReps, isFalse);
+      expect(run.state.finished, isFalse);
+      pass(DungeonRun.fallenTime);
+      expect(run.state.lost, isTrue);
+      expect(run.state.finished, isTrue);
+      expect(run.state.completed, isFalse);
+      expect(run.state.defeated, 1);
+    });
+
+    test('Resistência, Vitalidade e Agilidade aliviam', () {
+      fight(
+        power: const HunterPower(
+          defense: 0.1,
+          healthBonus: 10,
+          comboBonus: Duration(seconds: 1),
+        ),
+      );
+      expect(run.state.health.max, 110);
+      run.attack(0);
+      pass(const Duration(milliseconds: 5900));
+      expect(run.state.strikes, isEmpty);
+      pass(const Duration(milliseconds: 100));
+      expect(run.state.health.current, closeTo(107.3, 1e-9));
+    });
+
+    // Séries curtas com descanso no último andar de cada dungeon.
+    bool survives(Dungeon dungeon, {required int set, required int rest}) {
+      run = DungeonRun(dungeon, floorIndex: 4, random: Random(3));
+      ms = 0;
+      run.update(Duration.zero);
+      var reps = 0;
+      while (!run.state.finished) {
+        pass(const Duration(seconds: 3));
+        if (!run.acceptsReps) continue;
+        run.attack(0.6);
+        if (++reps % set == 0) pass(Duration(seconds: rest));
+      }
+      return run.state.completed;
+    }
+
+    test('dá para respirar entre séries, mas não para abandonar a luta', () {
+      for (final d in Dungeon.all) {
+        expect(survives(d, set: 8, rest: 15), isTrue, reason: d.name);
+        expect(survives(d, set: 4, rest: 60), isFalse, reason: d.name);
+      }
+    });
   });
 
   test('Slime Rei passa pelos três exercícios em ordem', () {

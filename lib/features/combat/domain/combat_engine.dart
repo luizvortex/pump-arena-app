@@ -27,7 +27,6 @@ class BattleState {
     this.stage = 0,
     this.hits = const [],
     this.combo = 0,
-    this.idleSecondsLeft,
     this.healing = false,
   });
 
@@ -41,8 +40,6 @@ class BattleState {
   /// Zera quando o usuário para.
   final int combo;
 
-  /// Segundos até o chefe começar a se curar; nulo se não há esse risco.
-  final int? idleSecondsLeft;
   final bool healing;
 
   /// O exercício que causa dano agora.
@@ -68,7 +65,7 @@ class CombatEngine {
   static const comboStep = 0.1;
   static const maxComboBonus = 0.5;
 
-  /// Parado além disso: zera o combo e o chefe começa a se curar.
+  /// Parado além disso: zera o combo, o inimigo ataca e o chefe se cura.
   static const comboWindow = Duration(seconds: 5);
 
   final Enemy enemy;
@@ -84,7 +81,8 @@ class CombatEngine {
   static double critChance(double amplitude, {double bonus = 0}) =>
       baseCritChance + amplitudeCritChance * amplitude + bonus;
 
-  Duration get _window => comboWindow + power.comboBonus;
+  /// Tempo parado que o Caçador aguenta sem consequência.
+  Duration get window => comboWindow + power.comboBonus;
 
   static double damage({
     required Exercise exercise,
@@ -137,9 +135,9 @@ class CombatEngine {
   /// Avança o relógio: cura o chefe enquanto o usuário está parado.
   void update(Duration now) {
     if (_isHealing(now)) {
-      final since = _lastUpdate > _lastRep + _window
+      final since = _lastUpdate > _lastRep + window
           ? _lastUpdate
-          : _lastRep + _window;
+          : _lastRep + window;
       final seconds = (now - since).inMicroseconds / 1e6;
       _hp = min(enemy.hp, _hp + enemy.idleRegen * seconds);
     }
@@ -151,16 +149,10 @@ class CombatEngine {
       _hits.isNotEmpty &&
       _hp > 0 &&
       _hp < enemy.hp &&
-      now - _lastRep > _window;
-
-  int? _idleSecondsLeft(Duration now) {
-    if (enemy.idleRegen == 0 || _hits.isEmpty || _hp <= 0) return null;
-    final left = _window - (now - _lastRep);
-    return left <= Duration.zero ? null : (left.inMilliseconds / 1000).ceil();
-  }
+      now - _lastRep > window;
 
   int _comboAt(Duration timestamp) =>
-      timestamp - _lastRep > _window ? 0 : _combo;
+      timestamp - _lastRep > window ? 0 : _combo;
 
   BattleState stateAt(Duration timestamp) => BattleState(
     enemy: enemy,
@@ -168,7 +160,6 @@ class CombatEngine {
     stage: _stage,
     hits: List.unmodifiable(_hits),
     combo: _comboAt(timestamp),
-    idleSecondsLeft: _idleSecondsLeft(timestamp),
     healing: _isHealing(timestamp),
   );
 

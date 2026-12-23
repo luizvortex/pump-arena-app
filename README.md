@@ -16,7 +16,7 @@ base técnica em [docs/PUMP_ARENA_DOC_TECNICA.md](docs/PUMP_ARENA_DOC_TECNICA.md
 | – | Menu e telas de Início, Missões, Portais, Itens e Perfil | Navegáveis; só os itens ainda são de exemplo |
 | – | Alimentação: meta de proteína, foto do prato e lista de alimentos | Pronta; a foto ainda não foi testada em celular |
 | – | Missões do dia e da semana, rotina, tarefas pessoais, baús e ouro | Pronto; faltam lembretes, e o ouro ainda não compra nada |
-| – | Evolução: treinos guardados, XP, nível, atributos e sequência | Pronto; Força, Foco e Agilidade ajudam pouco na luta, de propósito |
+| – | Evolução: treinos guardados, XP, nível, atributos e sequência | Pronto; os cinco atributos ajudam pouco na luta, de propósito |
 | 5 | Polimento, calibração e vídeo demo | A fazer |
 
 Cada repetição guarda uma amplitude de 0 a 100% (zona de poder do anel: de 90° a
@@ -24,10 +24,8 @@ Cada repetição guarda uma amplitude de 0 a 100% (zona de poder do anel: de 90�
 agachamento). Dela saem o
 dano (3 a 6 na flexão, 2 a 4 no abdominal, 4 a 8 no agachamento) e a chance de crítico (5% a 40%, dano
 em dobro). Combo: +10% por repetição seguida, até +50%; zera após 5 s parado.
-O chefe recupera 2 de vida por segundo depois de 5 s parado.
+Depois de 5 s parado, o inimigo ataca (o Caçador tem 100 de vida) e o chefe recupera 1 de vida por segundo.
 Os valores ficam em `lib/features/pose/domain/exercise.dart` e `lib/features/combat/domain/combat_engine.dart`.
-
-Em aberto: o documento dá HP ao jogador, mas não define como os inimigos atacam.
 
 ## Rodar
 

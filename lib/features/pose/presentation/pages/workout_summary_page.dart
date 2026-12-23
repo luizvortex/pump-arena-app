@@ -59,6 +59,11 @@ class WorkoutSummaryPage extends StatelessWidget {
         'ANDAR ${floorIndex + 1} VENCIDO!',
         'O andar ${floorIndex + 2} está aberto.',
       ),
+      DungeonState(lost: true, :final defeated, :final floor) => (
+        'VOCÊ CAIU',
+        '$defeated de ${floor.enemies.length} inimigos derrotados, e isso '
+            'fica salvo. Respire e volte quando quiser, com a vida cheia.',
+      ),
       // Saiu durante a queda do último: o andar já contou.
       DungeonState(:final defeated, :final floor, :final floorIndex)
           when defeated == floor.enemies.length =>
@@ -97,6 +102,8 @@ class WorkoutSummaryPage extends StatelessWidget {
                               fontSize: run?.completed ?? false ? 34 : 28,
                               color: run?.completed ?? false
                                   ? AppColors.gold
+                                  : run?.lost ?? false
+                                  ? AppColors.danger
                                   : theme.colorScheme.secondary,
                             ),
                           ),

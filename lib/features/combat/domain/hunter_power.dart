@@ -5,6 +5,8 @@ class HunterPower {
     this.damageBonus = 0,
     this.critBonus = 0,
     this.comboBonus = Duration.zero,
+    this.defense = 0,
+    this.healthBonus = 0,
   });
 
   /// Fração somada ao dano: 0,05 é +5%.
@@ -13,6 +15,12 @@ class HunterPower {
   /// Somado à chance de crítico.
   final double critBonus;
 
-  /// Tempo a mais parado antes de perder o combo.
+  /// Tempo a mais parado antes de perder o combo e ser atacado.
   final Duration comboBonus;
+
+  /// Fração tirada do dano recebido: 0,05 é 5% a menos.
+  final double defense;
+
+  /// Somado à vida máxima.
+  final double healthBonus;
 }

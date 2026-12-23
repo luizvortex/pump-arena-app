@@ -10,11 +10,15 @@ class EnemyView extends StatefulWidget {
   const EnemyView({
     super.key,
     required this.battle,
+    this.strikes = 0,
     this.mirrored = false,
     this.waiting = false,
   });
 
   final BattleState battle;
+
+  /// Golpes já dados no Caçador; a cada um a mais, ele avança.
+  final int strikes;
 
   /// Vira a arte, para dois iguais seguidos não parecerem o mesmo.
   final bool mirrored;
@@ -40,6 +44,7 @@ class _EnemyViewState extends State<EnemyView> {
     _game
       ..healing = battle.healing
       ..waiting = widget.waiting;
+    if (widget.strikes > old.strikes && !widget.waiting) _game.strike();
     if (battle.hits.length > old.battle.hits.length) {
       final hit = battle.hits.last;
       _game.hit(

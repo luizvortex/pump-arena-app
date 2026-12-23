@@ -17,6 +17,7 @@ class EnemyGame extends FlameGame {
   static const _hitTime = 0.45;
   static const _slashTime = 0.32;
   static const _deathTime = 1.4;
+  static const _strikeTime = 0.55;
 
   static const _gold = Color(0xFFFFD54A);
   static const _heal = Color(0xFF9CF05A);
@@ -48,6 +49,7 @@ class EnemyGame extends FlameGame {
   bool _critical = false;
   double _slashAngle = 0;
   double? _deathAge;
+  double _strikeAge = _strikeTime;
 
   @override
   Color backgroundColor() => const Color(0x00000000);
@@ -66,6 +68,9 @@ class EnemyGame extends FlameGame {
     _burst(critical ? 46 : 20, speed: critical ? 330 : 220);
     if (lethal) _deathAge = 0;
   }
+
+  /// O inimigo avança e golpeia quem está do outro lado da tela.
+  void strike() => _strikeAge = 0;
 
   void _burst(int count, {required double speed}) {
     final center = _spriteRect.center;
@@ -105,6 +110,7 @@ class EnemyGame extends FlameGame {
     _time += step;
     if (_image != null) _appear = min(1, _appear + step * 2);
     _hitAge += step;
+    _strikeAge += step;
     _shade = (_shade + (waiting ? 3 : -3) * step).clamp(0, 1);
 
     for (final s in _sparks) {
@@ -209,6 +215,11 @@ class EnemyGame extends FlameGame {
     final breath = sin(_time * 2.6);
     // Entra correndo pela lateral.
     final entrance = pow(1 - _appear, 3) * size.x * 0.55;
+    // Recua um pouco, salta para a frente e volta.
+    final strike = min(1.0, _strikeAge / _strikeTime);
+    final lunge = strike < 0.25
+        ? -0.06 * sin(strike / 0.25 * pi)
+        : 0.32 * sin((strike - 0.25) / 0.75 * pi);
     canvas
       ..save()
       // Tudo gira e estica a partir dos pés.
@@ -218,7 +229,7 @@ class EnemyGame extends FlameGame {
         1 - 0.008 * breath + 0.05 * hurt,
         1 + 0.014 * breath - 0.07 * hurt * force,
       )
-      ..scale(mirrored ? -1 : 1, 1)
+      ..scale((mirrored ? -1 : 1) * (1 + lunge), 1 + lunge)
       ..translate(-rect.center.dx, -rect.bottom);
 
     final paint = Paint()

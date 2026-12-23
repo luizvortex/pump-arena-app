@@ -1213,6 +1213,64 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('parado, o Caçador apanha e cai sem perder o que fez', (
+    tester,
+  ) async {
+    await setScreen(tester, portrait);
+    final saved = <int>[];
+    await tester.pumpWidget(
+      dungeonPage(
+        waves: const [
+          [Enemy.goblinDardo, Enemy.goblinBerserker],
+        ],
+        isResting: (s) => s >= 14.4,
+        onDefeated: saved.add,
+      ),
+    );
+    await loadSprites(tester);
+    await until(tester, find.text('100 / 100'));
+    await until(tester, find.text('NÃO PARE! 1'));
+    await shot(tester, 'g1-aviso');
+    await until(tester, find.text('94 / 100'));
+    await advance(tester, 250);
+    await shot(tester, 'g2-golpe');
+    await until(tester, find.text('28 / 100'), max: 60);
+    await advance(tester, 1200);
+    await shot(tester, 'g3-vida-baixa');
+    await until(tester, find.text('VOCÊ CAIU'), max: 60);
+    await advance(tester, 1300);
+    await shot(tester, 'g4-queda');
+    await until(tester, find.textContaining('1 de 2 inimigos derrotados'));
+    await tester.pumpAndSettle();
+    expect(saved, [1]);
+    final workout = (await ProgressStore().load()).workouts.single;
+    expect(workout.cleared, isFalse);
+    expect(workout.xp, greaterThan(0));
+    await shot(tester, 'g5-resultado');
+  });
+
+  testWidgets('quadros do ataque', (tester) async {
+    await setScreen(tester, portrait);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = portrait;
+    await tester.pumpWidget(
+      dungeonPage(
+        waves: const [
+          [Enemy.goblinTank, Enemy.goblinArqueiro],
+        ],
+        isResting: (s) => s >= 7.2 && s < 16.8,
+      ),
+    );
+    await loadSprites(tester);
+    await advance(tester, 7000);
+    for (var i = 0; i < 130; i++) {
+      await advance(tester, 100);
+      await shot(tester, 'ataque/${'$i'.padLeft(3, '0')}');
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  }, skip: _outputDir.isEmpty);
+
   testWidgets('dungeon com o celular deitado', (tester) async {
     await setScreen(tester, portrait.flipped);
     await tester.pumpWidget(

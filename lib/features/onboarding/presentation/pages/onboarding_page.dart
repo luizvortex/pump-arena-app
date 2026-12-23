@@ -561,7 +561,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
       const StrikeDemo(),
       const SizedBox(height: 16),
       Text(
-        'Movimento completo causa mais dano e tem mais chance de crítico.',
+        'Movimento completo causa mais dano e tem mais chance de crítico. '
+        'Se você parar por 5 segundos, o inimigo ataca.',
         textAlign: TextAlign.center,
         style: text.bodyLarge,
       ),

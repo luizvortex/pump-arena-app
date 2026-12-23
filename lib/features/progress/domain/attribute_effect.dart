@@ -11,6 +11,8 @@ abstract final class AttributeEffect {
   static const maxDamage = 0.20;
   static const maxCrit = 0.05;
   static const maxCombo = Duration(seconds: 2);
+  static const maxDefense = 0.20;
+  static const maxHealth = 20.0;
   static const halfway = 150;
 
   static double _share(int points) => points / (points + halfway);
@@ -19,10 +21,18 @@ abstract final class AttributeEffect {
   static double crit(int points) => maxCrit * _share(points);
   static Duration combo(int points) => maxCombo * _share(points);
 
+  static double defense(int points) => maxDefense * _share(points);
+
+  /// Uma casa decimal, como toda vida.
+  static double health(int points) =>
+      (maxHealth * _share(points) * 10).round() / 10;
+
   static HunterPower of(Progress progress) => HunterPower(
     damageBonus: damage(progress.earned(Attribute.strength)),
     critBonus: crit(progress.earned(Attribute.focus)),
     comboBonus: combo(progress.earned(Attribute.agility)),
+    defense: defense(progress.earned(Attribute.endurance)),
+    healthBonus: health(progress.earned(Attribute.vitality)),
   );
 
   /// O efeito por extenso, com [points] conquistados.
@@ -34,8 +44,9 @@ abstract final class AttributeEffect {
       Attribute.agility =>
         '${number(combo(points).inMicroseconds / 1e6)} s de combo',
       Attribute.focus => '${number(crit(points) * 100)}% de crítico',
-      Attribute.endurance ||
-      Attribute.vitality => 'Vale quando os inimigos atacarem',
+      Attribute.endurance => '${number(defense(points) * 100)}% de defesa',
+      Attribute.vitality =>
+        '+${health(points).toStringAsFixed(1).replaceAll('.', ',')} de vida',
     };
   }
 }
