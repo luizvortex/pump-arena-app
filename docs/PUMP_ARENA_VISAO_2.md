@@ -1,6 +1,6 @@
 # PUMP ARENA 2.0: O SISTEMA
 
-**Documento de visão e regras · versão 2.0 (rascunho para validação)**
+**Documento de visão e regras · versão 2.1 (revisada em 23/12/2026)**
 
 Este documento define o produto daqui para frente. A
 [documentação técnica 1.0](PUMP_ARENA_DOC_TECNICA.md) continua valendo para câmera,
@@ -12,6 +12,38 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
 | 🎯 | Pedido por você |
 | 💡 | Proposta minha, para você aprovar ou mudar |
 | ⚖️ | Depende de lei ou regra de loja; precisa de confirmação antes de lançar |
+
+---
+
+# 0. Onde estamos
+
+| Parte | Situação |
+|---|---|
+| História, registro, avatar e sorteio de classe | ✅ Pronto; falta testar a leitura do rosto em celular |
+| Câmera e contagem dos três exercícios | ✅ Pronto; **nunca calibrado em celular** |
+| Três dungeons, 15 andares, 76 inimigos | ✅ Pronto; os inimigos ainda não atacam |
+| XP, nível, atributos, sequência | ✅ Pronto |
+| Missões, rotina, tarefas, baús e ouro | ✅ Pronto; faltam lembretes, e o ouro não compra nada |
+| Alimentação com foto do prato | ✅ Pronto; falta testar com comida de verdade |
+| Itens, forja e mercado | Só o desenho das telas, com itens de exemplo |
+| Rank | Não existe; a carta mostra "ainda não revelado" |
+| Conta e nuvem | Não existe: apagar o app ou trocar de celular perde tudo |
+| Efeito da classe na luta | Não existe: a classe muda só o visual |
+| Cobrança da troca de classe | Não existe; o botão mostra o preço |
+
+## 0.1 Problemas encontrados na revisão
+
+1. **O conteúdo acaba rápido.** As três dungeons somam cerca de 340 repetições. Quem usa o
+   limite de 3 andares por dia vence os 15 em 5 dias de treino. Depois, só resta repetir.
+2. **Dá para subir sem treinar.** Só marcando água, comida, sono e tarefas, a pessoa passa
+   do nível 28 em um ano, e cada nível dá pontos de Força. Isso contraria o princípio 1.
+3. **A luta não tem risco.** Sem ataque inimigo não há como perder, e Resistência e
+   Vitalidade não servem para nada.
+4. **A classe não faz diferença**, mas trocar de novo está anunciado por R$ 4,99.
+5. **A vitória mostra um item que a pessoa não recebe.** Está avisado como exemplo, mas
+   precisa sair antes de publicar.
+6. **O rank tem duas ideias em conflito:** subir com o nível (seção 3.1) ou ser revelado
+   conforme o primeiro treino (decisão 4 da seção 12).
 
 ---
 
@@ -155,17 +187,26 @@ Os valores ficam todos em `lib/features/progress/domain/progress.dart`.
 
 XP para passar do nível *n* ao próximo: `40 × n^1,3`, arredondado para a dezena.
 
-O tempo abaixo considera 4 dias de treino e 3 de descanso por semana, cumprindo as
-missões (cerca de 1.610 XP por semana).
+Nada disto está ligado ao app: o nível funciona, mas o rank ainda não existe. O tempo foi
+simulado com as regras reais de hoje, para quem treina 4 dias por semana (50 repetições e
+2 andares por dia) e cumpre toda a rotina, cerca de 1.740 XP por semana.
 
 | Rank | Nível | Chega em cerca de | Libera |
 |---|---|---|---|
 | E | 1 | início | Missões, hábitos, Caverna dos Goblins |
-| D | 10 | 2 semanas | Cripta dos Esqueletos, mercado em ouro |
-| C | 20 | 10 semanas | Covil do Slime Gigante, forja |
-| B | 35 | 9 meses | Portais especiais, guildas |
-| A | 50 | 1 ano e 8 meses | Forja de lendários |
-| S | 70 | 3 anos e meio | Forja de míticos, título único |
+| D | 10 | 11 dias | Cripta dos Esqueletos, mercado em ouro |
+| C | 20 | 9 semanas | Covil do Slime Gigante, forja |
+| B | 35 | 8 meses | Portais especiais, guildas |
+| A | 50 | mais de 1 ano | Forja de lendários |
+| S | 70 | mais de 1 ano | Forja de míticos, título único |
+
+| Perfil simulado | 30 dias | 90 dias | 1 ano |
+|---|---|---|---|
+| Treina 3x (30 repetições) e cumpre tudo | nível 13 | 20 | 36 |
+| Treina 4x (50 repetições) e cumpre tudo | nível 14 | 23 | 41 |
+| Treina 4x e não marca nada | nível 11 | 17 | 32 |
+| **Nunca treina, só marca** | **nível 9** | **15** | **28** |
+| Treina 6x no limite e cumpre tudo | nível 18 | 28 | 52 |
 
 Subir de rank exige também vencer uma **Prova de Rank**: uma dungeon solo.
 
@@ -274,7 +315,14 @@ quebraria em uma semana. Por isso toda atividade tem um nível de prova:
 | **Prata** | Sensor ou relógio (sono, passos) | XP, ouro, atributo e itens **vinculados à conta** |
 | **Bronze** | O jogador marcou | XP e atributo, com limite diário |
 
+**Hoje:** o marcado à mão não dá ouro no baú do dia, mas rende XP sem outro limite além das
+próprias missões: 80 por dia, mais 40 em dia de descanso, e 150 por semana (problema 2 da
+seção 0.1).
+
 ## 4.2 Tipos de missão
+
+Plano completo. O que já vale hoje, com os prêmios reais, está na seção 4.0; surpresa e
+história ainda não existem.
 
 | Tipo | Exemplo | Prêmio 💡 |
 |---|---|---|
@@ -285,12 +333,13 @@ quebraria em uma semana. Por isso toda atividade tem um nível de prova:
 | **Surpresa** | "Um portal se abriu: 15 agachamentos em 1 hora" | Item extra; opcional e sem punição |
 | **História** | Capítulos que apresentam o mundo | Itens e títulos fixos |
 
-A meta se ajusta à pessoa: começa em um teste inicial e sobe no máximo 10% por semana,
-apenas se ela estiver cumprindo.
+A meta já se ajusta à pessoa (seção 4.0). O teste inicial, no lugar da experiência
+informada, fica para depois 💡.
 
 ## 4.3 Sono
 
-- Prova prata pelo Health Connect, no Android; sem relógio, vale o registro manual, em
+- Hoje é só marcação manual, com a hora escolhida pela pessoa ✅.
+- Depois: prova prata pelo Health Connect, no Android; sem relógio, vale o registro manual, em
   bronze.
 - Premia **regularidade de horário** e noites entre 7 e 9 horas para adultos.
 - Dormir além disso não rende mais. Noite ruim não tira nada.
@@ -315,20 +364,23 @@ apenas se ela estiver cumprindo.
   Google podem ver as fotos. O MobileCLIP2, da Apple, não permite uso comercial.
 - Fruta, verdura e horário das refeições: ainda não existem.
 - Premia **comer bem e regularmente**, nunca comer menos.
-- **Fora do app:** contagem de calorias, meta de peso, prêmio por emagrecer ou por jejum.
+- **Fora do app:** contagem de calorias e prêmio por emagrecer ou por jejum. O registro
+  aceita um peso desejado, com limites seguros (seção 2.1), mas ele nunca vira missão.
   Combinar jogo com restrição alimentar pode estimular transtornos.
 
 ## 4.5 Sequência e falha 💡
 
 - Cada dia cumprido soma na sequência; ela dá até +20% de XP (2% por dia, 10 dias).
-- Dois dias de folga por semana não quebram a sequência.
+- A sequência já existe ✅ e respeita os descansos escolhidos no registro (seção 3.0). O
+  bônus de XP ainda não.
 - Falhar reduz o bônus pela metade, em vez de zerar. Não há exercício como castigo.
 
 ## 4.6 Limites de saúde
 
 - XP de treino só nos 3 primeiros andares e nas 100 primeiras repetições do dia ✅. Os
   itens seguirão o mesmo limite. Depois, só diversão.
-- Aviso para parar em caso de dor ou tontura e perguntas de saúde antes do primeiro treino.
+- Aviso para parar em caso de dor ou tontura ✅. Perguntas de saúde antes do primeiro treino:
+  ainda não existem.
 - O app não é orientação médica nem nutricional, e isso fica escrito nele.
 
 ---
@@ -653,15 +705,15 @@ tela; soltar antes da hora faz a luz recuar 🎯 ✅.
 
 Cada etapa termina com algo que dá para usar e com imagens para você validar.
 
-| Etapa | Entrega | Depende de |
+| Etapa | Entrega | Situação |
 |---|---|---|
-| **1. Dungeons** | Abdominal e agachamento, Cripta, Covil | Teste da câmera no celular |
-| **2. O Sistema** | Conta, perfil, nível, rank, atributos, missões do dia | Projeto no Supabase |
-| **3. Rotina** | Água, refeição, tarefas pessoais, sono, lembretes | Etapa 2 |
-| **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Etapa 2 |
-| **5. Forja e classes** | Forja, melhoria, bônus de classe, Prova de Rank | Etapa 4 |
-| **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Etapas 4 e 5 |
-| **7. Comunidade** | Portais diários, guildas, temporadas | Etapa 6 |
+| **1. Dungeons** | Abdominal e agachamento, Cripta, Covil | Feita; falta calibrar em celular |
+| **2. O Sistema** | Conta, perfil, nível, rank, atributos, missões do dia | Faltam conta e rank |
+| **3. Rotina** | Água, refeição, tarefas pessoais, sono, lembretes | Faltam lembretes |
+| **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Só as telas; precisa da conta |
+| **5. Forja e classes** | Forja, melhoria, bônus de classe, Prova de Rank | Depois da etapa 4 |
+| **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Depois das etapas 4 e 5 |
+| **7. Comunidade** | Portais diários, guildas, temporadas | Depois da etapa 6 |
 | **8. Dinheiro real** ⚖️ | Site, identidade, pagamento | Sinal verde da seção 7.3 |
 
 **Primeira versão para publicar:** etapas 1 a 4. Já entrega a promessa (rotina que vira
@@ -688,6 +740,9 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 | 4 | Quando o rank é revelado, e como? | Após o primeiro treino, conforme o resultado |
 | 5 | O que acontece ao falhar no dia? | Perde metade do bônus da sequência |
 | 6 | O repositório continua público? | Tornar privado: hoje qualquer pessoa lê este plano |
+| 7 | Quem não treina pode subir de nível? | Pode, mas só até o nível 10; acima disso, o nível pede treino |
+| 8 | O que fazer depois dos 15 andares? | Portal do dia (seção 5.4), que reaproveita a arte pronta |
+| 9 | O que a classe muda na luta? | Um bônus pequeno no exercício dela, no lugar do ×1,5 |
 
 ---
 
