@@ -2,32 +2,32 @@ import 'package:flutter/material.dart';
 
 import '../../domain/dungeon_run.dart';
 
-/// Um losango por sala: vencida, atual ou por vir. O do chefe é maior.
-class RoomPips extends StatelessWidget {
-  const RoomPips({super.key, required this.run});
+/// Um losango por inimigo do andar: vencido, atual ou por vir.
+class EnemyPips extends StatelessWidget {
+  const EnemyPips({super.key, required this.run});
 
   final DungeonState run;
 
   @override
   Widget build(BuildContext context) {
-    final rooms = run.dungeon.rooms;
+    final enemies = run.floor.enemies;
     return Semantics(
-      label: 'Sala ${run.roomIndex + 1} de ${rooms.length}',
+      label: 'Inimigo ${run.enemyIndex + 1} de ${enemies.length}',
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final (i, room) in rooms.indexed)
+          for (final (i, enemy) in enemies.indexed)
             Padding(
               padding: const EdgeInsets.only(left: 12),
               child: Transform.rotate(
                 angle: 0.785,
                 child: Container(
-                  width: room.enemy.isBoss ? 13 : 9,
-                  height: room.enemy.isBoss ? 13 : 9,
+                  width: enemy.isBoss ? 13 : 9,
+                  height: enemy.isBoss ? 13 : 9,
                   decoration: BoxDecoration(
-                    color: i < run.roomIndex
+                    color: i < run.defeated
                         ? const Color(0xFFFFD54A)
-                        : i == run.roomIndex
+                        : i == run.enemyIndex
                         ? const Color(0xFFFF5A36)
                         : const Color(0x99121212),
                     border: Border.all(

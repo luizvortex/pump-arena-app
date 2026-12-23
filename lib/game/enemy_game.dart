@@ -7,8 +7,12 @@ import 'package:flutter/painting.dart' show TextPainter, TextSpan, TextStyle;
 
 /// Inimigo e efeitos de golpe, com fundo transparente para ficar sobre o vídeo.
 class EnemyGame extends FlameGame {
-  EnemyGame({required this.sprite, Random? random})
-    : _random = random ?? Random();
+  EnemyGame({
+    required this.sprite,
+    this.mirrored = false,
+    this.waiting = false,
+    Random? random,
+  }) : _random = random ?? Random();
 
   static const _hitTime = 0.45;
   static const _slashTime = 0.32;
@@ -25,6 +29,10 @@ class EnemyGame extends FlameGame {
   static final _sprites = Images(prefix: 'assets/game/enemies/');
 
   final String sprite;
+  final bool mirrored;
+
+  /// Escurecido ao fundo, à espera da vez.
+  bool waiting;
 
   /// Brilho verde enquanto o chefe recupera vida.
   bool healing = false;
@@ -35,6 +43,7 @@ class EnemyGame extends FlameGame {
   Image? _image;
   double _time = 0;
   double _appear = 0;
+  late double _shade = waiting ? 1 : 0;
   double _hitAge = _hitTime;
   bool _critical = false;
   double _slashAngle = 0;
@@ -96,6 +105,7 @@ class EnemyGame extends FlameGame {
     _time += step;
     if (_image != null) _appear = min(1, _appear + step * 2);
     _hitAge += step;
+    _shade = (_shade + (waiting ? 3 : -3) * step).clamp(0, 1);
 
     for (final s in _sparks) {
       s.advance(step);
@@ -197,15 +207,18 @@ class EnemyGame extends FlameGame {
     final force = _critical ? 1.7 : 1.0;
     final shake = sin(_hitAge * 75) * hurt * hurt * 9 * force;
     final breath = sin(_time * 2.6);
+    // Entra correndo pela lateral.
+    final entrance = pow(1 - _appear, 3) * size.x * 0.55;
     canvas
       ..save()
       // Tudo gira e estica a partir dos pés.
-      ..translate(rect.center.dx + shake, rect.bottom)
+      ..translate(rect.center.dx + shake + entrance, rect.bottom)
       ..rotate(0.09 * hurt * force + 0.12 * death)
       ..scale(
         1 - 0.008 * breath + 0.05 * hurt,
         1 + 0.014 * breath - 0.07 * hurt * force,
       )
+      ..scale(mirrored ? -1 : 1, 1)
       ..translate(-rect.center.dx, -rect.bottom);
 
     final paint = Paint()
@@ -224,6 +237,11 @@ class EnemyGame extends FlameGame {
     } else if (healing) {
       paint.colorFilter = ColorFilter.mode(
         _heal.withValues(alpha: 0.24 + 0.12 * sin(_time * 7)),
+        BlendMode.srcATop,
+      );
+    } else if (_shade > 0) {
+      paint.colorFilter = ColorFilter.mode(
+        const Color(0xFF0B1416).withValues(alpha: 0.5 * _shade),
         BlendMode.srcATop,
       );
     }

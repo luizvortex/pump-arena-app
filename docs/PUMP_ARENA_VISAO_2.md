@@ -125,7 +125,7 @@ quebraria em uma semana. Por isso toda atividade tem um nível de prova:
 |---|---|---|
 | **Diária** | 20 flexões, 8 copos de água, dormir no horário | 100 XP, 50 de ouro e baú se completar todas |
 | **De descanso** | Alongar, caminhar, dormir bem | 50 XP; mantém a sequência |
-| **Semanal** | 3 dungeons e 5 noites no horário | 300 XP e item incomum ou melhor |
+| **Semanal** | 3 andares e 5 noites no horário | 300 XP e item incomum ou melhor |
 | **Pessoal** | "Estudar 30 min", criada pelo jogador | Até 3 por dia, 10 XP cada |
 | **Surpresa** | "Um portal se abriu: 15 agachamentos em 1 hora" | Item extra; opcional e sem punição |
 | **História** | Capítulos que apresentam o mundo | Itens e títulos fixos |
@@ -156,7 +156,7 @@ apenas se ela estiver cumprindo.
 
 ## 4.6 Limites de saúde
 
-- Itens e XP de treino só nas 3 primeiras dungeons do dia. Depois, só diversão.
+- Itens e XP de treino só nos 3 primeiros andares do dia. Depois, só diversão.
 - Aviso para parar em caso de dor ou tontura e perguntas de saúde antes do primeiro treino.
 - O app não é orientação médica nem nutricional, e isso fica escrito nele.
 
@@ -166,13 +166,34 @@ apenas se ela estiver cumprindo.
 
 | Dungeon | Rank | Exercício | Situação |
 |---|---|---|---|
-| Caverna dos Goblins | E | Flexão | ✅ 3 salas e chefe que se cura |
+| Caverna dos Goblins | E | Flexão | ✅ 5 andares, 27 inimigos e chefe |
 | Cripta dos Esqueletos | D | Abdominal; chefe com flexão | Próxima |
 | Covil do Slime Gigante | C | Agachamento; chefe com os três | Depois da Cripta |
 
-Salas e vida dos inimigos seguem a seção 6 do documento 1.0. Já existe arte para mais
-sete inimigos fora dessas salas (alquimista, arqueiro, berserker, dardo e tanque goblins,
-mago esqueleto e slime de espinhos), que servem para os portais.
+## 5.0 Andares ✅ 🎯
+
+A dungeon é uma torre que se sobe andar por andar. O mapa mostra só "Andar 1",
+"Andar 2" e assim por diante: **o que há dentro é surpresa**.
+
+| Andar | Inimigos | Vida somada | Flexões, em média | Chance de trio |
+|---|---|---|---|---|
+| 1 | 5 | 58 | 10 | 10% |
+| 2 | 5 | 68 | 12 | 15% |
+| 3 | 5 | 82 | 14 | 20% |
+| 4 | 6 | 138 | 21 | 25% |
+| 5 | 6, com o Chefe Goblin | 168 | 25 | 30% |
+
+- As oito artes de goblin estão em uso. A vida vai de 10 (Dardo) a 60 (Chefe).
+- A cada entrada, o jogo sorteia quem aparece junto: sozinho, em **dupla** (40%) ou em
+  **trio**. São sempre classes diferentes, e o chefe vem só.
+- Ataca-se um por vez; quem está atrás assume a frente quando o primeiro cai.
+- O combo continua de um inimigo para o outro.
+- **Dá para sair quando quiser.** Cada inimigo derrotado fica salvo no aparelho. O que
+  estava em luta volta com a vida cheia.
+- O andar seguinte abre ao vencer o anterior, e os vencidos podem ser repetidos.
+
+Esta tabela substitui a da seção 6.2 do documento 1.0. A Cripta e o Covil seguirão o
+mesmo formato. Ainda estão livres as artes do mago esqueleto e do slime de espinhos.
 
 ## 5.1 Combate ✅
 
@@ -192,7 +213,7 @@ dungeon calculada para exigir um total de repetições, e não de vida:
 
 | Rank | E | D | C | B | A | S |
 |---|---|---|---|---|---|---|
-| Repetições, em média | 15 | 25 | 35 | 45 | 55 | 70 |
+| Repetições por andar, em média | 15 | 20 | 25 | 30 | 35 | 40 |
 
 O item ajuda a vencer com folga, causar números maiores e enfrentar o rank acima.
 
@@ -200,7 +221,7 @@ O item ajuda a vencer com folga, causar números maiores e enfrentar o rank acim
 
 O documento 1.0 dá vida ao jogador, mas não diz como ele a perde. Proposta: a cada 5 s
 sem repetição, o inimigo ataca. Ritmo constante é a defesa. Perder toda a vida encerra a
-dungeon com metade do XP e sem item. O tempo de respiro entre as salas nunca conta.
+dungeon com metade do XP e sem item. O tempo de respiro entre os inimigos nunca conta.
 
 ## 5.4 Portais 💡
 
@@ -218,7 +239,7 @@ e do esqueleto na câmera, e por isso aparece em qualquer vídeo que o jogador g
 
 ## 6.2 Raridade 💡
 
-| Raridade | Cor | Bônus por item | Inimigo comum | Chefe |
+| Raridade | Cor | Bônus por item | Inimigo | Baú do andar |
 |---|---|---|---|---|
 | Comum | Cinza | 1% | 60% | 30% |
 | Incomum | Verde | 2% | 27% | 38% |
@@ -227,8 +248,8 @@ e do esqueleto na câmera, e por isso aparece em qualquer vídeo que o jogador g
 | Lendário | Dourado | 7% e um efeito especial | 0,3% | 1,5% |
 | Mítico | Vermelho | 8% e um efeito único | só na forja | só na forja |
 
-Inimigo comum deixa item em 25% das vezes; chefe, sempre. Com 4 dungeons por semana,
-isso dá em média **um raro por semana, um épico a cada 2 ou 3 semanas e um lendário a
+Cada inimigo derrotado deixa item em 10% das vezes, e vencer o andar sempre rende um baú.
+Com 4 andares por semana, isso dá em média **um raro por semana, um épico a cada 2 ou 3 semanas e um lendário a
 cada 4 meses**. O bônus total é limitado a +50% (cinco peças lendárias já dão +35%).
 
 As chances ficam visíveis no app.

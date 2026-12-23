@@ -7,8 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/utils/keep_screen_on.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
-import '../../../dungeon/presentation/widgets/room_intro.dart';
-import '../../../dungeon/presentation/widgets/room_pips.dart';
+import '../../../dungeon/presentation/widgets/enemy_pips.dart';
+import '../../../dungeon/presentation/widgets/floor_intro.dart';
+import '../../../combat/domain/combat_engine.dart';
 import '../../../combat/presentation/widgets/enemy_health_bar.dart';
 import '../../../combat/presentation/widgets/enemy_view.dart';
 import '../../data/camera_pose_source.dart';
@@ -22,13 +23,21 @@ import '../widgets/skeleton_painter.dart';
 import 'workout_summary_page.dart';
 
 class WorkoutPage extends StatefulWidget {
-  const WorkoutPage({super.key, required this.source, this.run});
+  const WorkoutPage({
+    super.key,
+    required this.source,
+    this.run,
+    this.onDefeated,
+  });
 
   /// A página assume o controle e libera a fonte ao fechar.
   final PoseSource source;
 
   /// Nulo no treino livre.
   final DungeonRun? run;
+
+  /// Recebe quantos inimigos do andar já caíram, a cada queda.
+  final ValueChanged<int>? onDefeated;
 
   @override
   State<WorkoutPage> createState() => _WorkoutPageState();
@@ -87,6 +96,13 @@ class _WorkoutPageState extends State<WorkoutPage> {
           BlocListener<WorkoutCubit, WorkoutState>(
             bloc: _cubit,
             listenWhen: (a, b) =>
+                (b.dungeon?.defeated ?? 0) > (a.dungeon?.defeated ?? 0),
+            listener: (_, state) =>
+                widget.onDefeated?.call(state.dungeon?.defeated ?? 0),
+          ),
+          BlocListener<WorkoutCubit, WorkoutState>(
+            bloc: _cubit,
+            listenWhen: (a, b) =>
                 _completed(b.dungeon) && !_completed(a.dungeon),
             listener: (_, _) => _finish(),
           ),
@@ -132,8 +148,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 400),
                     child: switch (state.dungeon) {
-                      final run? when run.phase == RoomPhase.intro => RoomIntro(
-                        key: ValueKey(run.roomIndex),
+                      final run? when run.phase == RunPhase.intro => FloorIntro(
+                        key: ValueKey(run.enemyIndex),
                         run: run,
                       ),
                       _ => const SizedBox.shrink(),
@@ -164,15 +180,55 @@ class _VideoArea extends StatelessWidget {
   final WorkoutState state;
   final bool landscape;
 
-  /// O inimigo fica ao fundo da cena, atrás do esqueleto do usuário.
-  Widget _placeEnemy(BuildContext context, Size frame, DungeonState run) {
+  /// Os inimigos ficam ao fundo da cena, atrás do esqueleto do usuário.
+  Widget _placeEnemies(BuildContext context, Size frame, DungeonState run) {
     final top = MediaQuery.paddingOf(context).top + (landscape ? 62 : 76);
+    final left = landscape ? frame.width * 0.3 : 0.0;
+    final width = frame.width - left;
+    final height = frame.height * (landscape ? 0.62 : 0.66) - top;
+    final companions = run.companions;
+
+    // Frações da área: esquerda, largura e altura. Quem espera fica ao fundo.
+    final (front, behind) = switch (companions.length) {
+      0 => ((0.0, 1.0, 1.0), const <(double, double, double)>[]),
+      1 => ((0.0, 0.68, 1.0), const [(0.46, 0.54, 0.86)]),
+      _ => ((0.17, 0.66, 1.0), const [(0.55, 0.5, 0.82), (-0.05, 0.5, 0.82)]),
+    };
+    Rect area((double, double, double) f) =>
+        Rect.fromLTWH(width * f.$1, 0, width * f.$2, height * f.$3);
+
+    // A mesma chave acompanha o inimigo quando ele passa do fundo à frente.
+    Widget place(
+      int index,
+      Rect rect,
+      BattleState battle, {
+      bool waiting = false,
+    }) => AnimatedPositioned.fromRect(
+      key: ValueKey(index),
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeOutCubic,
+      rect: rect,
+      child: EnemyView(battle: battle, mirrored: index.isOdd, waiting: waiting),
+    );
+
     return Positioned(
       top: top,
-      height: frame.height * (landscape ? 0.62 : 0.66) - top,
-      left: landscape ? frame.width * 0.3 : 0,
-      right: 0,
-      child: EnemyView(key: ValueKey(run.roomIndex), battle: run.battle),
+      height: height,
+      left: left,
+      width: width,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (final (i, enemy) in companions.indexed.toList().reversed)
+            place(
+              run.enemyIndex + 1 + i,
+              area(behind[i]),
+              BattleState(enemy: enemy, hp: enemy.hp),
+              waiting: true,
+            ),
+          place(run.enemyIndex, area(front), run.battle),
+        ],
+      ),
     );
   }
 
@@ -213,7 +269,7 @@ class _VideoArea extends StatelessWidget {
                   ),
                 ),
                 if (state.dungeon case final run?)
-                  _placeEnemy(context, size, run),
+                  _placeEnemies(context, size, run),
                 CustomPaint(
                   painter: SkeletonPainter(frame: state.frame, color: color),
                 ),
@@ -251,7 +307,7 @@ class _VideoArea extends StatelessWidget {
       state.frame?.aspectRatio ?? 2 / 3,
       Image.asset(
         'assets/game/scenes/'
-        '${state.dungeon?.room.scene ?? 'caverna-goblins.webp'}',
+        '${state.dungeon?.floor.scene ?? 'caverna-goblins.webp'}',
         fit: BoxFit.cover,
       ),
     );
@@ -305,7 +361,7 @@ class _TopOverlay extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (run != null) RoomPips(run: run),
+                    if (run != null) EnemyPips(run: run),
                   ],
                 ),
               ],
@@ -430,7 +486,13 @@ class _Panel extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: Text(state.reps.isEmpty ? 'Sair' : 'Encerrar treino'),
+            child: Text(
+              state.reps.isEmpty
+                  ? 'Sair'
+                  : state.dungeon == null
+                  ? 'Encerrar treino'
+                  : 'Sair e salvar',
+            ),
           ),
         ],
       ),

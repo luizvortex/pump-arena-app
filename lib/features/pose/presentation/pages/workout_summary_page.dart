@@ -28,19 +28,22 @@ class WorkoutSummaryPage extends StatelessWidget {
     final run = dungeon;
     final (title, subtitle) = switch (run) {
       null => ('TREINO CONCLUÍDO', null),
-      DungeonState(completed: true) => (
+      DungeonState(completed: true, isLastFloor: true) => (
         'VITÓRIA!',
         '${run.dungeon.name} conquistada',
       ),
-      DungeonState(:final battle) when battle.defeated => (
-        'A LUTA CONTINUA',
-        '${battle.enemy.name} caiu, mas ainda há salas pela frente',
+      DungeonState(completed: true, :final floorIndex) => (
+        'ANDAR ${floorIndex + 1} VENCIDO!',
+        'O andar ${floorIndex + 2} está aberto.',
       ),
-      DungeonState(:final battle) => (
-        'A LUTA CONTINUA',
-        'Sala ${run.roomIndex + 1} de ${run.dungeon.rooms.length}: '
-            '${battle.enemy.name} resistiu com '
-            '${formatDecimal(battle.hp)} de vida',
+      // Saiu durante a queda do último: o andar já contou.
+      DungeonState(:final defeated, :final floor, :final floorIndex)
+          when defeated == floor.enemies.length =>
+        ('ANDAR ${floorIndex + 1} VENCIDO!', null),
+      DungeonState(:final defeated, :final floor) => (
+        'PROGRESSO SALVO',
+        '$defeated de ${floor.enemies.length} inimigos derrotados. '
+            'Continue daqui quando quiser.',
       ),
     };
     final hits = run?.allHits ?? const <Hit>[];
@@ -64,7 +67,7 @@ class WorkoutSummaryPage extends StatelessWidget {
                       title,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.displayLarge?.copyWith(
-                        fontSize: run == null ? 28 : 38,
+                        fontSize: run?.completed ?? false ? 34 : 28,
                         color: run?.completed ?? false
                             ? const Color(0xFFFFD54A)
                             : theme.colorScheme.secondary,

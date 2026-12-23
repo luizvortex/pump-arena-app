@@ -10,20 +10,35 @@ import 'workout_page.dart';
 
 /// Ensina a posicionar o celular antes de abrir a câmera.
 class PositionGuidePage extends StatelessWidget {
-  const PositionGuidePage({super.key, this.dungeon, this.demo = false});
+  const PositionGuidePage({
+    super.key,
+    this.dungeon,
+    this.floorIndex = 0,
+    this.startAt = 0,
+    this.onDefeated,
+    this.demo = false,
+  });
 
   /// Nulo no treino livre.
   final Dungeon? dungeon;
+  final int floorIndex;
+
+  /// Inimigos do andar já derrotados antes.
+  final int startAt;
+  final ValueChanged<int>? onDefeated;
   final bool demo;
 
   void _start(BuildContext context) {
     // O ML Kit não existe na web, então lá só há a demonstração.
     final source = demo || kIsWeb ? SimulatedPoseSource() : CameraPoseSource();
     final dungeon = this.dungeon;
-    final run = dungeon == null ? null : DungeonRun(dungeon);
+    final run = dungeon == null
+        ? null
+        : DungeonRun(dungeon, floorIndex: floorIndex, startAt: startAt);
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => WorkoutPage(source: source, run: run),
+        builder: (_) =>
+            WorkoutPage(source: source, run: run, onDefeated: onDefeated),
       ),
     );
   }

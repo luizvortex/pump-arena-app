@@ -7,22 +7,39 @@ import '../../domain/combat_engine.dart';
 
 /// Inimigo animado, que reage a cada golpe novo em [battle].
 class EnemyView extends StatefulWidget {
-  const EnemyView({super.key, required this.battle});
+  const EnemyView({
+    super.key,
+    required this.battle,
+    this.mirrored = false,
+    this.waiting = false,
+  });
 
   final BattleState battle;
+
+  /// Vira a arte, para dois iguais seguidos não parecerem o mesmo.
+  final bool mirrored;
+
+  /// Está em cena, mas ainda não é a vez dele.
+  final bool waiting;
 
   @override
   State<EnemyView> createState() => _EnemyViewState();
 }
 
 class _EnemyViewState extends State<EnemyView> {
-  late final _game = EnemyGame(sprite: widget.battle.enemy.sprite);
+  late final _game = EnemyGame(
+    sprite: widget.battle.enemy.sprite,
+    mirrored: widget.mirrored,
+    waiting: widget.waiting,
+  );
 
   @override
   void didUpdateWidget(EnemyView old) {
     super.didUpdateWidget(old);
     final battle = widget.battle;
-    _game.healing = battle.healing;
+    _game
+      ..healing = battle.healing
+      ..waiting = widget.waiting;
     if (battle.hits.length > old.battle.hits.length) {
       final hit = battle.hits.last;
       _game.hit(

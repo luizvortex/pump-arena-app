@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../dungeon/domain/dungeon.dart';
-import '../../../dungeon/presentation/pages/dungeon_page.dart';
+import '../../../dungeon/presentation/pages/dungeon_opening_page.dart';
 import '../../../pose/presentation/pages/position_guide_page.dart';
 
 class HomePage extends StatelessWidget {
@@ -78,7 +78,7 @@ class HomePage extends StatelessWidget {
                         ElevatedButton(
                           onPressed: () => _open(
                             context,
-                            const DungeonPage(
+                            const DungeonOpeningPage(
                               dungeon: Dungeon.cavernaDosGoblins,
                             ),
                           ),
@@ -97,7 +97,7 @@ class HomePage extends StatelessWidget {
                           TextButton(
                             onPressed: () => _open(
                               context,
-                              const DungeonPage(
+                              const DungeonOpeningPage(
                                 dungeon: Dungeon.cavernaDosGoblins,
                                 demo: true,
                               ),

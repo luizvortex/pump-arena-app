@@ -103,6 +103,12 @@ class CombatEngine {
     _hp = max(0, _round(_hp - hit.damage));
   }
 
+  /// Traz o combo do inimigo anterior; a janela recomeça em [now].
+  void resumeCombo(int combo, Duration now) {
+    _combo = combo;
+    _lastRep = now;
+  }
+
   /// Avança o relógio: cura o chefe enquanto o usuário está parado.
   void update(Duration now) {
     if (_isHealing(now)) {
