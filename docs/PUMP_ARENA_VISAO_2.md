@@ -175,9 +175,10 @@ com a mesma chance para todas, e pode ser trocada por novo sorteio:
 A troca sempre traz uma classe diferente da atual, com 50% de chance para cada uma das
 outras duas, e a tela mostra essa chance. Anúncio no lugar do pagamento fica para depois.
 
-⚖️ **Antes de ligar a cobrança:** sorteio pago pode ser tratado como caixa de recompensa
-(seção 7.3). A alternativa mais segura 💡 é cobrar os mesmos R$ 4,99 para **escolher** a
-classe, sem sorteio.
+**Decidido** 🎯: os R$ 4,99 pagam um novo sorteio, não a escolha da classe.
+
+⚖️ **Antes de ligar a cobrança:** confirmar com advogado, porque sorteio pago pode ser
+tratado como caixa de recompensa (seção 7.3), e manter as chances visíveis na tela.
 
 | Classe | Especialidade | Pontos fortes |
 |---|---|---|
@@ -591,7 +592,6 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 | 4 | Quando o rank é revelado, e como? | Após o primeiro treino, conforme o resultado |
 | 5 | O que acontece ao falhar no dia? | Perde metade do bônus da sequência |
 | 6 | O repositório continua público? | Tornar privado: hoje qualquer pessoa lê este plano |
-| 7 | Troca de classe por R$ 4,99: sorteio ou escolha? | Escolha: evita a regra de caixa de recompensa |
 
 ---
 
