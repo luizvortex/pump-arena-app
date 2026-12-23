@@ -15,6 +15,7 @@ class EnemyGame extends FlameGame {
   static const _deathTime = 1.4;
 
   static const _gold = Color(0xFFFFD54A);
+  static const _heal = Color(0xFF9CF05A);
   static const _embers = [
     Color(0xFFFFE07A),
     Color(0xFFFF9A1F),
@@ -24,6 +25,9 @@ class EnemyGame extends FlameGame {
   static final _sprites = Images(prefix: 'assets/game/enemies/');
 
   final String sprite;
+
+  /// Brilho verde enquanto o chefe recupera vida.
+  bool healing = false;
   final Random _random;
   final List<_Spark> _sparks = [];
   final List<_Popup> _popups = [];
@@ -102,10 +106,28 @@ class EnemyGame extends FlameGame {
     }
     _popups.removeWhere((p) => p.age >= p.life);
 
+    if (healing && _random.nextDouble() < step * 26) _riseHeal();
+
     final death = _deathAge;
     if (death == null) return;
     _deathAge = death + step;
     if (death < _deathTime * 0.8) _shedEmbers(death / _deathTime);
+  }
+
+  void _riseHeal() {
+    final rect = _spriteRect;
+    _sparks.add(
+      _Spark(
+        position: Offset(
+          rect.left + rect.width * (0.1 + 0.8 * _random.nextDouble()),
+          rect.bottom - rect.height * 0.5 * _random.nextDouble(),
+        ),
+        velocity: Offset(0, -120 - _random.nextDouble() * 120),
+        color: _heal,
+        radius: 2 + _random.nextDouble() * 3,
+        life: 0.8 + _random.nextDouble() * 0.6,
+      ),
+    );
   }
 
   /// Ao morrer o inimigo se desfaz em brasas, de cima para baixo.
@@ -197,6 +219,11 @@ class EnemyGame extends FlameGame {
     } else if (hurt > 0) {
       paint.colorFilter = ColorFilter.mode(
         const Color(0xFFFF3D1F).withValues(alpha: 0.45 * hurt),
+        BlendMode.srcATop,
+      );
+    } else if (healing) {
+      paint.colorFilter = ColorFilter.mode(
+        _heal.withValues(alpha: 0.24 + 0.12 * sin(_time * 7)),
         BlendMode.srcATop,
       );
     }

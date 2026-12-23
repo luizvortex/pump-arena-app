@@ -4,16 +4,17 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/format.dart';
 import '../../../combat/domain/combat_engine.dart';
+import '../../../dungeon/domain/dungeon_run.dart';
 import '../../domain/rep_counter.dart';
 
 class WorkoutSummaryPage extends StatelessWidget {
-  const WorkoutSummaryPage({super.key, required this.reps, this.battle});
+  const WorkoutSummaryPage({super.key, required this.reps, this.dungeon});
 
   /// Nunca vazia.
   final List<RepEvent> reps;
 
   /// Nulo no treino livre.
-  final BattleState? battle;
+  final DungeonState? dungeon;
 
   @override
   Widget build(BuildContext context) {
@@ -24,19 +25,25 @@ class WorkoutSummaryPage extends StatelessWidget {
     final average = formatDecimal(averageMs / 1000);
     final best = (reps.map((r) => r.amplitude).reduce(max) * 100).round();
 
-    final battle = this.battle;
-    final (title, subtitle) = switch (battle) {
+    final run = dungeon;
+    final (title, subtitle) = switch (run) {
       null => ('TREINO CONCLUÍDO', null),
-      BattleState(defeated: true) => (
+      DungeonState(completed: true) => (
         'VITÓRIA!',
-        '${battle.enemy.name} derrotado',
+        '${run.dungeon.name} conquistada',
       ),
-      _ => (
+      DungeonState(:final battle) when battle.defeated => (
         'A LUTA CONTINUA',
-        '${battle.enemy.name} escapou com ${formatDecimal(battle.hp)} de vida',
+        '${battle.enemy.name} caiu, mas ainda há salas pela frente',
+      ),
+      DungeonState(:final battle) => (
+        'A LUTA CONTINUA',
+        'Sala ${run.roomIndex + 1} de ${run.dungeon.rooms.length}: '
+            '${battle.enemy.name} resistiu com '
+            '${formatDecimal(battle.hp)} de vida',
       ),
     };
-    final hits = battle?.hits ?? const <Hit>[];
+    final hits = run?.allHits ?? const <Hit>[];
 
     return Scaffold(
       body: Stack(
@@ -57,8 +64,8 @@ class WorkoutSummaryPage extends StatelessWidget {
                       title,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.displayLarge?.copyWith(
-                        fontSize: battle == null ? 28 : 38,
-                        color: battle?.defeated ?? false
+                        fontSize: run == null ? 28 : 38,
+                        color: run?.completed ?? false
                             ? const Color(0xFFFFD54A)
                             : theme.colorScheme.secondary,
                       ),

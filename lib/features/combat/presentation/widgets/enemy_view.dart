@@ -22,6 +22,7 @@ class _EnemyViewState extends State<EnemyView> {
   void didUpdateWidget(EnemyView old) {
     super.didUpdateWidget(old);
     final battle = widget.battle;
+    _game.healing = battle.healing;
     if (battle.hits.length > old.battle.hits.length) {
       final hit = battle.hits.last;
       _game.hit(

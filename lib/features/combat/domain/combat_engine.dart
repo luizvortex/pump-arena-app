@@ -24,6 +24,8 @@ class BattleState {
     required this.hp,
     this.hits = const [],
     this.combo = 0,
+    this.idleSecondsLeft,
+    this.healing = false,
   });
 
   final Enemy enemy;
@@ -32,6 +34,10 @@ class BattleState {
 
   /// Zera quando o usuário para.
   final int combo;
+
+  /// Segundos até o chefe começar a se curar; nulo se não há esse risco.
+  final int? idleSecondsLeft;
+  final bool healing;
 
   bool get defeated => hp <= 0;
 }
@@ -54,6 +60,8 @@ class CombatEngine {
   /// +10% por repetição seguida, até +50%.
   static const comboStep = 0.1;
   static const maxComboBonus = 0.5;
+
+  /// Parado além disso: zera o combo e o chefe começa a se curar.
   static const comboWindow = Duration(seconds: 5);
 
   final Enemy enemy;
@@ -62,6 +70,7 @@ class CombatEngine {
   double _hp;
   int _combo = 0;
   Duration _lastRep = Duration.zero;
+  Duration _lastUpdate = Duration.zero;
 
   static double critChance(double amplitude) =>
       baseCritChance + amplitudeCritChance * amplitude;
@@ -94,6 +103,31 @@ class CombatEngine {
     _hp = max(0, _round(_hp - hit.damage));
   }
 
+  /// Avança o relógio: cura o chefe enquanto o usuário está parado.
+  void update(Duration now) {
+    if (_isHealing(now)) {
+      final since = _lastUpdate > _lastRep + comboWindow
+          ? _lastUpdate
+          : _lastRep + comboWindow;
+      final seconds = (now - since).inMicroseconds / 1e6;
+      _hp = min(enemy.hp, _hp + enemy.idleRegen * seconds);
+    }
+    _lastUpdate = now;
+  }
+
+  bool _isHealing(Duration now) =>
+      enemy.idleRegen > 0 &&
+      _hits.isNotEmpty &&
+      _hp > 0 &&
+      _hp < enemy.hp &&
+      now - _lastRep > comboWindow;
+
+  int? _idleSecondsLeft(Duration now) {
+    if (enemy.idleRegen == 0 || _hits.isEmpty || _hp <= 0) return null;
+    final left = comboWindow - (now - _lastRep);
+    return left <= Duration.zero ? null : (left.inMilliseconds / 1000).ceil();
+  }
+
   int _comboAt(Duration timestamp) =>
       timestamp - _lastRep > comboWindow ? 0 : _combo;
 
@@ -102,6 +136,8 @@ class CombatEngine {
     hp: _hp,
     hits: List.unmodifiable(_hits),
     combo: _comboAt(timestamp),
+    idleSecondsLeft: _idleSecondsLeft(timestamp),
+    healing: _isHealing(timestamp),
   );
 
   /// Uma casa decimal: o que aparece na tela é exatamente o que vale.

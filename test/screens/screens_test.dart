@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pump_arena/core/theme/app_theme.dart';
-import 'package:pump_arena/features/combat/domain/combat_engine.dart';
-import 'package:pump_arena/features/combat/domain/enemy.dart';
+import 'package:pump_arena/features/dungeon/domain/dungeon.dart';
+import 'package:pump_arena/features/dungeon/domain/dungeon_run.dart';
 import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
 import 'package:pump_arena/features/pose/domain/pose_frame.dart';
 import 'package:pump_arena/features/pose/domain/pose_source.dart';
@@ -75,6 +75,7 @@ void main() {
         await precacheImage((element.widget as Image).image, element);
       }
       await GoogleFonts.pendingFonts();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
     });
     // Em teste, sombras viram blocos pretos; na imagem queremos as reais.
     debugDisableShadows = false;
@@ -104,78 +105,126 @@ void main() {
     await tester.pump();
   }
 
-  Widget battlePage(Random random, {double aspectRatio = 2 / 3}) => MaterialApp(
+  /// Avança até [finder] aparecer.
+  Future<void> until(WidgetTester tester, Finder finder, {int max = 30}) async {
+    for (var t = 0; t < max * 1000 && finder.evaluate().isEmpty; t += 50) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(finder, findsOneWidget);
+    await loadSprites(tester);
+  }
+
+  // Sem críticos, a menos que o teste peça.
+  Widget dungeonPage({
+    List<Room>? rooms,
+    List<double> rolls = const [0.9],
+    double aspectRatio = 2 / 3,
+    bool Function(double seconds)? isResting,
+  }) => MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: AppTheme.darkTheme,
     home: WorkoutPage(
-      source: SimulatedPoseSource(aspectRatio: aspectRatio),
-      combat: CombatEngine(Enemy.goblinBatedor, random: random),
+      source: SimulatedPoseSource(
+        aspectRatio: aspectRatio,
+        isResting: isResting,
+      ),
+      run: DungeonRun(
+        Dungeon(
+          name: 'Caverna dos Goblins',
+          rooms: rooms ?? Dungeon.cavernaDosGoblins.rooms,
+        ),
+        random: _Rolls(rolls),
+      ),
     ),
   );
 
-  testWidgets('do início à vitória', (tester) async {
+  testWidgets('caverna completa, do início à vitória', (tester) async {
     await setScreen(tester, portrait);
     await tester.pumpWidget(const PumpArenaApp());
     await shot(tester, '1-inicio');
 
     await tester.tap(find.text('Ver demonstração sem câmera'));
     await tester.pumpAndSettle();
-    await shot(tester, '2-posicionamento');
-
-    await tester.tap(find.text('ESTOU PRONTO'));
-    await advance(tester, 10500);
+    expect(find.text('CAVERNA DOS GOBLINS'), findsOneWidget);
+    await shot(tester, '2-caverna');
+    await tester.tap(find.text('ENTRAR'));
     await tester.pumpAndSettle();
-    expect(find.text('VITÓRIA!'), findsOneWidget);
-    await shot(tester, '4-vitoria');
+    await shot(tester, '3-posicionamento');
+    await tester.tap(find.text('ESTOU PRONTO'));
+
+    await until(tester, find.text('SALA 1 DE 3'));
+    await until(tester, find.text('SALA 2 DE 3'));
+    await advance(tester, 1200);
+    await shot(tester, 'd1-sala2');
+    await until(tester, find.text('SALA DO CHEFE'));
+    await advance(tester, 1200);
+    await shot(tester, 'd2-chefe');
+    await until(tester, find.text('VITÓRIA!'));
+    await tester.pumpAndSettle();
+    expect(find.text('Caverna dos Goblins conquistada'), findsOneWidget);
+    await shot(tester, 'd6-vitoria');
 
     await tester.tap(find.text('CONTINUAR'));
     await tester.pumpAndSettle();
-    expect(find.text('ENFRENTAR O GOBLIN'), findsOneWidget);
+    expect(find.text('ENTRAR'), findsOneWidget);
   });
 
-  testWidgets('luta: dano, crítico e queda do goblin', (tester) async {
+  testWidgets('luta: dano, crítico e queda do inimigo', (tester) async {
     await setScreen(tester, portrait);
-    // Só o primeiro golpe é crítico.
-    await tester.pumpWidget(battlePage(_Rolls([0, 0.9])));
+    await tester.pumpWidget(dungeonPage(rolls: [0, 0.9]));
     await loadSprites(tester);
-    await advance(tester, 1200);
+    await advance(tester, 4300);
     expect(find.text('12 / 12'), findsOneWidget);
-    await shot(tester, 'b1-inicio');
-
-    await advance(tester, 1200);
-    expect(find.text('4,6 / 12'), findsOneWidget);
+    await until(tester, find.text('2,9 / 12'));
     await shot(tester, 'b2-critico');
-
-    await advance(tester, 2350);
-    expect(find.text('0 / 12'), findsOneWidget);
+    await until(tester, find.text('0 / 12'));
     expect(find.text('DERROTADO!'), findsOneWidget);
     expect(find.textContaining('COMBO x2'), findsOneWidget);
-    await shot(tester, 'b3-golpe-final');
-
     await advance(tester, 600);
     await shot(tester, 'b4-queda');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
 
-    await advance(tester, 2500);
-    await tester.pumpAndSettle();
-    expect(find.text('VITÓRIA!'), findsOneWidget);
+  testWidgets('chefe avisa, se cura e volta a apanhar', (tester) async {
+    await setScreen(tester, portrait);
+    await tester.pumpWidget(
+      dungeonPage(
+        rooms: [Dungeon.cavernaDosGoblins.rooms.last],
+        isResting: (s) => s >= 7.2 && s < 14.4,
+      ),
+    );
+    await loadSprites(tester);
+    await until(tester, find.text('NÃO PARE! 2'));
+    await shot(tester, 'd3-aviso');
+    await until(tester, find.text('ELE ESTÁ SE CURANDO!'));
+    await advance(tester, 1500);
+    await shot(tester, 'd4-cura');
+    await until(tester, find.textContaining('COMBO x3'));
+    expect(find.text('ELE ESTÁ SE CURANDO!'), findsNothing);
+    await shot(tester, 'd5-chefe-golpe');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
   });
 
   testWidgets('encerrar antes de vencer', (tester) async {
     await setScreen(tester, portrait);
-    await tester.pumpWidget(battlePage(_Rolls([0.9])));
-    await advance(tester, 3000);
+    await tester.pumpWidget(dungeonPage());
+    await until(tester, find.text('7,5 / 12'));
     await tester.tap(find.text('Encerrar treino'));
     await tester.pumpAndSettle();
     expect(find.text('A LUTA CONTINUA'), findsOneWidget);
-    expect(find.textContaining('escapou com 8,3 de vida'), findsOneWidget);
+    expect(find.textContaining('resistiu com 7,5 de vida'), findsOneWidget);
   });
 
-  testWidgets('luta com o celular deitado', (tester) async {
+  testWidgets('dungeon com o celular deitado', (tester) async {
     await setScreen(tester, portrait.flipped);
-    await tester.pumpWidget(battlePage(_Rolls([0.9]), aspectRatio: 3 / 2));
+    await tester.pumpWidget(dungeonPage(aspectRatio: 3 / 2));
     await loadSprites(tester);
-    await advance(tester, 2450);
-    await shot(tester, 'b5-deitado');
+    await advance(tester, 1200);
+    await shot(tester, 'b5-sala-deitado');
+    await until(tester, find.text('7,5 / 12'));
+    await shot(tester, 'b6-luta-deitado');
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
   });
@@ -212,10 +261,12 @@ void main() {
     await setScreen(tester, portrait);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = portrait;
-    await tester.pumpWidget(battlePage(_Rolls([0, 0.9])));
+    await tester.pumpWidget(
+      dungeonPage(rolls: [0.9, 0.9, 0], isResting: (s) => s >= 28.8 && s < 36),
+    );
     await loadSprites(tester);
-    for (var i = 0; i < 72; i++) {
-      await advance(tester, 100);
+    for (var i = 0; find.text('VITÓRIA!').evaluate().isEmpty; i++) {
+      await advance(tester, 200);
       await shot(tester, 'quadros/${'$i'.padLeft(3, '0')}');
     }
     await tester.pumpAndSettle();

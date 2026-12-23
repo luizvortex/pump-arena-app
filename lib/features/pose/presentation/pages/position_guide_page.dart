@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../../combat/domain/combat_engine.dart';
-import '../../../combat/domain/enemy.dart';
+import '../../../dungeon/domain/dungeon.dart';
+import '../../../dungeon/domain/dungeon_run.dart';
 import '../../data/camera_pose_source.dart';
 import '../../data/simulated_pose_source.dart';
 import '../widgets/skeleton_painter.dart';
@@ -10,20 +10,20 @@ import 'workout_page.dart';
 
 /// Ensina a posicionar o celular antes de abrir a câmera.
 class PositionGuidePage extends StatelessWidget {
-  const PositionGuidePage({super.key, this.enemy, this.demo = false});
+  const PositionGuidePage({super.key, this.dungeon, this.demo = false});
 
   /// Nulo no treino livre.
-  final Enemy? enemy;
+  final Dungeon? dungeon;
   final bool demo;
 
   void _start(BuildContext context) {
     // O ML Kit não existe na web, então lá só há a demonstração.
     final source = demo || kIsWeb ? SimulatedPoseSource() : CameraPoseSource();
-    final enemy = this.enemy;
-    final combat = enemy == null ? null : CombatEngine(enemy);
+    final dungeon = this.dungeon;
+    final run = dungeon == null ? null : DungeonRun(dungeon);
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => WorkoutPage(source: source, combat: combat),
+        builder: (_) => WorkoutPage(source: source, run: run),
       ),
     );
   }

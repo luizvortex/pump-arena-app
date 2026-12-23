@@ -8,14 +8,15 @@ Visão completa em [docs/PUMP_ARENA_DOC_TECNICA.md](docs/PUMP_ARENA_DOC_TECNICA.
 | Sprint | Entrega | Situação |
 |---|---|---|
 | 1 | Câmera, esqueleto e contagem de flexões | Código pronto; falta calibrar em aparelho real |
-| 2 | Combate: inimigo, HP, dano, combo e crítico | Pronto para o Goblin Batedor |
-| 3 | Supabase, login e dungeon 1 | A fazer (tela de login já desenhada) |
+| 2 | Combate: inimigo, HP, dano, combo e crítico | Pronto |
+| 3 | Supabase, login e dungeon 1 | Dungeon 1 pronta; falta login e salvar o progresso |
 | 4 | Abdominal, agachamento, classes, dungeons 2 e 3 | A fazer |
 | 5 | Polimento, calibração e vídeo demo | A fazer |
 
 Cada flexão guarda uma amplitude de 0 a 100% (zona de poder do anel, de 90° a
 65° no cotovelo). Dela saem o dano (3 a 6) e a chance de crítico (5% a 40%, dano
 em dobro). Combo: +10% por flexão seguida, até +50%; zera após 5 s parado.
+O chefe recupera 2 de vida por segundo depois de 5 s sem flexão.
 Os valores ficam em `lib/features/combat/domain/combat_engine.dart`.
 
 Em aberto: o documento dá HP ao jogador, mas não define como os inimigos atacam.

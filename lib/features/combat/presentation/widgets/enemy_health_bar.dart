@@ -56,7 +56,9 @@ class EnemyHealthBar extends StatelessWidget {
               _Fill(
                 fraction: fraction,
                 duration: const Duration(milliseconds: 150),
-                colors: const [Color(0xFFFF5A36), Color(0xFFA31207)],
+                colors: battle.healing
+                    ? const [Color(0xFF8BE04E), Color(0xFF2F8F1D)]
+                    : const [Color(0xFFFF5A36), Color(0xFFA31207)],
               ),
             ],
           ),

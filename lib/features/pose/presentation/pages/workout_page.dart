@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/utils/keep_screen_on.dart';
-import '../../../combat/domain/combat_engine.dart';
+import '../../../dungeon/domain/dungeon_run.dart';
+import '../../../dungeon/presentation/widgets/room_intro.dart';
+import '../../../dungeon/presentation/widgets/room_pips.dart';
 import '../../../combat/presentation/widgets/enemy_health_bar.dart';
 import '../../../combat/presentation/widgets/enemy_view.dart';
 import '../../data/camera_pose_source.dart';
@@ -20,27 +22,20 @@ import '../widgets/skeleton_painter.dart';
 import 'workout_summary_page.dart';
 
 class WorkoutPage extends StatefulWidget {
-  const WorkoutPage({super.key, required this.source, this.combat});
+  const WorkoutPage({super.key, required this.source, this.run});
 
   /// A página assume o controle e libera a fonte ao fechar.
   final PoseSource source;
 
   /// Nulo no treino livre.
-  final CombatEngine? combat;
+  final DungeonRun? run;
 
   @override
   State<WorkoutPage> createState() => _WorkoutPageState();
 }
 
 class _WorkoutPageState extends State<WorkoutPage> {
-  /// Tempo para ver o inimigo cair antes do resultado.
-  static const _victoryDelay = Duration(milliseconds: 1900);
-
-  late final WorkoutCubit _cubit = WorkoutCubit(
-    widget.source,
-    combat: widget.combat,
-  );
-  Timer? _victory;
+  late final WorkoutCubit _cubit = WorkoutCubit(widget.source, run: widget.run);
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -57,22 +52,15 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   @override
   void dispose() {
-    _victory?.cancel();
     _lifecycle.dispose();
     unawaited(keepScreenOn(false));
     unawaited(_cubit.close());
     super.dispose();
   }
 
-  void _onRep(BuildContext context, WorkoutState state) {
-    unawaited(SystemSound.play(SystemSoundType.click));
-    if (state.battle?.defeated ?? false) {
-      _victory ??= Timer(_victoryDelay, _finish);
-    }
-  }
+  static bool _completed(DungeonState? dungeon) => dungeon?.completed ?? false;
 
   void _finish() {
-    _victory?.cancel();
     final reps = _cubit.state.reps;
     if (reps.isEmpty) {
       Navigator.of(context).pop();
@@ -81,7 +69,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) =>
-            WorkoutSummaryPage(reps: reps, battle: _cubit.state.battle),
+            WorkoutSummaryPage(reps: reps, dungeon: _cubit.state.dungeon),
       ),
     );
   }
@@ -89,48 +77,73 @@ class _WorkoutPageState extends State<WorkoutPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocConsumer<WorkoutCubit, WorkoutState>(
-        bloc: _cubit,
-        listenWhen: (a, b) => b.reps.length > a.reps.length,
-        listener: _onRep,
-        builder: (context, state) {
-          final error = state.error;
-          if (error != null) {
-            return _ErrorView(error: error, onRetry: _cubit.start);
-          }
-          final landscape =
-              MediaQuery.orientationOf(context) == Orientation.landscape;
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              _VideoArea(
-                source: widget.source,
-                state: state,
-                landscape: landscape,
-              ),
-              _TopOverlay(
-                state: state,
-                demo: widget.source is! CameraPoseSource,
-                rightInset: landscape ? 300 : 0,
-              ),
-              Align(
-                alignment: landscape
-                    ? Alignment.centerRight
-                    : Alignment.bottomCenter,
-                child: SafeArea(
-                  child: SizedBox(
-                    width: landscape ? 300 : null,
-                    child: _Panel(
-                      state: state,
-                      fireSpace: landscape ? 72 : 0,
-                      onFinish: _finish,
+      body: MultiBlocListener(
+        listeners: [
+          BlocListener<WorkoutCubit, WorkoutState>(
+            bloc: _cubit,
+            listenWhen: (a, b) => b.reps.length > a.reps.length,
+            listener: (_, _) => SystemSound.play(SystemSoundType.click),
+          ),
+          BlocListener<WorkoutCubit, WorkoutState>(
+            bloc: _cubit,
+            listenWhen: (a, b) =>
+                _completed(b.dungeon) && !_completed(a.dungeon),
+            listener: (_, _) => _finish(),
+          ),
+        ],
+        child: BlocBuilder<WorkoutCubit, WorkoutState>(
+          bloc: _cubit,
+          builder: (context, state) {
+            final error = state.error;
+            if (error != null) {
+              return _ErrorView(error: error, onRetry: _cubit.start);
+            }
+            final landscape =
+                MediaQuery.orientationOf(context) == Orientation.landscape;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                _VideoArea(
+                  source: widget.source,
+                  state: state,
+                  landscape: landscape,
+                ),
+                _TopOverlay(
+                  state: state,
+                  demo: widget.source is! CameraPoseSource,
+                  rightInset: landscape ? 300 : 0,
+                ),
+                Align(
+                  alignment: landscape
+                      ? Alignment.centerRight
+                      : Alignment.bottomCenter,
+                  child: SafeArea(
+                    child: SizedBox(
+                      width: landscape ? 300 : null,
+                      child: _Panel(
+                        state: state,
+                        fireSpace: landscape ? 72 : 0,
+                        onFinish: _finish,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+                Positioned.fill(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 400),
+                    child: switch (state.dungeon) {
+                      final run? when run.phase == RoomPhase.intro => RoomIntro(
+                        key: ValueKey(run.roomIndex),
+                        run: run,
+                      ),
+                      _ => const SizedBox.shrink(),
+                    },
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -152,14 +165,14 @@ class _VideoArea extends StatelessWidget {
   final bool landscape;
 
   /// O inimigo fica ao fundo da cena, atrás do esqueleto do usuário.
-  Widget _placeEnemy(BuildContext context, Size frame, BattleState battle) {
+  Widget _placeEnemy(BuildContext context, Size frame, DungeonState run) {
     final top = MediaQuery.paddingOf(context).top + (landscape ? 62 : 76);
     return Positioned(
       top: top,
       height: frame.height * (landscape ? 0.62 : 0.66) - top,
       left: landscape ? frame.width * 0.3 : 0,
       right: 0,
-      child: EnemyView(battle: battle),
+      child: EnemyView(key: ValueKey(run.roomIndex), battle: run.battle),
     );
   }
 
@@ -199,8 +212,8 @@ class _VideoArea extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (state.battle case final battle?)
-                  _placeEnemy(context, size, battle),
+                if (state.dungeon case final run?)
+                  _placeEnemy(context, size, run),
                 CustomPaint(
                   painter: SkeletonPainter(frame: state.frame, color: color),
                 ),
@@ -236,7 +249,11 @@ class _VideoArea extends StatelessWidget {
     return _framed(
       context,
       state.frame?.aspectRatio ?? 2 / 3,
-      Image.asset('assets/game/scenes/caverna-goblins.webp', fit: BoxFit.cover),
+      Image.asset(
+        'assets/game/scenes/'
+        '${state.dungeon?.room.scene ?? 'caverna-goblins.webp'}',
+        fit: BoxFit.cover,
+      ),
     );
   }
 }
@@ -255,7 +272,7 @@ class _TopOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final battle = state.battle;
+    final run = state.dungeon;
     return Align(
       alignment: Alignment.topCenter,
       child: DecoratedBox(
@@ -274,19 +291,23 @@ class _TopOverlay extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (battle != null) EnemyHealthBar(battle: battle),
-                if (demo)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      'DEMONSTRAÇÃO',
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: Colors.white70,
-                        fontSize: 11,
-                        letterSpacing: 2,
+                if (run != null) EnemyHealthBar(battle: run.battle),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        demo ? 'DEMONSTRAÇÃO' : '',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: Colors.white70,
+                          fontSize: 11,
+                          letterSpacing: 2,
+                        ),
                       ),
                     ),
-                  ),
+                    if (run != null) RoomPips(run: run),
+                  ],
+                ),
               ],
             ),
           ),
@@ -311,7 +332,13 @@ class _Panel extends StatelessWidget {
 
   String get _hint {
     if (state.loading) return 'Abrindo a câmera...';
-    if (state.battle?.defeated ?? false) return 'DERROTADO!';
+    final battle = state.dungeon?.battle;
+    if (battle != null) {
+      if (battle.defeated) return 'DERROTADO!';
+      if (battle.healing) return 'ELE ESTÁ SE CURANDO!';
+      final left = battle.idleSecondsLeft;
+      if (left != null && left <= 3) return 'NÃO PARE! $left';
+    }
     return switch (state.status) {
       PoseStatus.notVisible => 'Apareça inteiro, de lado',
       PoseStatus.notInPosition => 'Fique em posição de flexão',
@@ -321,6 +348,12 @@ class _Panel extends StatelessWidget {
         RepPhase.down => 'SUBA',
       },
     };
+  }
+
+  bool get _alert {
+    final battle = state.dungeon?.battle;
+    return battle != null &&
+        (battle.healing || (battle.idleSecondsLeft ?? 9) <= 3);
   }
 
   /// Retorno sobre a amplitude das últimas flexões.
@@ -333,7 +366,7 @@ class _Panel extends StatelessWidget {
       HeatLevel.warm => 'BOA AMPLITUDE',
       HeatLevel.cold => 'Desça mais para acender o fogo',
     };
-    final combo = state.battle?.combo ?? 0;
+    final combo = state.dungeon?.battle.combo ?? 0;
     return [text, '$percent%', if (combo > 1) 'COMBO x$combo'].join('  ·  ');
   }
 
@@ -364,7 +397,9 @@ class _Panel extends StatelessWidget {
                     _hint,
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontSize: 28,
-                      color: state.status == PoseStatus.tracking
+                      color: _alert
+                          ? const Color(0xFFFF5A36)
+                          : state.status == PoseStatus.tracking
                           ? Colors.white
                           : Colors.amber,
                     ),

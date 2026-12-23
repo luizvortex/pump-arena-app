@@ -1,18 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../../combat/domain/enemy.dart';
+import '../../../dungeon/domain/dungeon.dart';
+import '../../../dungeon/presentation/pages/dungeon_page.dart';
 import '../../../pose/presentation/pages/position_guide_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  void _open(BuildContext context, {Enemy? enemy, bool demo = false}) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PositionGuidePage(enemy: enemy, demo: demo),
-      ),
-    );
+  void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
   @override
@@ -79,13 +76,18 @@ class HomePage extends StatelessWidget {
                         ),
                         const SizedBox(height: 28),
                         ElevatedButton(
-                          onPressed: () =>
-                              _open(context, enemy: Enemy.goblinBatedor),
-                          child: const Text('ENFRENTAR O GOBLIN'),
+                          onPressed: () => _open(
+                            context,
+                            const DungeonPage(
+                              dungeon: Dungeon.cavernaDosGoblins,
+                            ),
+                          ),
+                          child: const Text('ENTRAR NA CAVERNA'),
                         ),
                         const SizedBox(height: 4),
                         TextButton(
-                          onPressed: () => _open(context),
+                          onPressed: () =>
+                              _open(context, const PositionGuidePage()),
                           child: const Text(
                             'Treino livre',
                             style: TextStyle(color: Colors.white),
@@ -95,8 +97,10 @@ class HomePage extends StatelessWidget {
                           TextButton(
                             onPressed: () => _open(
                               context,
-                              enemy: Enemy.goblinBatedor,
-                              demo: true,
+                              const DungeonPage(
+                                dungeon: Dungeon.cavernaDosGoblins,
+                                demo: true,
+                              ),
                             ),
                             child: Text(
                               'Ver demonstração sem câmera',

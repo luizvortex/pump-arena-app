@@ -7,7 +7,7 @@ import '../domain/pose_source.dart';
 /// Atleta virtual fazendo flexões de lado. Permite ver e testar o treino sem
 /// câmera (navegador, emulador).
 class SimulatedPoseSource implements PoseSource {
-  SimulatedPoseSource({this.aspectRatio = 2 / 3});
+  SimulatedPoseSource({this.aspectRatio = 2 / 3, this.isResting});
 
   static const _interval = Duration(milliseconds: 50);
   static const _repSeconds = 2.4;
@@ -16,6 +16,9 @@ class SimulatedPoseSource implements PoseSource {
   static const _depths = [0.88, 0.95, 0.98, 1.0, 1.03, 1.06];
 
   final double aspectRatio;
+
+  /// Instantes, em segundos, em que o atleta fica parado em cima.
+  final bool Function(double seconds)? isResting;
   final _controller = StreamController<PoseFrame>.broadcast();
   Timer? _timer;
   int _tick = 0;
@@ -29,7 +32,9 @@ class SimulatedPoseSource implements PoseSource {
       final t = _interval * _tick++;
       final seconds = t.inMilliseconds / 1000;
       final rep = seconds ~/ _repSeconds;
-      final maxDepth = _depths[min(rep, _depths.length - 1)];
+      final maxDepth = isResting?.call(seconds) ?? false
+          ? 0.0
+          : _depths[min(rep, _depths.length - 1)];
       final depth = maxDepth * (1 - cos(2 * pi * seconds / _repSeconds)) / 2;
       _controller.add(
         pushUpFrame(depth: depth, aspectRatio: aspectRatio, timestamp: t),
