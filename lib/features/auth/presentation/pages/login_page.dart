@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pump_arena/features/home/presentation/pages/home_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -119,7 +120,21 @@ class _LoginPageState extends State<LoginPage> {
                     // Botão Principal
                     ElevatedButton(
                       onPressed: () {
-                        // TODO: Implementar login com Supabase
+                        if (_emailController.text == 'admin' &&
+                            _passwordController.text == 'admin') {
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(builder: (_) => const HomePage()),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Credenciais inválidas. Use admin / admin',
+                              ),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
                       },
                       child: const Text('INICIAR JORNADA'),
                     ),

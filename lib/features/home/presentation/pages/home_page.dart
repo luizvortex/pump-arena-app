@@ -4,8 +4,48 @@ import 'package:flutter/material.dart';
 import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../pose/presentation/pages/position_guide_page.dart';
 
-class HomePage extends StatelessWidget {
+/// Casca do app, com as abas principais.
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int _tab = 0;
+
+  TextStyle? get _labelStyle =>
+      Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 12);
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: switch (_tab) {
+      0 => _StartView(onChoosePortal: () => setState(() => _tab = 1)),
+      1 => const PortalsPage(),
+      _ => const Center(child: Text('Perfil (em breve)')),
+    },
+    bottomNavigationBar: BottomNavigationBar(
+      currentIndex: _tab,
+      onTap: (index) => setState(() => _tab = index),
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      selectedItemColor: Theme.of(context).colorScheme.primary,
+      unselectedItemColor: Colors.white70,
+      selectedLabelStyle: _labelStyle,
+      unselectedLabelStyle: _labelStyle,
+      items: const [
+        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Início'),
+        BottomNavigationBarItem(icon: Icon(Icons.fort), label: 'Masmorras'),
+        BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Perfil'),
+      ],
+    ),
+  );
+}
+
+class _StartView extends StatelessWidget {
+  const _StartView({required this.onChoosePortal});
+
+  final VoidCallback onChoosePortal;
 
   void _open(BuildContext context, Widget page) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
@@ -75,7 +115,7 @@ class HomePage extends StatelessWidget {
                         ),
                         const SizedBox(height: 28),
                         ElevatedButton(
-                          onPressed: () => _open(context, const PortalsPage()),
+                          onPressed: onChoosePortal,
                           child: const Text('ESCOLHER PORTAL'),
                         ),
                         const SizedBox(height: 4),
