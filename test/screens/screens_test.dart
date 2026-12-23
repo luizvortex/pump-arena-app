@@ -181,6 +181,9 @@ void main() {
     await tester.pumpWidget(const PumpArenaApp());
     await shot(tester, '1-inicio');
 
+    // Com letra grande, o botão fica abaixo da barra: é preciso rolar.
+    await tester.ensureVisible(find.text('Ver demonstração sem câmera'));
+    await tester.pump();
     await tester.tap(find.text('Ver demonstração sem câmera'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CAVERNA DOS GOBLINS'));
