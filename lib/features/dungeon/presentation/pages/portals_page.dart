@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../data/dungeon_progress_store.dart';
 import '../../domain/dungeon.dart';
 import '../../domain/dungeon_progress.dart';
@@ -54,7 +55,7 @@ class _PortalsPageState extends State<PortalsPage> {
   Widget build(BuildContext context) {
     final progress = _progress;
     return Scaffold(
-      backgroundColor: const Color(0xFF05060F),
+      backgroundColor: AppColors.ink,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,

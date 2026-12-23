@@ -27,7 +27,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>A câmera conta suas repetições. O vídeo é analisado no próprio aparelho e não é gravado nem enviado.</string>
+	<string>A câmera conta suas repetições e, se você quiser, lê uma foto do rosto para criar o avatar. Tudo é analisado no próprio aparelho: nada é guardado nem enviado.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

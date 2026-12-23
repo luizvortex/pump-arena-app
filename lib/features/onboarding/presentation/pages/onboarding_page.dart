@@ -1,51 +1,110 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/knight_art.dart';
-import '../../../../core/widgets/system_window.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/choice_tile.dart';
+import '../../../face/data/device_face_camera.dart';
+import '../../../face/domain/face_camera.dart';
+import '../../../face/presentation/pages/face_scan_page.dart';
+import '../../../hunter/data/hunter_store.dart';
+import '../../../hunter/domain/avatar.dart';
+import '../../../hunter/domain/body_plan.dart';
 import '../../../hunter/domain/hunter.dart';
-import '../../../hunter/presentation/widgets/hunter_license.dart';
-import '../widgets/motes_background.dart';
+import '../../../hunter/domain/hunter_class.dart';
+import '../../../hunter/presentation/widgets/avatar_editor.dart';
+import '../../../hunter/presentation/widgets/avatar_view.dart';
+import '../../../hunter/presentation/widgets/hunter_card.dart';
+import '../../../hunter/presentation/widgets/plan_charts.dart';
+import '../widgets/care_list.dart';
+import '../widgets/class_draw.dart';
+import '../widgets/ruler_picker.dart';
 import '../widgets/strike_demo.dart';
-import '../widgets/typed_lines.dart';
+import 'story_view.dart';
 
-enum _Step { awakening, name, rhythm, rules, care, license }
+enum _Step {
+  name('Como vão chamar você?', 'É o nome que vai ficar na história.'),
+  body('Seu ponto de partida', 'Toda jornada começa de algum lugar.'),
+  goal('Por que você luta?', 'Escolha o que mais importa agora.'),
+  rhythm('Seu ritmo', 'Dá para mudar quando quiser.'),
+  plan('Seu caminho', 'O que a constância pode fazer por você.'),
+  avatar('Seu rosto do outro lado', 'Use uma foto ou monte à mão.'),
+  hunterClass('O Sistema escolhe', 'Sua classe é um chamado, não uma opção.'),
+  rules('Cada repetição é um golpe', 'A câmera conta por você.'),
+  care('Antes de entrar', 'Quatro coisas para lutar com segurança.'),
+  card('Você despertou', 'Esta é a sua carta de Caçador.');
 
-/// Apresentação: o Sistema desperta, registra o Caçador e o leva ao
-/// primeiro portal.
+  const _Step(this.title, this.subtitle);
+
+  final String title;
+  final String subtitle;
+}
+
+/// Apresentação: a história, os dados, o avatar e a classe do Caçador.
 class OnboardingPage extends StatefulWidget {
-  const OnboardingPage({super.key, required this.onDone, this.initial});
+  const OnboardingPage({
+    super.key,
+    required this.onDone,
+    this.initial,
+    this.openFaceCamera = DeviceFaceCamera.new,
+    this.random,
+  });
 
   /// [enterPortal] é verdadeiro para quem quer ir direto ao primeiro portal.
   final void Function(Hunter hunter, {required bool enterPortal}) onDone;
 
   /// Registro atual, para quem está revendo a apresentação.
   final Hunter? initial;
+  final FaceCamera Function() openFaceCamera;
+  final Random? random;
 
   @override
   State<OnboardingPage> createState() => _OnboardingPageState();
 }
 
 class _OnboardingPageState extends State<OnboardingPage> {
-  late final _name = TextEditingController(text: widget.initial?.name);
-  final _lines = GlobalKey<TypedLinesState>();
-  late Experience? _experience = widget.initial?.experience;
-  late int _days = widget.initial?.daysPerWeek ?? 3;
+  late final _start = widget.initial;
+  late final _name = TextEditingController(text: _start?.name);
+  late int _age = _start?.age ?? 25;
+  late int _height = _start?.heightCm ?? 170;
+  late int _weight = _start?.weightKg ?? 70;
+  late Goal? _goal = _start?.goal;
+  late int? _target = _start?.targetWeightKg;
+  late Experience? _experience = _start?.experience;
+  late int _days = _start?.daysPerWeek ?? 3;
+  late Avatar _avatar = _start?.avatar ?? const Avatar();
+  HunterClass? _class;
+  bool _classShown = false;
 
-  _Step _step = _Step.awakening;
-  bool _windowOpen = false;
-  bool _typed = false;
+  bool _inStory = true;
+  _Step _step = _Step.name;
   bool _done = false;
 
   Hunter get _hunter => Hunter(
     name: _name.text.trim(),
+    age: _age,
+    heightCm: _height,
+    weightKg: _weight,
+    goal: _goal ?? Goal.strength,
+    targetWeightKg: _targetRange == null ? null : _target,
     experience: _experience ?? Experience.beginner,
     daysPerWeek: _days,
+    avatar: _avatar,
+    hunterClass: _class ?? HunterClass.warrior,
   );
 
+  ({int min, int max})? get _targetRange => switch (_goal) {
+    final goal? => BodyPlan.targetRange(goal, _weight, _height),
+    null => null,
+  };
+
   bool get _canContinue => switch (_step) {
-    _Step.awakening => _typed,
     _Step.name => _name.text.trim().isNotEmpty,
+    _Step.goal => _goal != null,
     _Step.rhythm => _experience != null,
+    _Step.hunterClass => _class == null || _classShown,
     _ => true,
   };
 
@@ -55,17 +114,63 @@ class _OnboardingPageState extends State<OnboardingPage> {
     super.dispose();
   }
 
-  void _go(int by) {
+  /// Mantém a meta possível para o peso e a altura atuais.
+  void _fitGoal() {
+    final range = _targetRange;
+    if (range == null) {
+      if (_goal == Goal.loseWeight) _goal = null;
+      _target = null;
+      return;
+    }
+    final suggestion = _goal == Goal.loseWeight
+        ? (_weight * 0.94).round()
+        : _weight + 3;
+    final target = _target;
+    _target = (target == null || target < range.min || target > range.max)
+        ? suggestion.clamp(range.min, range.max)
+        : target;
+  }
+
+  void _back() {
     FocusScope.of(context).unfocus();
     setState(() {
-      _step = _Step.values[_step.index + by];
-      _windowOpen = false;
-      _typed = false;
+      if (_step == _Step.name) {
+        _inStory = true;
+      } else {
+        _step = _Step.values[_step.index - 1];
+      }
     });
   }
 
   void _next() {
-    if (_canContinue) _go(1);
+    if (!_canContinue) return;
+    FocusScope.of(context).unfocus();
+    if (_step == _Step.hunterClass && _class == null) {
+      unawaited(_drawClass());
+      return;
+    }
+    setState(() => _step = _Step.values[_step.index + 1]);
+  }
+
+  Future<void> _drawClass() async {
+    final random = widget.random ?? Random();
+    HunterClass drawn;
+    try {
+      drawn = await HunterStore().drawClass(random);
+    } on Object catch (error) {
+      debugPrint('Classe não guardada: $error');
+      drawn = HunterClass.draw(random);
+    }
+    if (mounted) setState(() => _class = drawn);
+  }
+
+  Future<void> _scanFace() async {
+    final avatar = await Navigator.of(context).push(
+      MaterialPageRoute<Avatar>(
+        builder: (_) => FaceScanPage(camera: widget.openFaceCamera()),
+      ),
+    );
+    if (avatar != null && mounted) setState(() => _avatar = avatar);
   }
 
   void _finish({required bool enterPortal}) {
@@ -76,140 +181,129 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final first = _step == _Step.awakening;
+    if (_inStory) {
+      return StoryView(onDone: () => setState(() => _inStory = false));
+    }
     return PopScope(
-      canPop: first,
+      canPop: false,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) _go(-1);
+        if (!popped) _back();
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF05060F),
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            Align(
-              alignment: Alignment.topCenter,
-              child: AnimatedOpacity(
-                opacity: first ? 0.6 : 0.16,
-                duration: const Duration(milliseconds: 600),
-                child: KnightArt(
-                  height: MediaQuery.sizeOf(context).height * 0.55,
-                ),
-              ),
-            ),
-            const MotesBackground(),
-            SafeArea(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 460),
-                  child: Column(
-                    children: [
-                      _header(context),
-                      Expanded(child: _content(context)),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                        child: _actions(context),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                children: [
+                  _header(),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 260),
+                      layoutBuilder: (current, previous) => Stack(
+                        alignment: Alignment.topCenter,
+                        children: [...previous, ?current],
                       ),
-                    ],
+                      child: _content(context),
+                    ),
                   ),
-                ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 10, 24, 16),
+                    child: _actions(),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _header(BuildContext context) {
-    if (_step == _Step.awakening) return const SizedBox(height: 56);
-    final cyan = Theme.of(context).colorScheme.secondary;
-    final steps = _Step.values.length - 1;
+  Widget _header() {
+    final steps = _Step.values.length;
     return SizedBox(
       height: 56,
       child: Row(
         children: [
           IconButton(
-            onPressed: () => _go(-1),
+            onPressed: _back,
             tooltip: 'Voltar',
             icon: const Icon(Icons.arrow_back),
           ),
           Expanded(
             child: Semantics(
-              label: 'Passo ${_step.index} de $steps',
-              child: Row(
-                children: [
-                  for (var i = 1; i <= steps; i++)
-                    Expanded(
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        height: 4,
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        color: i <= _step.index ? cyan : Colors.white24,
-                      ),
-                    ),
-                ],
+              label: 'Passo ${_step.index + 1} de $steps',
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: (_step.index + 1) / steps),
+                  duration: const Duration(milliseconds: 300),
+                  builder: (_, value, _) => LinearProgressIndicator(
+                    value: value,
+                    minHeight: 6,
+                    color: AppColors.ice,
+                    backgroundColor: AppColors.raised,
+                  ),
+                ),
               ),
             ),
           ),
-          const SizedBox(width: 48),
+          const SizedBox(width: 24),
         ],
       ),
     );
   }
 
-  Widget _content(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.translucent,
-    onTap: _windowOpen ? () => _lines.currentState?.finish() : null,
-    child: LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight - 24),
-          child: Align(
-            alignment: _step == _Step.awakening
-                ? Alignment.bottomCenter
-                : Alignment.center,
-            // A chave faz a janela se abrir de novo a cada passo.
-            child: SystemWindow(
-              key: ValueKey(_step),
-              title: switch (_step) {
-                _Step.awakening => 'SISTEMA',
-                _Step.name => 'REGISTRO',
-                _Step.rhythm => 'SEU RITMO',
-                _Step.rules => 'COMO LUTAR',
-                _Step.care => 'ANTES DE COMEÇAR',
-                _Step.license => 'LICENÇA DE CAÇADOR',
-              },
-              onOpened: () => setState(() => _windowOpen = true),
-              child: switch (_step) {
-                _Step.awakening => _awakening(context),
-                _Step.name => _nameForm(context),
-                _Step.rhythm => _rhythm(context),
-                _Step.rules => _rules(context),
-                _Step.care => const _Care(),
-                _Step.license => HunterLicense(hunter: _hunter, stamped: true),
-              },
+  Widget _content(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return SingleChildScrollView(
+      // A chave leva cada passo de volta ao topo.
+      key: ValueKey(_step),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(_step.title, style: text.displayLarge?.copyWith(fontSize: 38)),
+          const SizedBox(height: 6),
+          Text(_step.subtitle, style: text.bodyLarge),
+          const SizedBox(height: 24),
+          switch (_step) {
+            _Step.name => _nameForm(text),
+            _Step.body => _body(),
+            _Step.goal => _goals(text),
+            _Step.rhythm => _rhythm(text),
+            _Step.plan => PlanCharts(hunter: _hunter),
+            _Step.avatar => _avatarForm(),
+            _Step.hunterClass => ClassDraw(
+              result: _class,
+              revealed: _classShown,
+              onRevealed: () => setState(() => _classShown = true),
             ),
-          ),
-        ),
+            _Step.rules => _rules(text),
+            _Step.care => const CareList(),
+            _Step.card => Center(child: HunterCard(hunter: _hunter)),
+          },
+        ],
       ),
-    ),
-  );
+    );
+  }
 
-  Widget _actions(BuildContext context) {
-    if (_step == _Step.license) {
+  Widget _actions() {
+    if (_step == _Step.card) {
       return Column(
         children: [
           ElevatedButton(
             onPressed: () => _finish(enterPortal: true),
-            child: const Text('ENTRAR NO PORTAL'),
+            child: const Text('ENTRAR NO PORTAL', textAlign: TextAlign.center),
           ),
           TextButton(
             onPressed: () => _finish(enterPortal: false),
             child: const Text(
               'Conhecer o app antes',
-              style: TextStyle(color: Colors.white),
+              textAlign: TextAlign.center,
             ),
           ),
         ],
@@ -218,64 +312,112 @@ class _OnboardingPageState extends State<OnboardingPage> {
     return ElevatedButton(
       onPressed: _canContinue ? _next : null,
       child: Text(switch (_step) {
-        _Step.awakening => 'DESPERTAR',
+        _Step.hunterClass when !_classShown => 'REVELAR MINHA CLASSE',
         _Step.care => 'ENTENDI',
         _ => 'CONTINUAR',
       }),
     );
   }
 
-  Widget _awakening(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return TypedLines(
-      key: _lines,
-      running: _windowOpen,
-      onDone: () => setState(() => _typed = true),
-      lines: [
-        ('Uma força adormecida foi encontrada em você.', text.bodyLarge),
-        (
-          'Seu corpo é a arma.\nSeu treino é o golpe.',
-          text.titleLarge?.copyWith(fontSize: 22, height: 1.35),
-        ),
-        ('Deseja despertar?', text.bodyLarge),
-      ],
-    );
-  }
+  Widget _nameForm(TextTheme text) => TextField(
+    controller: _name,
+    maxLength: Hunter.maxNameLength,
+    textCapitalization: TextCapitalization.words,
+    textInputAction: TextInputAction.done,
+    autocorrect: false,
+    style: text.labelLarge?.copyWith(fontSize: 20),
+    decoration: InputDecoration(
+      hintText: 'Nome ou apelido',
+      counterStyle: text.bodyLarge?.copyWith(fontSize: 13),
+    ),
+    onChanged: (_) => setState(() {}),
+    onSubmitted: (_) => _next(),
+  );
 
-  Widget _nameForm(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget _body() => Column(
+    children: [
+      RulerPicker(
+        label: 'Idade',
+        unit: 'anos',
+        value: _age,
+        min: Hunter.minAge,
+        max: Hunter.maxAge,
+        onChanged: (v) => setState(() => _age = v),
+      ),
+      const SizedBox(height: 12),
+      RulerPicker(
+        label: 'Altura',
+        unit: 'cm',
+        value: _height,
+        min: Hunter.minHeight,
+        max: Hunter.maxHeight,
+        onChanged: (v) => setState(() {
+          _height = v;
+          _fitGoal();
+        }),
+      ),
+      const SizedBox(height: 12),
+      RulerPicker(
+        label: 'Peso',
+        unit: 'kg',
+        value: _weight,
+        min: Hunter.minWeight,
+        max: Hunter.maxWeight,
+        onChanged: (v) => setState(() {
+          _weight = v;
+          _fitGoal();
+        }),
+      ),
+    ],
+  );
+
+  Widget _goals(TextTheme text) {
+    final range = _targetRange;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Como devemos chamar você, Caçador?',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge?.copyWith(fontSize: 22),
-        ),
-        const SizedBox(height: 20),
-        TextField(
-          controller: _name,
-          maxLength: Hunter.maxNameLength,
-          textCapitalization: TextCapitalization.words,
-          textInputAction: TextInputAction.done,
-          textAlign: TextAlign.center,
-          autocorrect: false,
-          style: theme.textTheme.labelLarge?.copyWith(fontSize: 20),
-          decoration: InputDecoration(
-            hintText: 'Nome ou apelido',
-            fillColor: const Color(0xFF0D2238),
-            counterStyle: theme.textTheme.bodyLarge?.copyWith(fontSize: 13),
+        for (final goal in Goal.values)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: () {
+              final possible =
+                  goal != Goal.loseWeight ||
+                  BodyPlan.targetRange(goal, _weight, _height) != null;
+              return ChoiceTile.text(
+                title: goal.label,
+                detail: possible
+                    ? goal.detail
+                    : 'Seu peso já está no limite da faixa de referência',
+                selected: goal == _goal,
+                onTap: possible
+                    ? () => setState(() {
+                        if (goal != _goal) _target = null;
+                        _goal = goal;
+                        _fitGoal();
+                      })
+                    : null,
+              );
+            }(),
           ),
-          onChanged: (_) => setState(() {}),
-          onSubmitted: (_) => _next(),
-        ),
+        if (range != null && _target != null) ...[
+          const SizedBox(height: 6),
+          RulerPicker(
+            // Cada meta tem os seus limites.
+            key: ValueKey(_goal),
+            label: 'Aonde quer chegar',
+            unit: 'kg',
+            value: _target!,
+            min: range.min,
+            max: range.max,
+            onChanged: (v) => setState(() => _target = v),
+          ),
+        ],
       ],
     );
   }
 
-  Widget _rhythm(BuildContext context) {
-    final theme = Theme.of(context);
-    final heading = theme.textTheme.labelLarge?.copyWith(fontSize: 17);
+  Widget _rhythm(TextTheme text) {
+    final heading = text.labelLarge?.copyWith(fontSize: 17);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -284,22 +426,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
         for (final e in Experience.values)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: _Choice(
+            child: ChoiceTile.text(
+              title: e.label,
+              detail: e.detail,
               selected: _experience == e,
               onTap: () => setState(() => _experience = e),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(e.label, style: theme.textTheme.labelLarge),
-                  Text(
-                    e.detail,
-                    style: theme.textTheme.bodyLarge?.copyWith(fontSize: 14),
-                  ),
-                ],
-              ),
             ),
           ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         Text('Quantos dias por semana?', style: heading),
         const SizedBox(height: 12),
         Row(
@@ -307,12 +441,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
             for (var d = Hunter.minDays; d <= Hunter.maxDays; d++) ...[
               if (d > Hunter.minDays) const SizedBox(width: 8),
               Expanded(
-                child: _Choice(
+                child: ChoiceTile(
                   selected: _days == d,
                   onTap: () => setState(() => _days = d),
-                  child: Center(
-                    child: Text('$d', style: theme.textTheme.labelLarge),
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Center(child: Text('$d', style: text.labelLarge)),
                 ),
               ),
             ],
@@ -321,134 +454,42 @@ class _OnboardingPageState extends State<OnboardingPage> {
         const SizedBox(height: 14),
         Text(
           'Descansar também faz parte da evolução.',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyLarge?.copyWith(fontSize: 14),
+          style: text.bodyLarge?.copyWith(fontSize: 14),
         ),
       ],
     );
   }
 
-  Widget _rules(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      children: [
-        const StrikeDemo(),
+  Widget _avatarForm() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Center(child: AvatarView(avatar: _avatar, size: 220)),
+      const SizedBox(height: 16),
+      // A câmera com leitura de rosto só existe no celular.
+      if (!kIsWeb) ...[
+        OutlinedButton.icon(
+          onPressed: _scanFace,
+          icon: const Icon(Icons.face_retouching_natural),
+          label: const Text('Criar com minha foto'),
+        ),
         const SizedBox(height: 18),
-        Text(
-          'Cada repetição é um golpe',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge?.copyWith(fontSize: 21),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'A câmera conta por você. Movimento completo causa mais dano e '
-          'tem mais chance de crítico.',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyLarge,
-        ),
       ],
-    );
-  }
-}
-
-class _Choice extends StatelessWidget {
-  const _Choice({
-    required this.selected,
-    required this.onTap,
-    required this.child,
-  });
-
-  final bool selected;
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final cyan = Theme.of(context).colorScheme.secondary;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: Material(
-        color: selected
-            ? cyan.withValues(alpha: 0.25)
-            : const Color(0xFF0D2238),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: BorderSide(
-            color: selected ? cyan : Colors.white24,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              child: child,
-            ),
-          ),
-        ),
+      AvatarEditor(
+        avatar: _avatar,
+        onChanged: (avatar) => setState(() => _avatar = avatar),
       ),
-    );
-  }
-}
+    ],
+  );
 
-class _Care extends StatelessWidget {
-  const _Care();
-
-  static const _items = [
-    (
-      Icons.videocam_off_outlined,
-      'Seu vídeo fica com você',
-      'A análise acontece no celular. Nada é gravado nem enviado.',
-    ),
-    (
-      Icons.pan_tool_outlined,
-      'Doeu, parou',
-      'Tontura, falta de ar ou dor é sinal para encerrar o treino.',
-    ),
-    (
-      Icons.favorite_border,
-      'Cuide da base',
-      'Se tem alguma condição de saúde, lesão ou está grávida, fale com um '
-          'médico antes de treinar.',
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      children: [
-        for (final (i, (icon, title, text)) in _items.indexed) ...[
-          if (i > 0) const SizedBox(height: 22),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 30, color: theme.colorScheme.secondary),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.labelLarge?.copyWith(fontSize: 17),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      text,
-                      style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
+  Widget _rules(TextTheme text) => Column(
+    children: [
+      const StrikeDemo(),
+      const SizedBox(height: 16),
+      Text(
+        'Movimento completo causa mais dano e tem mais chance de crítico.',
+        textAlign: TextAlign.center,
+        style: text.bodyLarge,
+      ),
+    ],
+  );
 }

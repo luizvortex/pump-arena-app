@@ -47,7 +47,6 @@ SCENES = {
     "skeletons/sala-esqueleto-boss": "sala-esqueleto-boss",
     "slimes/caverna-slimes": "caverna-slimes",
     "slimes/sala-slime-boss": "sala-slime-boss",
-    "Gemini_Generated_Image_w0yca4w0yca4w0yc": "cavaleiro-flexao",
 }
 
 

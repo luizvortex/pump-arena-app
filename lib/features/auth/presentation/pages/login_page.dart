@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/app_logo.dart';
+
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, required this.onSignedIn});
 
@@ -27,21 +29,6 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background Gradient (Fundo escuro estilo masmorra/fantasia)
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFF0F0C29), // Roxo muito escuro
-                  Color(0xFF302B63), // Roxo médio
-                  Color(0xFF121212), // Preto fundo
-                ],
-              ),
-            ),
-          ),
-
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -50,21 +37,7 @@ class _LoginPageState extends State<LoginPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Logo/Título do Jogo
-                    Text(
-                      'PUMP\nARENA',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.displayLarge?.copyWith(
-                        shadows: [
-                          Shadow(
-                            color: theme.colorScheme.primary.withValues(
-                              alpha: 0.8,
-                            ),
-                            blurRadius: 20,
-                          ),
-                        ],
-                      ),
-                    ),
+                    const Center(child: AppLogo()),
                     const SizedBox(height: 16),
                     Text(
                       'Transforme Suor em Dano',
@@ -83,7 +56,7 @@ class _LoginPageState extends State<LoginPage> {
                       keyboardType: TextInputType.emailAddress,
                       style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
-                        labelText: 'Email do Aventureiro',
+                        labelText: 'E-mail',
                         prefixIcon: Icon(
                           Icons.email_outlined,
                           color: Colors.white54,

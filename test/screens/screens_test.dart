@@ -15,8 +15,12 @@ import 'package:pump_arena/features/dungeon/domain/dungeon_run.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/dungeon_opening_page.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/dungeon_page.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/portals_page.dart';
+import 'package:pump_arena/features/face/domain/face_camera.dart';
+import 'package:pump_arena/features/face/presentation/pages/face_scan_page.dart';
 import 'package:pump_arena/features/hunter/data/hunter_store.dart';
+import 'package:pump_arena/features/hunter/domain/avatar.dart';
 import 'package:pump_arena/features/hunter/domain/hunter.dart';
+import 'package:pump_arena/features/hunter/domain/hunter_class.dart';
 import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
 import 'package:pump_arena/features/pose/domain/pose_frame.dart';
 import 'package:pump_arena/features/pose/domain/pose_source.dart';
@@ -62,6 +66,43 @@ class _Rolls implements Random {
   bool nextBool() => throw UnimplementedError();
   @override
   int nextInt(int max) => throw UnimplementedError();
+}
+
+/// Sorteio com resultado combinado.
+class _Draw implements Random {
+  _Draw(this.value);
+
+  final int value;
+
+  @override
+  int nextInt(int max) => value;
+  @override
+  double nextDouble() => throw UnimplementedError();
+  @override
+  bool nextBool() => throw UnimplementedError();
+}
+
+class _FakeFaceCamera implements FaceCamera {
+  _FakeFaceCamera({this.error});
+
+  final FaceCameraError? error;
+  Avatar? result;
+  bool disposed = false;
+
+  @override
+  Future<void> start() async {
+    if (error case final e?) throw FaceCameraException(e);
+  }
+
+  @override
+  Widget preview(BuildContext context) => const ColoredBox(
+    color: Color(0xFF3A4256),
+    child: Icon(Icons.person, size: 260, color: Color(0xFF56607A)),
+  );
+  @override
+  Future<Avatar?> capture() async => result;
+  @override
+  Future<void> dispose() async => disposed = true;
 }
 
 void main() {
@@ -178,57 +219,134 @@ void main() {
     );
   }
 
-  testWidgets('apresentação: do despertar ao primeiro portal', (tester) async {
+  /// Segura o selo até o anel fechar.
+  Future<void> holdSeal(WidgetTester tester) async {
+    final press = await tester.startGesture(
+      tester.getCenter(find.text('Segure para entrar')),
+    );
+    await advance(tester, 1700);
+    await press.up();
+    await advance(tester, 400);
+  }
+
+  testWidgets('apresentação: da história ao primeiro portal', (tester) async {
     await setScreen(tester, portrait);
-    await tester.pumpWidget(const PumpArenaApp());
+    final camera = _FakeFaceCamera();
+    await tester.pumpWidget(
+      PumpArenaApp(openFaceCamera: () => camera, random: _Draw(2)),
+    );
     await tester.pump();
     Future<void> next(String label) async {
       await tester.tap(find.text(label));
-      await advance(tester, 900);
+      await advance(tester, 1500);
     }
 
-    ElevatedButton button() =>
-        tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+    bool canContinue() =>
+        tester.widget<ElevatedButton>(find.byType(ElevatedButton)).enabled;
 
-    await advance(tester, 2500);
-    expect(button().enabled, isFalse);
-    // Um toque completa o texto.
-    await tester.tap(find.text('SISTEMA'));
+    await advance(tester, 500);
+    await shot(tester, 'o01-logo');
+    await tester.tap(find.text('COMEÇAR'));
+    for (var i = 1; i <= 5; i++) {
+      await advance(tester, 4500);
+      await shot(tester, 'o02-historia-$i');
+      if (i < 5) await tester.tapAt(const Offset(200, 300));
+    }
+    // Soltar antes da hora não vale.
+    final press = await tester.startGesture(
+      tester.getCenter(find.text('Segure para entrar')),
+    );
     await advance(tester, 600);
-    await shot(tester, 'o1-despertar');
+    await press.up();
+    await advance(tester, 600);
+    expect(find.text('Segure para entrar'), findsOneWidget);
+    await holdSeal(tester);
 
-    await next('DESPERTAR');
     await tester.enterText(find.byType(TextField), '   ');
     await tester.pump();
-    expect(button().enabled, isFalse);
+    expect(canContinue(), isFalse);
     await tester.enterText(find.byType(TextField), ' Luiz ');
     await tester.pump();
-    await shot(tester, 'o2-nome');
+    await shot(tester, 'o03-nome');
 
     await next('CONTINUAR');
-    expect(button().enabled, isFalse);
+    await tester.tap(find.byIcon(Icons.add).at(1));
+    await tester.tap(find.byIcon(Icons.remove).at(2));
+    await tester.tap(find.byIcon(Icons.remove).at(2));
+    await tester.pump();
+    expect(find.textContaining('171'), findsOneWidget);
+    expect(find.textContaining('68'), findsOneWidget);
+    await shot(tester, 'o04-corpo');
+
+    await next('CONTINUAR');
+    expect(canContinue(), isFalse);
+    await tester.tap(find.text('Ganhar massa'));
+    await advance(tester, 300);
+    await shot(tester, 'o05-objetivo');
+    await next('CONTINUAR');
+    expect(canContinue(), isFalse);
     await tester.tap(find.text('Estou voltando'));
     await tester.tap(find.text('4'));
     await tester.pump();
-    await shot(tester, 'o3-ritmo');
+    await shot(tester, 'o06-ritmo');
+    await next('CONTINUAR');
+    expect(find.text('Caminho até 71 kg'), findsOneWidget);
+    await shot(tester, 'o07-graficos');
+
+    await next('CONTINUAR');
+    await shot(tester, 'o08-avatar');
+    await tester.tap(find.text('Criar com minha foto'));
+    await advance(tester, 600);
+    await tester.tap(find.text('TIRAR FOTO'));
+    await advance(tester, 700);
+    await shot(tester, 'o09-leitura');
+    await advance(tester, 2000);
+    // Sem rosto na foto, explica e deixa tentar de novo.
+    expect(find.textContaining('Não encontrei um rosto'), findsOneWidget);
+    camera.result = const Avatar(
+      hair: HairStyle.long,
+      hairColor: 2,
+      skin: 5,
+      face: FaceShape.sharp,
+    );
+    await tester.tap(find.text('TIRAR FOTO'));
+    await advance(tester, 3000);
+    expect(camera.disposed, isTrue);
+    await tester.ensureVisible(find.text('Extras'));
+    await tester.tap(find.text('Extras'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Brinco'));
+    await tester.tap(find.text('Brinco'));
+    await advance(tester, 300);
+    await shot(tester, 'o10-avatar-pronto');
+
+    await next('CONTINUAR');
+    await shot(tester, 'o11-sorteio');
+    await tester.tap(find.text('REVELAR MINHA CLASSE'));
+    await advance(tester, 700);
+    expect(canContinue(), isFalse);
+    await advance(tester, 4500);
+    expect(find.text('BÁRBARO'), findsOneWidget);
+    await shot(tester, 'o12-classe');
 
     await next('CONTINUAR');
     await loadSprites(tester);
-    await advance(tester, 3500);
-    await shot(tester, 'o4-regras');
-
+    await advance(tester, 2500);
+    await shot(tester, 'o13-golpe');
     await next('CONTINUAR');
-    await shot(tester, 'o5-cuidados');
+    await shot(tester, 'o14-cuidados');
     // Voltar mantém o que foi escolhido.
     await tester.binding.handlePopRoute();
-    await advance(tester, 900);
-    expect(find.text('COMO LUTAR'), findsOneWidget);
+    await advance(tester, 600);
+    await tester.binding.handlePopRoute();
+    await advance(tester, 600);
+    expect(find.text('BÁRBARO'), findsOneWidget);
+    await next('CONTINUAR');
     await next('CONTINUAR');
     await next('ENTENDI');
-    await advance(tester, 1600);
     expect(find.text('LUIZ'), findsOneWidget);
-    expect(find.text('4 dias por semana'), findsOneWidget);
-    await shot(tester, 'o6-licenca');
+    expect(find.text('Ainda não revelado'), findsOneWidget);
+    await shot(tester, 'o15-carta');
 
     await tester.tap(find.text('ENTRAR NO PORTAL'));
     await loadSprites(tester);
@@ -236,23 +354,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ENTRAR NO ANDAR 1'), findsOneWidget);
 
-    final saved = await HunterStore().load();
-    expect(saved?.name, 'Luiz');
-    expect(saved?.experience, Experience.returning);
-    expect(saved?.daysPerWeek, 4);
+    final saved = (await HunterStore().load())!;
+    expect(saved.name, 'Luiz');
+    expect(
+      (saved.heightCm, saved.weightKg, saved.targetWeightKg),
+      (171, 68, 71),
+    );
+    expect(saved.experience, Experience.returning);
+    expect(saved.daysPerWeek, 4);
+    expect(saved.hunterClass, HunterClass.barbarian);
+    expect(saved.avatar.hair, HairStyle.long);
+    expect(saved.avatar.extra, Extra.earring);
 
     // Quem já se registrou abre direto no início.
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(const PumpArenaApp());
     await tester.pumpAndSettle();
     expect(find.textContaining('Luiz'), findsOneWidget);
+    await shot(tester, 'o16-inicio');
     await tester.tap(find.text('Perfil'));
     await tester.pumpAndSettle();
-    expect(find.text('LICENÇA DE CAÇADOR'), findsOneWidget);
-    await shot(tester, 'o7-perfil');
+    expect(find.text('LUIZ'), findsOneWidget);
+    await shot(tester, 'o17-perfil');
+    await tester.ensureVisible(find.text('Refazer registro'));
     await tester.tap(find.text('Refazer registro'));
     await advance(tester, 300);
-    expect(find.text('SISTEMA'), findsOneWidget);
+    expect(find.text('COMEÇAR'), findsOneWidget);
   });
 
   testWidgets('apresentação cabe em tela pequena com letra grande', (
@@ -267,58 +394,99 @@ void main() {
     await tester.pumpWidget(const PumpArenaApp());
     // Sem animações, tudo fica parado e pronto de imediato.
     await tester.pumpAndSettle();
-    for (final label in [
-      'DESPERTAR',
-      'CONTINUAR',
+    await tester.tap(find.text('COMEÇAR'));
+    await tester.pumpAndSettle();
+    for (var i = 1; i < 5; i++) {
+      await shot(tester, 'p-historia-$i');
+      await tester.tapAt(const Offset(160, 120));
+      await tester.pumpAndSettle();
+    }
+    await shot(tester, 'p-historia-5');
+    // Sem animação, um toque aceita.
+    await tester.ensureVisible(find.text('Segure para entrar'));
+    await tester.tap(find.text('Segure para entrar'));
+    await tester.pumpAndSettle();
+    for (final (i, label) in [
+      ...List.filled(6, 'CONTINUAR'),
+      'REVELAR MINHA CLASSE',
       'CONTINUAR',
       'CONTINUAR',
       'ENTENDI',
-    ]) {
+    ].indexed) {
       if (find.byType(TextField).evaluate().isNotEmpty) {
         await tester.enterText(find.byType(TextField), 'Ana');
       }
-      if (find.text('Já treino').evaluate().isNotEmpty) {
-        await tester.ensureVisible(find.text('Já treino'));
-        await tester.tap(find.text('Já treino'));
+      for (final choice in ['Perder peso', 'Já treino']) {
+        if (find.text(choice).evaluate().isEmpty) continue;
+        await tester.ensureVisible(find.text(choice));
+        await tester.tap(find.text(choice));
       }
       await tester.pumpAndSettle();
+      await shot(tester, 'p-passo-$i');
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
     }
+    await shot(tester, 'p-passo-carta');
     await tester.tap(find.text('Conhecer o app antes'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Ana'), findsOneWidget);
   });
 
+  testWidgets('sem câmera, a leitura do rosto deixa montar à mão', (
+    tester,
+  ) async {
+    await setScreen(tester, portrait);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: FaceScanPage(
+          camera: _FakeFaceCamera(error: FaceCameraError.permissionDenied),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Libere a câmera'), findsOneWidget);
+    expect(find.text('Montar à mão'), findsOneWidget);
+  });
+
   testWidgets('quadros da apresentação', (tester) async {
     await setScreen(tester, const Size(320, 693));
-    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpWidget(PumpArenaApp(random: _Draw(0)));
     await tester.pump();
     var frame = 0;
     Future<void> film(int frames) async {
       for (var i = 0; i < frames; i++) {
         await shot(tester, 'intro/${'${frame++}'.padLeft(3, '0')}');
-        await tester.pump(const Duration(milliseconds: 50));
-        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(const Duration(milliseconds: 90));
+        await tester.pump(const Duration(milliseconds: 90));
       }
     }
 
-    await film(56);
-    await tester.tap(find.text('DESPERTAR'));
-    await film(9);
-    await tester.enterText(find.byType(TextField), 'Luiz');
     await film(6);
-    await tester.tap(find.text('CONTINUAR'));
-    await film(10);
-    await tester.tap(find.text('Estou voltando'));
-    await film(8);
-    await tester.tap(find.text('CONTINUAR'));
-    await loadSprites(tester);
-    await film(54);
-    await tester.tap(find.text('CONTINUAR'));
-    await film(14);
-    await tester.tap(find.text('ENTENDI'));
-    await film(28);
+    await tester.tap(find.text('COMEÇAR'));
+    for (var i = 1; i < 5; i++) {
+      await film(23);
+      await tester.tapAt(const Offset(160, 250));
+      await tester.pump();
+      await tester.tapAt(const Offset(160, 250));
+    }
+    await film(23);
+    final press = await tester.startGesture(
+      tester.getCenter(find.text('Segure para entrar')),
+    );
+    await film(12);
+    await press.up();
+    await tester.enterText(find.byType(TextField), 'Luiz');
+    await tester.pump();
+    for (final choice in ['', '', 'Criar rotina', 'Já treino', '', '']) {
+      if (choice.isNotEmpty) await tester.tap(find.text(choice));
+      await tester.pump();
+      await tester.tap(find.text('CONTINUAR'));
+      await advance(tester, 400);
+    }
+    await film(4);
+    await tester.tap(find.text('REVELAR MINHA CLASSE'));
+    await film(30);
   }, skip: _outputDir.isEmpty);
 
   testWidgets('abertura, primeiro andar, sair e continuar', (tester) async {

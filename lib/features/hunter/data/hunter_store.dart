@@ -1,33 +1,36 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/hunter.dart';
+import '../domain/hunter_class.dart';
 
 /// Guarda o registro no aparelho, até existir conta.
 class HunterStore {
-  static const _key = 'cacador';
+  static const _key = 'cacador-2';
+  static const _classKey = 'classe';
 
   final _prefs = SharedPreferencesAsync();
 
   /// Nulo para quem ainda não passou pela apresentação.
   Future<Hunter?> load() async {
-    final saved = await _prefs.getStringList(_key);
-    if (saved == null || saved.length < 3 || saved[0].isEmpty) return null;
-    return Hunter(
-      name: saved[0],
-      experience: Experience.values.firstWhere(
-        (e) => e.name == saved[1],
-        orElse: () => Experience.beginner,
-      ),
-      daysPerWeek: (int.tryParse(saved[2]) ?? 3).clamp(
-        Hunter.minDays,
-        Hunter.maxDays,
-      ),
-    );
+    final saved = await _prefs.getString(_key);
+    if (saved == null) return null;
+    return Hunter.fromJson(jsonDecode(saved) as Map<String, Object?>);
   }
 
-  Future<void> save(Hunter hunter) => _prefs.setStringList(_key, [
-    hunter.name,
-    hunter.experience.name,
-    '${hunter.daysPerWeek}',
-  ]);
+  Future<void> save(Hunter hunter) =>
+      _prefs.setString(_key, jsonEncode(hunter.toJson()));
+
+  /// O destino sai uma vez só: fechar o app no meio não dá nova chance.
+  Future<HunterClass> drawClass(Random random) async {
+    final saved = await _prefs.getString(_classKey);
+    for (final c in HunterClass.values) {
+      if (c.name == saved) return c;
+    }
+    final drawn = HunterClass.draw(random);
+    await _prefs.setString(_classKey, drawn.name);
+    return drawn;
+  }
 }

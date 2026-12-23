@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,6 +7,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'core/theme/app_theme.dart';
 import 'features/dungeon/domain/dungeon.dart';
 import 'features/dungeon/presentation/pages/dungeon_opening_page.dart';
+import 'features/face/data/device_face_camera.dart';
+import 'features/face/domain/face_camera.dart';
 import 'features/home/presentation/pages/home_page.dart';
 import 'features/hunter/data/hunter_store.dart';
 import 'features/hunter/domain/hunter.dart';
@@ -18,7 +21,14 @@ void main() {
 }
 
 class PumpArenaApp extends StatefulWidget {
-  const PumpArenaApp({super.key});
+  const PumpArenaApp({
+    super.key,
+    this.openFaceCamera = DeviceFaceCamera.new,
+    this.random,
+  });
+
+  final FaceCamera Function() openFaceCamera;
+  final Random? random;
 
   @override
   State<PumpArenaApp> createState() => _PumpArenaAppState();
@@ -76,12 +86,17 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
     theme: AppTheme.darkTheme,
     // O login entra com o Supabase; até lá o registro fica no aparelho.
     home: switch (_hunter) {
-      _ when _loading => const Scaffold(backgroundColor: Color(0xFF05060F)),
+      _ when _loading => const Scaffold(backgroundColor: AppColors.ink),
       final hunter? when !_replaying => HomePage(
         hunter: hunter,
         onReplayIntro: () => setState(() => _replaying = true),
       ),
-      final hunter => OnboardingPage(initial: hunter, onDone: _register),
+      final hunter => OnboardingPage(
+        initial: hunter,
+        onDone: _register,
+        openFaceCamera: widget.openFaceCamera,
+        random: widget.random,
+      ),
     },
   );
 }

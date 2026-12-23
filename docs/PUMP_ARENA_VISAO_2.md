@@ -42,7 +42,28 @@ O que muda em relação à versão 1.0:
 São inspirações de gênero. Nomes, personagens, frases e artes dessas obras têm dono e
 **não podem aparecer no app nem na divulgação**. Tudo aqui usa nomes próprios.
 
-## 1.2 Princípios
+## 1.2 A história 🎯
+
+O mundo vivia um dia comum quando o primeiro **portal** se abriu. Dele saíram monstros.
+Eram fracos, e ainda assim a humanidade sofreu muito até eliminá-los. Quando todos
+achavam que tinha acabado, os portais voltaram. Dessa vez algo despertou em algumas
+pessoas: um **Sistema**, que dá a cada uma a sua **classe** e mostra o seu **rank**.
+Elas passaram a entrar nos portais para lutar do outro lado.
+
+Cada portal leva a **outro mundo, com uma torre**. Quem entra só volta para casa quando
+a torre é concluída.
+
+Como a história conversa com o jogo:
+
+| Na história | No app |
+|---|---|
+| Portal | Aba Masmorras |
+| Torre do outro mundo | Os andares de cada dungeon |
+| Só volta quem conclui a torre | Sair no meio é **descansar no andar** 💡: o Caçador continua lá dentro e retoma de onde parou |
+| O Sistema dá a classe | Sorteio no primeiro acesso, uma vez só |
+| O Sistema mostra o rank | Revelado mais adiante; quando e como ainda é decisão sua |
+
+## 1.3 Princípios
 
 1. **Esforço real é a única fonte de poder.** Dinheiro nunca compra força.
 2. **O app cuida, não castiga.** Nunca premia exagero, jejum, perda de peso ou dor.
@@ -68,17 +89,41 @@ São inspirações de gênero. Nomes, personagens, frases e artes dessas obras t
 
 | Passo | Tela | Para quê |
 |---|---|---|
-| 1 | O Sistema desperta | Dar o clima e a promessa em poucos segundos |
-| 2 | Registro | Nome ou apelido, até 16 letras |
-| 3 | Seu ritmo | Ponto de partida e dias por semana (2 a 6), para ajustar as missões |
-| 4 | Como lutar | Demonstração: repetição curta golpeia fraco, completa golpeia forte |
-| 5 | Antes de começar | Vídeo não sai do aparelho; quando parar; quando falar com um médico |
-| 6 | Licença de Caçador | Rank E carimbado e entrada no primeiro portal |
+| 0 | Logo e história | Cinco quadros de manhwa (seção 1.2). No último, segura-se o selo para entrar |
+| 1 | Nome | Nome ou apelido, até 16 letras |
+| 2 | Ponto de partida | Idade, altura e peso, em réguas |
+| 3 | Objetivo | Força, perder peso, ganhar massa ou rotina; os de peso pedem uma meta |
+| 4 | Ritmo | Experiência e dias por semana (2 a 6) |
+| 5 | Seu caminho | Gráficos: repetições em 90 dias, curva de peso e IMC |
+| 6 | Avatar | Foto do rosto lida pela IA do celular, ou montagem à mão |
+| 7 | Classe | Sorteio animado, com o perfil da classe em cinco atributos |
+| 8 | Como lutar | Repetição curta golpeia fraco, completa golpeia forte |
+| 9 | Antes de entrar | Privacidade, quando parar, quando falar com um médico |
+| 10 | Carta de Caçador | Avatar, classe e "Rank: ainda não revelado"; entrada no portal |
 
-- O registro fica no aparelho até existir conta. Dá para refazê-lo na aba Perfil.
-- A câmera só é pedida no primeiro treino, quando o motivo está claro.
-- Entram depois: idade mínima (decisão 2 da seção 12), login e o teste inicial que
-  define a meta das missões (seção 4.2).
+**Contas dos gráficos** 💡 (todas aparecem na tela como estimativa)
+
+- Peso: até 0,5% por semana para perder e 0,25% para ganhar.
+- A meta de perda nunca fica abaixo do IMC 18,5 nem passa de 15% do peso atual. Quem já
+  está nesse limite não consegue escolher "Perder peso".
+- Repetições: aumento de 4% a 8% por semana, conforme os dias de treino (teto de 10%).
+- O peso não dá prêmio e não aparece na carta.
+
+**Foto e avatar**
+
+- A leitura mede o formato do rosto e dos olhos e compara as cores de pele, cabelo e
+  barba com as opções do avatar. Roda no celular; a foto é apagada em seguida.
+- É um ponto de partida: luz ruim ou fundo parecido com o cabelo pode errar, e tudo pode
+  ser ajustado. O avatar é desenhado pelo app, não é um retrato fiel.
+- Um retrato criado por IA generativa ficaria mais parecido, mas exige servidor, custo por
+  imagem e consentimento para enviar a foto ⚖️. Fica para depois.
+
+**Outras regras**
+
+- O registro fica no aparelho até existir conta. Dá para refazê-lo na aba Perfil, mas a
+  classe sorteada não muda.
+- A idade começa em 18 anos, de forma provisória (decisão 2 da seção 12).
+- Entram depois: login e o teste inicial que define a meta das missões (seção 4.2).
 
 ---
 
@@ -94,7 +139,7 @@ missões (cerca de 1.610 XP por semana).
 | Rank | Nível | Chega em cerca de | Libera |
 |---|---|---|---|
 | E | 1 | início | Missões, hábitos, Caverna dos Goblins |
-| D | 10 | 2 semanas | Escolha da classe, Cripta dos Esqueletos, mercado em ouro |
+| D | 10 | 2 semanas | Cripta dos Esqueletos, mercado em ouro |
 | C | 20 | 10 semanas | Covil do Slime Gigante, forja |
 | B | 35 | 9 meses | Portais especiais, guildas |
 | A | 50 | 1 ano e 8 meses | Forja de lendários |
@@ -118,9 +163,18 @@ A cada nível o jogador ganha ainda 3 pontos para distribuir como quiser.
 
 ## 3.3 Classes
 
-As três classes do documento 1.0 continuam (Guerreiro, Monge e Bárbaro). A mudança 💡 é
-o momento: a escolha acontece no nível 10, como um **Despertar**, quando o jogador já
-sabe de que exercício gosta.
+As três classes do documento 1.0 continuam. A classe é **sorteada no primeiro acesso** 🎯,
+com a mesma chance para todas, e não pode ser sorteada de novo ✅.
+
+| Classe | Especialidade | Pontos fortes |
+|---|---|---|
+| Guerreiro | Flexão | Equilíbrio |
+| Monge | Abdominal | Foco e agilidade |
+| Bárbaro | Agachamento | Força e vitalidade |
+
+**Ainda não entra na luta:** hoje a classe muda só o visual. O bônus de 1,5 no dano da
+especialidade, previsto no documento 1.0, precisa de um novo equilíbrio da vida dos
+inimigos.
 
 ---
 
@@ -458,9 +512,25 @@ O treino continua funcionando sem internet. O item é sorteado quando a conexão
 | **Inventário** | Itens e forja |
 | **Mercado** | A partir do rank D |
 
-**Visual:** as dungeons mantêm a arte atual. As janelas do Sistema ganham uma linguagem
-própria: painel escuro translúcido, borda azul brilhante e texto que surge aos poucos.
-O contraste entre o mundo de fantasia e a janela fria do Sistema é o que dá o clima.
+## 10.1 Visual ✅ 🎯
+
+Estilo de anime e manhwa, limpo, para combinar com os monstros.
+
+| Elemento | Regra |
+|---|---|
+| Fundo | Tinta quase preta (`#07090F`), com cartões lisos (`#10141F`) |
+| Destaque | Gelo dos portais (`#3FD8FF`): botões, seleção e progresso |
+| Fogo | Laranja (`#FF6A1A`), só para esforço: contador, combo, repetições |
+| Títulos | Barlow Condensed, pesada e inclinada |
+| Textos | Inter |
+| Logo | Espada erguida cuja guarda é uma barra com anilhas |
+| Classes | Laranja (Guerreiro), dourado (Monge) e vermelho (Bárbaro) |
+| História | Quadros inteiros, corte na diagonal, narração em caixa branca e onomatopeias |
+
+As cores ficam em `lib/core/theme/app_theme.dart`.
+
+**Artes provisórias:** quatro quadros da história estão em baixa resolução, e a torre é
+desenhada por código. As versões finais entram com o gerador de imagens.
 
 ---
 
@@ -474,7 +544,7 @@ Cada etapa termina com algo que dá para usar e com imagens para você validar.
 | **2. O Sistema** | Conta, perfil, nível, rank, atributos, missões do dia | Projeto no Supabase |
 | **3. Rotina** | Água, refeição, tarefas pessoais, sono, lembretes | Etapa 2 |
 | **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Etapa 2 |
-| **5. Forja e classes** | Forja, melhoria, Despertar, Prova de Rank | Etapa 4 |
+| **5. Forja e classes** | Forja, melhoria, bônus de classe, Prova de Rank | Etapa 4 |
 | **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Etapas 4 e 5 |
 | **7. Comunidade** | Portais diários, guildas, temporadas | Etapa 6 |
 | **8. Dinheiro real** ⚖️ | Site, identidade, pagamento | Sinal verde da seção 7.3 |
@@ -500,7 +570,7 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 | 1 | O que pode ser vendido por dinheiro real? | Só itens visuais; equipamentos ficam no ouro |
 | 2 | Idade mínima do app | 18 anos no começo: simplifica lei, saúde e mercado |
 | 3 | Como o inimigo ataca? | A cada 5 s sem repetição |
-| 4 | Quando escolher a classe? | No nível 10, como Despertar |
+| 4 | Quando o rank é revelado, e como? | Após o primeiro treino, conforme o resultado |
 | 5 | O que acontece ao falhar no dia? | Perde metade do bônus da sequência |
 | 6 | O repositório continua público? | Tornar privado: hoje qualquer pessoa lê este plano |
 

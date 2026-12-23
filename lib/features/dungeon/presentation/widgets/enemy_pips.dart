@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/dungeon_run.dart';
 
 /// Um losango por inimigo do andar: vencido, atual ou por vir.
@@ -30,10 +31,7 @@ class EnemyPips extends StatelessWidget {
                         : i == run.enemyIndex
                         ? const Color(0xFFFF5A36)
                         : const Color(0x99121212),
-                    border: Border.all(
-                      color: const Color(0xFFC79A55),
-                      width: 1.5,
-                    ),
+                    border: Border.all(color: AppColors.muted, width: 1.5),
                   ),
                 ),
               ),

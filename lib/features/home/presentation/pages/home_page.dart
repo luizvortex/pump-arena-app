@@ -1,11 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/knight_art.dart';
-import '../../../../core/widgets/system_window.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../hunter/domain/hunter.dart';
-import '../../../hunter/presentation/widgets/hunter_license.dart';
+import '../../../hunter/presentation/widgets/avatar_view.dart';
+import '../../../hunter/presentation/widgets/class_emblem.dart';
+import '../../../hunter/presentation/widgets/hunter_card.dart';
+import '../../../hunter/presentation/widgets/plan_charts.dart';
 import '../../../pose/presentation/pages/position_guide_page.dart';
 
 /// Casca do app, com as abas principais.
@@ -45,9 +48,9 @@ class _HomePageState extends State<HomePage> {
     bottomNavigationBar: BottomNavigationBar(
       currentIndex: _tab,
       onTap: (index) => setState(() => _tab = index),
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      selectedItemColor: Theme.of(context).colorScheme.primary,
-      unselectedItemColor: Colors.white70,
+      backgroundColor: AppColors.surface,
+      selectedItemColor: AppColors.ice,
+      unselectedItemColor: AppColors.muted,
       selectedLabelStyle: _labelStyle,
       unselectedLabelStyle: _labelStyle,
       items: const [
@@ -71,78 +74,92 @@ class _StartView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      body: LayoutBuilder(
+    final text = Theme.of(context).textTheme;
+    final hunterClass = hunter.hunterClass;
+    return SafeArea(
+      child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            constraints: BoxConstraints(minHeight: constraints.maxHeight - 32),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                KnightArt(height: constraints.maxHeight * 0.5),
-                SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-                    child: Column(
-                      children: [
-                        Text(
+                Row(
+                  children: [
+                    const LogoMark(size: 34),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ExcludeSemantics(
+                        child: Text(
                           'PUMP ARENA',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.displayLarge?.copyWith(
-                            fontSize: 44,
-                            shadows: [
-                              Shadow(
-                                color: theme.colorScheme.primary,
-                                blurRadius: 24,
-                              ),
-                            ],
-                          ),
+                          style: text.displayLarge?.copyWith(fontSize: 24),
                         ),
-                        const SizedBox(height: 20),
-                        Text(
-                          'Pronto para lutar, ${hunter.name}?',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: theme.colorScheme.secondary,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Cada repetição é um golpe. Quanto maior o movimento, mais forte.',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                        const SizedBox(height: 28),
-                        ElevatedButton(
-                          onPressed: onChoosePortal,
-                          child: const Text('ESCOLHER PORTAL'),
-                        ),
-                        const SizedBox(height: 4),
-                        TextButton(
-                          onPressed: () =>
-                              _open(context, const PositionGuidePage()),
-                          child: const Text(
-                            'Treino livre',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
-                        if (kDebugMode && !kIsWeb)
-                          TextButton(
-                            onPressed: () =>
-                                _open(context, const PortalsPage(demo: true)),
-                            child: Text(
-                              'Ver demonstração sem câmera',
-                              style: TextStyle(
-                                color: theme.colorScheme.secondary,
-                              ),
+                      ),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Column(
+                    children: [
+                      AvatarView(
+                        avatar: hunter.avatar,
+                        size: (constraints.maxHeight * 0.36).clamp(150, 300),
+                        accent: hunterClass.color,
+                        radius: 28,
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ClassEmblem(hunterClass: hunterClass, size: 24),
+                          const SizedBox(width: 8),
+                          Text(
+                            hunterClass.label,
+                            style: text.labelLarge?.copyWith(
+                              color: hunterClass.color,
                             ),
                           ),
-                      ],
-                    ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Pronto para lutar, ${hunter.name}?',
+                        textAlign: TextAlign.center,
+                        style: text.displayLarge?.copyWith(fontSize: 38),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'A torre continua de pé. Falta você.',
+                        textAlign: TextAlign.center,
+                        style: text.bodyLarge,
+                      ),
+                    ],
                   ),
+                ),
+                Column(
+                  children: [
+                    ElevatedButton(
+                      onPressed: onChoosePortal,
+                      child: const Text('ESCOLHER PORTAL'),
+                    ),
+                    const SizedBox(height: 4),
+                    TextButton(
+                      onPressed: () =>
+                          _open(context, const PositionGuidePage()),
+                      child: const Text('Treino livre'),
+                    ),
+                    if (kDebugMode && !kIsWeb)
+                      TextButton(
+                        onPressed: () =>
+                            _open(context, const PortalsPage(demo: true)),
+                        child: const Text(
+                          'Ver demonstração sem câmera',
+                          style: TextStyle(color: AppColors.muted),
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ),
@@ -161,24 +178,30 @@ class _ProfileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-    child: Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
+          constraints: const BoxConstraints(maxWidth: 480),
           child: Column(
             children: [
-              SystemWindow(
-                title: 'LICENÇA DE CAÇADOR',
-                child: HunterLicense(hunter: hunter),
-              ),
-              const SizedBox(height: 20),
-              TextButton(
-                onPressed: onReplayIntro,
-                child: const Text(
-                  'Refazer registro',
-                  style: TextStyle(color: Colors.white),
+              HunterCard(hunter: hunter),
+              const SizedBox(height: 32),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Seu caminho',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.displayLarge?.copyWith(fontSize: 32),
                 ),
+              ),
+              const SizedBox(height: 14),
+              PlanCharts(hunter: hunter),
+              const SizedBox(height: 20),
+              OutlinedButton(
+                onPressed: onReplayIntro,
+                child: const Text('Refazer registro'),
               ),
             ],
           ),

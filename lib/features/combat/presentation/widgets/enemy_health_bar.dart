@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/format.dart';
 import '../../domain/combat_engine.dart';
 
@@ -40,9 +41,9 @@ class EnemyHealthBar extends StatelessWidget {
           height: 18,
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
-            color: const Color(0xD9120A08),
+            color: const Color(0xD907090F),
             borderRadius: BorderRadius.circular(5),
-            border: Border.all(color: const Color(0xFF8A6A3A), width: 1.5),
+            border: Border.all(color: AppColors.line, width: 1.5),
           ),
           child: Stack(
             fit: StackFit.expand,
