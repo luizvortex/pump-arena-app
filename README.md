@@ -1,7 +1,8 @@
 # Pump Arena
 
 RPG fitness em Flutter: a câmera conta suas repetições e cada uma vira dano.
-Visão completa em [docs/PUMP_ARENA_DOC_TECNICA.md](docs/PUMP_ARENA_DOC_TECNICA.md).
+Visão e regras do produto em [docs/PUMP_ARENA_VISAO_2.md](docs/PUMP_ARENA_VISAO_2.md);
+base técnica em [docs/PUMP_ARENA_DOC_TECNICA.md](docs/PUMP_ARENA_DOC_TECNICA.md).
 
 ## Estado
 

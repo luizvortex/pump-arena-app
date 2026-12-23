@@ -1,0 +1,439 @@
+# PUMP ARENA 2.0: O SISTEMA
+
+**Documento de visão e regras · versão 2.0 (rascunho para validação)**
+
+Este documento define o produto daqui para frente. A
+[documentação técnica 1.0](PUMP_ARENA_DOC_TECNICA.md) continua valendo para câmera,
+contagem de repetições e as três dungeons. Onde os dois discordarem, vale este.
+
+| Marca | Significado |
+|---|---|
+| ✅ | Já funciona no app |
+| 🎯 | Pedido por você |
+| 💡 | Proposta minha, para você aprovar ou mudar |
+| ⚖️ | Depende de lei ou regra de loja; precisa de confirmação antes de lançar |
+
+---
+
+# 1. A ideia
+
+**Sua vida é o RPG.** Um dia o Sistema aparece para você e o declara um Caçador do
+rank mais fraco. A partir daí, treinar, dormir bem, comer direito e cumprir pequenas
+tarefas rende experiência, atributos e itens. As dungeons são onde você usa a força
+que construiu no dia a dia.
+
+O que muda em relação à versão 1.0:
+
+| | 1.0 | 2.0 |
+|---|---|---|
+| Foco | Dungeons | Rotina inteira; dungeon é uma das atividades 🎯 |
+| Motivo para abrir o app | Treinar | Missões do dia, todo dia 🎯 |
+| Progressão | Nível e classe | Nível, rank, atributos, títulos e equipamentos |
+| Recompensa | XP | XP, ouro e itens com raridade 🎯 |
+| Entre jogadores | Nada | Mercado de itens 🎯 |
+
+## 1.1 Referências e o que aproveitamos de cada uma
+
+- **Solo Leveling:** janela do Sistema, missão diária, ranks de E a S, portais e a
+  sensação de começar fraco e evoluir.
+- **Overgeared:** o valor está nos itens. Forjar, melhorar e possuir algo raro com
+  o nome de quem o criou.
+
+São inspirações de gênero. Nomes, personagens, frases e artes dessas obras têm dono e
+**não podem aparecer no app nem na divulgação**. Tudo aqui usa nomes próprios.
+
+## 1.2 Princípios
+
+1. **Esforço real é a única fonte de poder.** Dinheiro nunca compra força.
+2. **O app cuida, não castiga.** Nunca premia exagero, jejum, perda de peso ou dor.
+3. **Quanto mais comprovada a atividade, maior o prêmio** (seção 4).
+4. **Descanso faz parte.** Dia de descanso mantém a sequência.
+5. **Abrir, ver e fazer em 10 segundos.** Registrar um hábito leva um toque.
+
+---
+
+# 2. O dia de um Caçador
+
+| Momento | O que acontece |
+|---|---|
+| Manhã | O Sistema mostra a noite de sono e entrega as missões do dia |
+| Durante o dia | Água, refeições e tarefas, com um toque cada |
+| Treino | Uma dungeon ou treino livre com a câmera |
+| Noite | Missão de sono: largar o celular no horário combinado |
+| Fim do dia | Resumo com XP, atributos e itens; baú se tudo foi cumprido |
+
+---
+
+# 3. Progressão
+
+## 3.1 Nível e rank 💡
+
+XP para passar do nível *n* ao próximo: `40 × n^1,3`, arredondado para a dezena.
+
+O tempo abaixo considera 4 dias de treino e 3 de descanso por semana, cumprindo as
+missões (cerca de 1.610 XP por semana).
+
+| Rank | Nível | Chega em cerca de | Libera |
+|---|---|---|---|
+| E | 1 | início | Missões, hábitos, Caverna dos Goblins |
+| D | 10 | 2 semanas | Escolha da classe, Cripta dos Esqueletos, mercado em ouro |
+| C | 20 | 10 semanas | Covil do Slime Gigante, forja |
+| B | 35 | 9 meses | Portais especiais, guildas |
+| A | 50 | 1 ano e 8 meses | Forja de lendários |
+| S | 70 | 3 anos e meio | Forja de míticos, título único |
+
+Subir de rank exige também vencer uma **Prova de Rank**: uma dungeon solo.
+
+## 3.2 Atributos 💡
+
+Cada atributo cresce com o que você faz de verdade:
+
+| Atributo | Cresce com | Efeito no jogo |
+|---|---|---|
+| Força | Flexão | Dano |
+| Agilidade | Agachamento, passos | Tempo da janela de combo |
+| Resistência | Abdominal, constância semanal | Defesa |
+| Vitalidade | Sono, água, alimentação | Vida máxima |
+| Foco | Tarefas do dia, horários cumpridos | Chance de crítico |
+
+A cada nível o jogador ganha ainda 3 pontos para distribuir como quiser.
+
+## 3.3 Classes
+
+As três classes do documento 1.0 continuam (Guerreiro, Monge e Bárbaro). A mudança 💡 é
+o momento: a escolha acontece no nível 10, como um **Despertar**, quando o jogador já
+sabe de que exercício gosta.
+
+---
+
+# 4. Missões, tarefas e hábitos
+
+## 4.1 Níveis de prova 💡
+
+Marcar "bebi água" é fácil de fingir. Se isso rendesse item vendável, o mercado
+quebraria em uma semana. Por isso toda atividade tem um nível de prova:
+
+| Prova | Como é verificada | Pode render |
+|---|---|---|
+| **Ouro** | Câmera contou as repetições | XP, ouro, atributo e **itens negociáveis** |
+| **Prata** | Sensor ou relógio (sono, passos) | XP, ouro, atributo e itens **vinculados à conta** |
+| **Bronze** | O jogador marcou | XP e atributo, com limite diário |
+
+## 4.2 Tipos de missão
+
+| Tipo | Exemplo | Prêmio 💡 |
+|---|---|---|
+| **Diária** | 20 flexões, 8 copos de água, dormir no horário | 100 XP, 50 de ouro e baú se completar todas |
+| **De descanso** | Alongar, caminhar, dormir bem | 50 XP; mantém a sequência |
+| **Semanal** | 3 dungeons e 5 noites no horário | 300 XP e item incomum ou melhor |
+| **Pessoal** | "Estudar 30 min", criada pelo jogador | Até 3 por dia, 10 XP cada |
+| **Surpresa** | "Um portal se abriu: 15 agachamentos em 1 hora" | Item extra; opcional e sem punição |
+| **História** | Capítulos que apresentam o mundo | Itens e títulos fixos |
+
+A meta se ajusta à pessoa: começa em um teste inicial e sobe no máximo 10% por semana,
+apenas se ela estiver cumprindo.
+
+## 4.3 Sono
+
+- Prova prata pelo Health Connect, no Android; sem relógio, vale o registro manual, em
+  bronze.
+- Premia **regularidade de horário** e noites entre 7 e 9 horas para adultos.
+- Dormir além disso não rende mais. Noite ruim não tira nada.
+
+## 4.4 Alimentação
+
+- Registro por refeição, com um toque: teve proteína? teve fruta ou verdura? foi no
+  horário?
+- Premia **comer bem e regularmente**, nunca comer menos.
+- **Fora do app:** contagem de calorias, meta de peso, prêmio por emagrecer ou por jejum.
+  Combinar jogo com restrição alimentar pode estimular transtornos.
+
+## 4.5 Sequência e falha 💡
+
+- Cada dia cumprido soma na sequência; ela dá até +20% de XP (2% por dia, 10 dias).
+- Dois dias de folga por semana não quebram a sequência.
+- Falhar reduz o bônus pela metade, em vez de zerar. Não há exercício como castigo.
+
+## 4.6 Limites de saúde
+
+- Itens e XP de treino só nas 3 primeiras dungeons do dia. Depois, só diversão.
+- Aviso para parar em caso de dor ou tontura e perguntas de saúde antes do primeiro treino.
+- O app não é orientação médica nem nutricional, e isso fica escrito nele.
+
+---
+
+# 5. Dungeons
+
+| Dungeon | Rank | Exercício | Situação |
+|---|---|---|---|
+| Caverna dos Goblins | E | Flexão | ✅ 3 salas e chefe que se cura |
+| Cripta dos Esqueletos | D | Abdominal; chefe com flexão | Próxima |
+| Covil do Slime Gigante | C | Agachamento; chefe com os três | Depois da Cripta |
+
+Salas e vida dos inimigos seguem a seção 6 do documento 1.0. Já existe arte para mais
+sete inimigos fora dessas salas (alquimista, arqueiro, berserker, dardo e tanque goblins,
+mago esqueleto e slime de espinhos), que servem para os portais.
+
+## 5.1 Combate ✅
+
+```
+dano = 3 × (1 + amplitude) × combo × (crítico ? 2 : 1)     flexão
+crítico = 5% + 35% × amplitude
+combo = +10% por repetição seguida, até +50%; zera após 5 s parado
+```
+
+Na 2.0 entram dois fatores 💡: classe (×1,5 no exercício dela) e equipamento (até +50%
+somando tudo).
+
+## 5.2 Dungeon evolui junto 💡
+
+Equipamento melhor não pode significar **menos exercício**. Cada rank tem uma versão da
+dungeon calculada para exigir um total de repetições, e não de vida:
+
+| Rank | E | D | C | B | A | S |
+|---|---|---|---|---|---|---|
+| Repetições, em média | 15 | 25 | 35 | 45 | 55 | 70 |
+
+O item ajuda a vencer com folga, causar números maiores e enfrentar o rank acima.
+
+## 5.3 O inimigo ataca 💡
+
+O documento 1.0 dá vida ao jogador, mas não diz como ele a perde. Proposta: a cada 5 s
+sem repetição, o inimigo ataca. Ritmo constante é a defesa. Perder toda a vida encerra a
+dungeon com metade do XP e sem item. O tempo de respiro entre as salas nunca conta.
+
+## 5.4 Portais 💡
+
+Um portal por dia, com inimigos sorteados e uma regra diferente ("só amplitude acima de
+60% causa dano"). Muda todo dia e reaproveita a arte pronta.
+
+---
+
+# 6. Itens
+
+## 6.1 Espaços
+
+Arma, elmo, peitoral, luvas, botas, anel e **aura**. A aura é visual: muda a cor do fogo
+e do esqueleto na câmera, e por isso aparece em qualquer vídeo que o jogador gravar.
+
+## 6.2 Raridade 💡
+
+| Raridade | Cor | Bônus por item | Inimigo comum | Chefe |
+|---|---|---|---|---|
+| Comum | Cinza | 1% | 60% | 30% |
+| Incomum | Verde | 2% | 27% | 38% |
+| Raro | Azul | 3% | 10% | 22% |
+| Épico | Roxo | 5% | 2,7% | 8,5% |
+| Lendário | Dourado | 7% e um efeito especial | 0,3% | 1,5% |
+| Mítico | Vermelho | 8% e um efeito único | só na forja | só na forja |
+
+Inimigo comum deixa item em 25% das vezes; chefe, sempre. Com 4 dungeons por semana,
+isso dá em média **um raro por semana, um épico a cada 2 ou 3 semanas e um lendário a
+cada 4 meses**. O bônus total é limitado a +50% (cinco peças lendárias já dão +35%).
+
+As chances ficam visíveis no app.
+
+## 6.3 Forja
+
+- **Desmontar** transforma itens repetidos em material.
+- **Forjar** usa material, ouro e um **feito físico**, por exemplo "100 flexões em 7 dias".
+  Sem o feito não há item, com ou sem ouro.
+- **Melhorar** vai de +1 a +10. A melhoria falha às vezes, mas nunca destrói o item.
+- **Assinatura:** itens épicos ou melhores levam o nome de quem forjou, para sempre.
+- **Tiragem:** lendários e míticos são numerados ("nº 12 de 100 da temporada").
+
+## 6.4 Vinculado ou negociável
+
+| Origem | Situação |
+|---|---|
+| Baú de missão, hábito, sono | Vinculado à conta |
+| Dungeon e portal, com a câmera | Negociável por ouro |
+| Forja | Negociável por ouro; vincula quando equipado |
+| Aura e visual de temporada | Negociável; único tipo candidato a dinheiro real |
+
+---
+
+# 7. Economia
+
+## 7.1 Moedas
+
+| Moeda | Como entra | Como sai | Compra com dinheiro? |
+|---|---|---|---|
+| **Ouro** | Missões, dungeons, venda de itens | Forja, taxa do mercado, portais | **Nunca** |
+| **Reais** | Venda de visual a outro jogador | Saque | Não fica guardado no app |
+
+Ouro e reais **nunca** se convertem um no outro.
+
+O ouro precisa sair na mesma velocidade em que entra. Metas: taxa de 10% no mercado e
+forja consumindo ao menos metade do que é gerado. Acompanhamos toda semana.
+
+## 7.2 Mercado em ouro (primeira etapa)
+
+- Anúncio com preço fixo e validade de 7 dias; compra imediata.
+- Histórico de preços visível e faixa mínima e máxima para evitar golpe e transferência
+  disfarçada.
+- Liberado no rank D, o que afasta contas criadas só para vender.
+
+## 7.3 Mercado em dinheiro real 🎯 ⚖️
+
+É possível buscar isso, mas é a parte de maior risco do projeto. Não basta programar.
+
+**O que já sabemos**
+
+| Tema | Regra | Efeito no projeto |
+|---|---|---|
+| Google Play: prêmio | Fora dos programas autorizados, veta participar usando dinheiro real, **inclusive itens comprados com dinheiro**, para ganhar prêmio com valor real [1] | Uma espada comprada não pode ajudar a ganhar itens vendáveis |
+| Google Play: moeda | Moeda virtual só pode ser usada no app em que foi comprada [2] | Ouro não vira dinheiro |
+| Google Play: pagamento | O app não pode levar o usuário a outra forma de pagamento por botão, link, mensagem ou tela, salvo em programas específicos de alguns países [2] | O app não pode apontar para um site de vendas sem entrar em um desses programas |
+| Apple | Conteúdo digital usado no app precisa da compra da própria Apple; caixa sorteada e paga precisa mostrar as chances [3] | Venda entre jogadores dentro do app tende a ser recusada no iOS |
+| Lei 15.211/2025 (ECA Digital) | Proíbe caixa de recompensa em jogo para menores ou com acesso provável deles. A lei define a caixa como item aleatório obtido **mediante pagamento**; em vigor desde 17 de março de 2026 [4] | Item ganho treinando, de graça, não se encaixa nessa definição. Nunca vender baú, chave ou sorteio |
+| Lei 14.852/2024 | O marco legal dos games deixa de fora jogo com aposta e prêmio em ativo real ou virtual, ou que envolva resultado aleatório [5] | Item sorteado e vendável por dinheiro pode tirar o app dessa lei e aproximá-lo de aposta |
+
+**O que ainda precisa de resposta de advogado**
+
+1. Guardar saldo dos jogadores exige autorização do Banco Central?
+2. Item raro sorteado em dungeon gratuita e vendável em reais pode ser tratado como
+   prêmio ou aposta?
+3. Quem responde por imposto, estorno, arrependimento e fraude?
+4. Qual verificação de idade é aceita?
+
+**Desenho proposto, o de menor risco** 💡
+
+1. Só **itens visuais**, sem nenhum efeito no combate nem nas chances. Isso reduz o
+   risco com a regra do Google e mantém o princípio de que dinheiro não compra força.
+2. O app nunca vende caixa, chave, tentativa ou sorteio.
+3. Só maiores de 18 anos com identidade confirmada, rank C e 60 dias de conta.
+4. Pagamento por empresa autorizada, que recebe e divide o valor. O app **não guarda
+   dinheiro de ninguém**.
+5. Venda feita em um **site próprio**. O app mostra o item na coleção, mas não anuncia nem
+   aponta para o site, a menos que a loja autorize por escrito ou por programa oficial.
+6. Espera de 7 dias até o vendedor receber, limite mensal e bloqueio de contas suspeitas.
+7. Item comprado fica 30 dias sem poder ser revendido.
+
+**Sinal verde:** só começamos a programar com parecer jurídico escrito, resposta das
+lojas e 3 meses de mercado em ouro sem fraude relevante. Se o dinheiro real não for
+aprovado, o jogo continua completo com o ouro.
+
+## 7.4 Como o app se sustenta 💡
+
+Assinatura com relatórios avançados e visuais fixos, e visuais vendidos diretamente, sem
+sorteio. Nada que dê vantagem.
+
+---
+
+# 8. Contra trapaça
+
+Com itens de valor, alguém vai tentar enganar a câmera. O sorteio e o saldo ficam
+**somente no servidor**; o celular envia o treino e recebe o resultado.
+
+| Tentativa | Defesa |
+|---|---|
+| App modificado enviando treinos falsos | Verificação de integridade do aparelho e limites plausíveis |
+| Vídeo gravado na frente da câmera | Desafio no início ("levante o braço direito") e análise de repetição idêntica |
+| Muitas contas da mesma pessoa | Um aparelho por conta com prêmio; mercado só no rank D |
+| Combinar preço para passar dinheiro | Faixa de preço e revisão de vendas fora do padrão |
+
+Nenhuma defesa é perfeita. É mais um motivo para o dinheiro real vir por último.
+
+---
+
+# 9. Dados e privacidade
+
+Sono, alimentação e exercício são tratados como **dados de saúde**, sensíveis na LGPD ⚖️.
+
+- O vídeo **nunca sai do celular**. Vai para o servidor só o resumo do treino.
+- Consentimento separado para cada tipo de dado, com opção de recusar e continuar jogando.
+- Dados de saúde não são vendidos, não alimentam anúncio e não aparecem para outros.
+- Botões para baixar tudo e apagar a conta.
+
+## 9.1 Tabelas principais (Supabase)
+
+| Tabela | Guarda |
+|---|---|
+| `profiles` | nome, classe, nível, rank, XP, atributos |
+| `workouts` | exercício, repetições, amplitudes, dungeon, situação da verificação |
+| `quests` e `quest_progress` | modelos de missão e andamento por dia |
+| `habit_logs` | sono, água, refeição, tarefa e o nível de prova |
+| `item_templates` | catálogo: espaço, raridade, efeito, tiragem |
+| `items` | cada item real: dono, número, melhoria, quem forjou, vínculo |
+| `ledger` | toda entrada e saída de ouro; só recebe linhas, nunca edita |
+| `item_history` | toda mudança de dono de cada item |
+| `listings` e `trades` | anúncios e vendas |
+
+Regras: cada um lê apenas o que é seu (RLS); o app não grava em `items`, `ledger` nem
+`trades`, somente funções do servidor; cada venda é uma única transação, para um item
+nunca ter dois donos.
+
+O treino continua funcionando sem internet. O item é sorteado quando a conexão volta.
+
+---
+
+# 10. Telas
+
+| Aba | Conteúdo |
+|---|---|
+| **Sistema** (início) | Missões do dia, sequência, registro rápido |
+| **Portais** | Dungeons, portal do dia, treino livre |
+| **Caçador** | Rank, atributos, equipamento, títulos |
+| **Inventário** | Itens e forja |
+| **Mercado** | A partir do rank D |
+
+**Visual:** as dungeons mantêm a arte atual. As janelas do Sistema ganham uma linguagem
+própria: painel escuro translúcido, borda azul brilhante e texto que surge aos poucos.
+O contraste entre o mundo de fantasia e a janela fria do Sistema é o que dá o clima.
+
+---
+
+# 11. Plano
+
+Cada etapa termina com algo que dá para usar e com imagens para você validar.
+
+| Etapa | Entrega | Depende de |
+|---|---|---|
+| **1. Dungeons** | Abdominal e agachamento, Cripta, Covil | Teste da câmera no celular |
+| **2. O Sistema** | Conta, perfil, nível, rank, atributos, missões do dia | Projeto no Supabase |
+| **3. Rotina** | Água, refeição, tarefas pessoais, sono, lembretes | Etapa 2 |
+| **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Etapa 2 |
+| **5. Forja e classes** | Forja, melhoria, Despertar, Prova de Rank | Etapa 4 |
+| **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Etapas 4 e 5 |
+| **7. Comunidade** | Portais diários, guildas, temporadas | Etapa 6 |
+| **8. Dinheiro real** ⚖️ | Site, identidade, pagamento | Sinal verde da seção 7.3 |
+
+**Primeira versão para publicar:** etapas 1 a 4. Já entrega a promessa (rotina que vira
+RPG com itens) e mostra se as pessoas voltam todos os dias.
+
+## 11.1 Como saber se está dando certo 💡
+
+| Medida | Meta inicial |
+|---|---|
+| Pessoas que voltam no dia seguinte | 40% |
+| Pessoas que voltam após 30 dias | 12% |
+| Dias ativos por semana | 4 |
+| Erro na contagem de repetições | até 5% |
+
+---
+
+# 12. Decisões para você tomar
+
+| # | Decisão | Minha recomendação |
+|---|---|---|
+| 1 | O que pode ser vendido por dinheiro real? | Só itens visuais; equipamentos ficam no ouro |
+| 2 | Idade mínima do app | 18 anos no começo: simplifica lei, saúde e mercado |
+| 3 | Como o inimigo ataca? | A cada 5 s sem repetição |
+| 4 | Quando escolher a classe? | No nível 10, como Despertar |
+| 5 | O que acontece ao falhar no dia? | Perde metade do bônus da sequência |
+| 6 | O repositório continua público? | Tornar privado: hoje qualquer pessoa lê este plano |
+
+---
+
+# Fontes
+
+Consultadas em dezembro de 2026, no texto oficial. Regras de loja mudam com frequência:
+conferir de novo antes da etapa 8. A Lei 12.865/2013, que trata de instituições de
+pagamento, não foi lida; por isso a guarda de saldo ficou como pergunta para o advogado.
+
+1. [Google Play: jogos e concursos com dinheiro real](https://support.google.com/googleplay/android-developer/answer/9877032)
+2. [Google Play: pagamentos](https://support.google.com/googleplay/android-developer/answer/9858738)
+3. [Apple: regras de revisão da App Store, 3.1.1](https://developer.apple.com/app-store/review/guidelines/)
+4. [Lei 15.211/2025, artigos 2º, 20 e 41-A](https://www2.camara.leg.br/legin/fed/lei/2025/lei-15211-17-setembro-2025-797997-normaatualizada-pl.html)
+5. [Lei 14.852/2024](https://www2.camara.leg.br/legin/fed/lei/2024/lei-14852-3-maio-2024-795567-publicacaooriginal-171677-pl.html)
