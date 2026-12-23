@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/heat_meter.dart';
 import '../../domain/pose_frame.dart';
 import '../../domain/pose_source.dart';
 import '../../domain/push_up_analyzer.dart';
@@ -16,6 +17,8 @@ class WorkoutState {
     this.phase = RepPhase.waiting,
     this.elbowAngle,
     this.reps = const [],
+    this.heat = 0,
+    this.heatLevel = HeatLevel.cold,
   });
 
   final bool loading;
@@ -25,6 +28,10 @@ class WorkoutState {
   final RepPhase phase;
   final double? elbowAngle;
   final List<RepEvent> reps;
+
+  /// Intensidade do fogo, de 0 a 1.
+  final double heat;
+  final HeatLevel heatLevel;
 }
 
 class WorkoutCubit extends Cubit<WorkoutState> {
@@ -34,6 +41,7 @@ class WorkoutCubit extends Cubit<WorkoutState> {
 
   final PoseSource source;
   final _analyzer = PushUpAnalyzer();
+  final _heat = HeatMeter();
   late final StreamSubscription<PoseFrame> _subscription;
   Future<void> _pending = Future.value();
 
@@ -62,6 +70,7 @@ class WorkoutCubit extends Cubit<WorkoutState> {
   void _onFrame(PoseFrame frame) {
     final reading = _analyzer.analyze(frame);
     final rep = reading.rep;
+    if (rep != null) _heat.register(rep, frame.timestamp);
     emit(
       WorkoutState(
         loading: false,
@@ -70,6 +79,8 @@ class WorkoutCubit extends Cubit<WorkoutState> {
         phase: _analyzer.counter.phase,
         elbowAngle: reading.elbowAngle,
         reps: rep == null ? state.reps : [...state.reps, rep],
+        heat: _heat.intensityAt(frame.timestamp),
+        heatLevel: _heat.levelAt(frame.timestamp),
       ),
     );
   }

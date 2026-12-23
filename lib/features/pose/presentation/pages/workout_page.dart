@@ -7,11 +7,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/utils/keep_screen_on.dart';
 import '../../data/camera_pose_source.dart';
+import '../../domain/heat_meter.dart';
 import '../../domain/pose_source.dart';
 import '../../domain/push_up_analyzer.dart';
 import '../../domain/rep_counter.dart';
 import '../cubit/workout_cubit.dart';
-import '../widgets/depth_meter.dart';
+import '../widgets/rep_gauge.dart';
 import '../widgets/skeleton_painter.dart';
 import 'workout_summary_page.dart';
 
@@ -63,87 +64,134 @@ class _WorkoutPageState extends State<WorkoutPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: BlocConsumer<WorkoutCubit, WorkoutState>(
-          bloc: _cubit,
-          listenWhen: (a, b) => b.reps.length > a.reps.length,
-          listener: (_, _) => SystemSound.play(SystemSoundType.click),
-          builder: (context, state) {
-            final error = state.error;
-            if (error != null) {
-              return _ErrorView(error: error, onRetry: _cubit.start);
-            }
-            final video = _VideoArea(source: widget.source, state: state);
-            final panel = _Panel(state: state, onFinish: _finish);
-            final landscape =
-                MediaQuery.orientationOf(context) == Orientation.landscape;
-            return landscape
-                ? Row(
-                    children: [
-                      Expanded(child: video),
-                      SizedBox(width: 280, child: panel),
-                    ],
-                  )
-                : Column(
-                    children: [
-                      Expanded(child: video),
-                      panel,
-                    ],
-                  );
-          },
-        ),
+      body: BlocConsumer<WorkoutCubit, WorkoutState>(
+        bloc: _cubit,
+        listenWhen: (a, b) => b.reps.length > a.reps.length,
+        listener: (_, _) => SystemSound.play(SystemSoundType.click),
+        builder: (context, state) {
+          final error = state.error;
+          if (error != null) {
+            return _ErrorView(error: error, onRetry: _cubit.start);
+          }
+          final landscape =
+              MediaQuery.orientationOf(context) == Orientation.landscape;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              _VideoArea(
+                source: widget.source,
+                state: state,
+                landscape: landscape,
+              ),
+              Align(
+                alignment: landscape
+                    ? Alignment.centerRight
+                    : Alignment.bottomCenter,
+                child: SafeArea(
+                  child: SizedBox(
+                    width: landscape ? 300 : null,
+                    child: _Panel(
+                      state: state,
+                      fireSpace: landscape ? 72 : 0,
+                      onFinish: _finish,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
+/// Vídeo de ponta a ponta, que se dissolve no fundo atrás do contador.
+///
+/// Em pé ocupa toda a largura; deitado, toda a altura. Assim o corpo nunca é
+/// cortado nas laterais e o usuário vê exatamente o que a câmera enxerga.
 class _VideoArea extends StatelessWidget {
-  const _VideoArea({required this.source, required this.state});
+  const _VideoArea({
+    required this.source,
+    required this.state,
+    required this.landscape,
+  });
 
   final PoseSource source;
   final WorkoutState state;
+  final bool landscape;
 
-  @override
-  Widget build(BuildContext context) {
-    final source = this.source;
+  Widget _framed(BuildContext context, double aspectRatio, Widget video) {
+    final background = Theme.of(context).scaffoldBackgroundColor;
     final color = state.status == PoseStatus.tracking
         ? Theme.of(context).colorScheme.secondary
         : Colors.white54;
 
-    // O quadro aparece inteiro, sem corte: o usuário precisa ver se cabe nele.
-    Widget framed(double aspectRatio, Widget background) => Center(
-      child: AspectRatio(
-        aspectRatio: aspectRatio,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            background,
-            CustomPaint(
-              painter: SkeletonPainter(frame: state.frame, color: color),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = landscape
+            ? Size(constraints.maxHeight * aspectRatio, constraints.maxHeight)
+            : Size(constraints.maxWidth, constraints.maxWidth / aspectRatio);
+        return ClipRect(
+          child: OverflowBox(
+            alignment: landscape ? Alignment.centerLeft : Alignment.topCenter,
+            minWidth: size.width,
+            maxWidth: size.width,
+            minHeight: size.height,
+            maxHeight: size.height,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                video,
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: landscape
+                          ? Alignment.centerLeft
+                          : Alignment.topCenter,
+                      end: landscape
+                          ? Alignment.centerRight
+                          : Alignment.bottomCenter,
+                      stops: const [0.6, 0.98],
+                      colors: [background.withValues(alpha: 0), background],
+                    ),
+                  ),
+                ),
+                CustomPaint(
+                  painter: SkeletonPainter(frame: state.frame, color: color),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
+  }
 
+  @override
+  Widget build(BuildContext context) {
     const spinner = Center(child: CircularProgressIndicator());
     if (state.loading) return spinner;
 
+    final source = this.source;
     if (source is CameraPoseSource) {
       return ValueListenableBuilder(
         valueListenable: source.preview,
         builder: (context, camera, _) {
           if (camera == null) return spinner;
-          final landscape =
-              MediaQuery.orientationOf(context) == Orientation.landscape;
           final ratio = camera.value.aspectRatio;
-          return framed(landscape ? ratio : 1 / ratio, CameraPreview(camera));
+          return _framed(
+            context,
+            landscape ? ratio : 1 / ratio,
+            CameraPreview(camera),
+          );
         },
       );
     }
 
-    return framed(
-      state.frame?.aspectRatio ?? 9 / 16,
+    return _framed(
+      context,
+      state.frame?.aspectRatio ?? 2 / 3,
       Stack(
         fit: StackFit.expand,
         children: [
@@ -151,15 +199,17 @@ class _VideoArea extends StatelessWidget {
             'assets/game/scenes/caverna-goblins.webp',
             fit: BoxFit.cover,
           ),
-          Align(
-            alignment: Alignment.topCenter,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                'DEMONSTRAÇÃO',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: Colors.white70,
-                  letterSpacing: 2,
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  'DEMONSTRAÇÃO',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: Colors.white70,
+                    letterSpacing: 2,
+                  ),
                 ),
               ),
             ),
@@ -171,9 +221,16 @@ class _VideoArea extends StatelessWidget {
 }
 
 class _Panel extends StatelessWidget {
-  const _Panel({required this.state, required this.onFinish});
+  const _Panel({
+    required this.state,
+    required this.fireSpace,
+    required this.onFinish,
+  });
 
   final WorkoutState state;
+
+  /// Folga acima do contador, para as chamas não saírem da tela.
+  final double fireSpace;
   final VoidCallback onFinish;
 
   String get _hint {
@@ -189,59 +246,64 @@ class _Panel extends StatelessWidget {
     };
   }
 
+  /// Retorno sobre a amplitude das últimas flexões.
+  String get _praise => switch (state.heatLevel) {
+    HeatLevel.fury => 'FÚRIA!',
+    HeatLevel.burning => 'EM CHAMAS!',
+    HeatLevel.warm => 'BOA AMPLITUDE',
+    HeatLevel.cold when state.reps.isNotEmpty =>
+      'Desça mais para acender o fogo',
+    HeatLevel.cold => '',
+  };
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final count = state.reps.length;
+    final colors = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          FittedBox(
-            child: Text(
-              _hint,
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: state.status == PoseStatus.tracking
-                    ? theme.colorScheme.secondary
-                    : Colors.amber,
+          Flexible(
+            child: FittedBox(
+              clipBehavior: Clip.none,
+              child: Column(
+                children: [
+                  SizedBox(height: fireSpace),
+                  RepGauge(
+                    reps: state.reps,
+                    angle: state.elbowAngle,
+                    heat: state.heat,
+                    level: state.heatLevel,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _hint,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontSize: 28,
+                      color: state.status == PoseStatus.tracking
+                          ? Colors.white
+                          : Colors.amber,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _praise,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: switch (state.heatLevel) {
+                        HeatLevel.cold => Colors.white60,
+                        HeatLevel.fury => colors.secondary,
+                        _ => const Color(0xFFFFA31A),
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Grande para ser lido a 2 metros.
-              Flexible(
-                child: FittedBox(
-                  child: TweenAnimationBuilder<double>(
-                    key: ValueKey(count),
-                    tween: Tween(begin: count == 0 ? 1 : 1.35, end: 1),
-                    duration: const Duration(milliseconds: 350),
-                    curve: Curves.easeOutBack,
-                    builder: (_, scale, child) =>
-                        Transform.scale(scale: scale, child: child),
-                    child: Text(
-                      '$count',
-                      semanticsLabel: '$count flexões',
-                      style: theme.textTheme.displayLarge?.copyWith(
-                        fontSize: 136,
-                        height: 1.15,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 28),
-              DepthMeter(
-                angle: state.elbowAngle,
-                thresholds: RepThresholds.pushUp,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           OutlinedButton(
             onPressed: onFinish,
             style: OutlinedButton.styleFrom(
@@ -252,7 +314,7 @@ class _Panel extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: Text(count == 0 ? 'Sair' : 'Encerrar treino'),
+            child: Text(state.reps.isEmpty ? 'Sair' : 'Encerrar treino'),
           ),
         ],
       ),

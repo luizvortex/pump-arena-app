@@ -102,6 +102,51 @@ void main() {
     expect(find.text('TREINAR FLEXÕES'), findsOneWidget);
   });
 
+  testWidgets('fogo cresce com boa amplitude', (tester) async {
+    await setScreen(tester, portrait);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: WorkoutPage(source: SimulatedPoseSource()),
+      ),
+    );
+    await advance(tester, 3600);
+    expect(find.text('Desça mais para acender o fogo'), findsOneWidget);
+    await shot(tester, '3a-frio');
+    await advance(tester, 2400);
+    expect(find.text('BOA AMPLITUDE'), findsOneWidget);
+    await shot(tester, '3b-boa-amplitude');
+    await advance(tester, 4800);
+    expect(find.text('EM CHAMAS!'), findsOneWidget);
+    await shot(tester, '3c-em-chamas');
+    await advance(tester, 7200);
+    expect(find.text('FÚRIA!'), findsOneWidget);
+    await shot(tester, '3d-furia');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
+
+  testWidgets('quadros da animação do treino', (tester) async {
+    await setScreen(tester, portrait);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = portrait;
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: WorkoutPage(source: SimulatedPoseSource()),
+      ),
+    );
+    await advance(tester, 1000);
+    for (var i = 0; i < 170; i++) {
+      await advance(tester, 100);
+      await shot(tester, 'quadros/${'$i'.padLeft(3, '0')}');
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  }, skip: _outputDir.isEmpty);
+
   testWidgets('treino com o celular deitado', (tester) async {
     await setScreen(tester, portrait.flipped);
     await tester.pumpWidget(
@@ -111,8 +156,8 @@ void main() {
         home: WorkoutPage(source: SimulatedPoseSource(aspectRatio: 3 / 2)),
       ),
     );
-    await advance(tester, 6000);
-    expect(find.text('2'), findsOneWidget);
+    await advance(tester, 10900);
+    expect(find.text('4'), findsOneWidget);
     await shot(tester, '5-treino-deitado');
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
