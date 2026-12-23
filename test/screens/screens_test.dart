@@ -22,10 +22,14 @@ import 'package:pump_arena/features/hunter/domain/avatar.dart';
 import 'package:pump_arena/features/hunter/domain/hunter.dart';
 import 'package:pump_arena/features/hunter/domain/hunter_class.dart';
 import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
+import 'package:pump_arena/features/pose/domain/exercise.dart';
 import 'package:pump_arena/features/pose/domain/pose_frame.dart';
 import 'package:pump_arena/features/pose/domain/pose_source.dart';
 import 'package:pump_arena/features/pose/presentation/pages/position_guide_page.dart';
 import 'package:pump_arena/features/pose/presentation/pages/workout_page.dart';
+import 'package:pump_arena/features/progress/data/progress_store.dart';
+import 'package:pump_arena/features/progress/domain/attribute.dart';
+import 'package:pump_arena/features/progress/domain/workout.dart';
 import 'package:pump_arena/main.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -413,6 +417,17 @@ void main() {
       Dungeon.cavernaDosGoblins,
       const DungeonProgress(cleared: 2, defeated: {2: 3}),
     );
+    // Dez dias de treino, até ontem.
+    final now = DateTime.now();
+    for (var i = 10; i > 0; i--) {
+      await ProgressStore().record(
+        Workout(
+          startedAt: DateTime(now.year, now.month, now.day - i, 9),
+          reps: {Exercise.pushUp: 34 - 2 * i, Exercise.squat: 6},
+          cleared: true,
+        ),
+      );
+    }
     await tester.pumpWidget(const PumpArenaApp());
     await tester.pumpAndSettle();
     // O portal do Início mostra o progresso de verdade.
@@ -455,6 +470,35 @@ void main() {
     await tester.tap(find.text('Perfil'));
     await tester.pumpAndSettle();
     await shot(tester, 'h5-perfil');
+    expect(find.text('Guerreiro'), findsOneWidget);
+    final points = (await ProgressStore().load()).points;
+    expect(find.text('$points pontos para distribuir'), findsOneWidget);
+    final plus = find.byTooltip('Somar em Força');
+    await tester.ensureVisible(find.text('Atributos'));
+    await tester.pumpAndSettle();
+    await tester.tap(plus);
+    await tester.tap(plus);
+    await tester.tap(find.byTooltip('Somar em Foco'));
+    await tester.tap(find.byTooltip('Somar em Foco'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Tirar de Foco'));
+    await tester.pump();
+    expect(find.text('${points - 3} pontos para distribuir'), findsOneWidget);
+    await tester.pumpAndSettle();
+    await shot(tester, 'h5b-pontos');
+    // Só vale depois de confirmar.
+    expect((await ProgressStore().load()).points, points);
+    await tester.tap(find.text('CONFIRMAR'));
+    await tester.pumpAndSettle();
+    final after = await ProgressStore().load();
+    expect(after.spent, {Attribute.strength: 2, Attribute.focus: 1});
+    expect(find.text('${points - 3} pontos para distribuir'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Refazer registro'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await shot(tester, 'h5c-numeros');
 
     // Voltar leva ao Início, e o portal continua de onde parou.
     await tester.binding.handlePopRoute();
@@ -471,6 +515,9 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await HunterStore().save(const Hunter(name: 'Maria Aparecida'));
+    await ProgressStore().record(
+      Workout(startedAt: DateTime.now(), reps: const {Exercise.pushUp: 30}),
+    );
     await tester.pumpWidget(const PumpArenaApp());
     await tester.pumpAndSettle();
     for (final tab in ['Início', 'Missões', 'Portais', 'Itens', 'Perfil']) {
@@ -478,6 +525,9 @@ void main() {
       await tester.pumpAndSettle();
       await shot(tester, 'h-pequena-$tab');
     }
+    await tester.ensureVisible(find.text('Atributos'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'h-pequena-pontos');
   });
 
   testWidgets('apresentação cabe em tela pequena com letra grande', (
@@ -620,6 +670,8 @@ void main() {
     await tester.tap(find.text('Sair e salvar'));
     await tester.pumpAndSettle();
     expect(find.text('PROGRESSO SALVO'), findsOneWidget);
+    expect(find.textContaining('não rende XP'), findsOneWidget);
+    expect((await ProgressStore().load()).workouts, isEmpty);
     await shot(tester, '4-salvo');
 
     await tester.tap(find.text('CONTINUAR'));
@@ -697,7 +749,13 @@ void main() {
     await shot(tester, 'b4-segundo-assume');
     await until(tester, find.text('VITÓRIA!'));
     expect(saved, [1, 2]);
+    await advance(tester, 900);
+    await shot(tester, 'd5-xp-subindo');
     await tester.pumpAndSettle();
+    expect(find.text('SUBIU DE NÍVEL!'), findsOneWidget);
+    final progress = await ProgressStore().load();
+    expect(progress.workouts.single.cleared, isTrue);
+    expect(find.text('+${progress.xp} XP'), findsOneWidget);
     await shot(tester, 'd6-vitoria');
   });
 
@@ -1093,6 +1151,29 @@ void main() {
     await tester.pump();
     expect(find.text('Sem acesso à câmera'), findsNothing);
     expect(find.text('Apareça inteiro, de lado'), findsOneWidget);
+  });
+
+  testWidgets('voltar ou minimizar no meio não perde o treino', (tester) async {
+    await setScreen(tester, portrait);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: WorkoutPage(source: SimulatedPoseSource()),
+      ),
+    );
+    await advance(tester, 6000);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump();
+    final hidden = (await ProgressStore().load()).workouts.single.total;
+    expect(hidden, greaterThan(0));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await advance(tester, 8000);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    final saved = await ProgressStore().load();
+    expect(saved.workouts.single.total, greaterThan(hidden));
   });
 
   testWidgets('sair do app libera a câmera', (tester) async {

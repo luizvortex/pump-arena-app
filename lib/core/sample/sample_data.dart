@@ -8,15 +8,7 @@ import '../theme/app_theme.dart';
 /// Números de exemplo das telas que ainda não têm função. Cada parte sai
 /// daqui quando a função de verdade entra; no fim, este arquivo some.
 abstract final class Sample {
-  static const level = 3;
-  static const xp = 124;
-  static const levelXp = 200;
   static const gold = 240;
-
-  /// Treinos da semana, de segunda a domingo; hoje é [today].
-  static const trained = [true, true, true, false, false, false, false];
-  static const today = 3;
-  static const streak = 3;
 
   static Mission workout(HunterClass hunterClass) => Mission(
     icon: Icons.fitness_center,
@@ -83,22 +75,6 @@ abstract final class Sample {
     ),
   ];
 
-  static const attributes = [
-    ('Força', 14),
-    ('Agilidade', 9),
-    ('Resistência', 11),
-    ('Vitalidade', 10),
-    ('Foco', 8),
-  ];
-  static const maxAttribute = 25;
-
-  static const totals = [
-    ('412', 'repetições'),
-    ('9', 'treinos'),
-    ('38', 'recorde'),
-  ];
-  static const lastWorkouts = [15, 18, 17, 24, 27, 30, 38];
-
   static const equipped = <ItemSlot, Item>{
     ItemSlot.weapon: drop,
     ItemSlot.gloves: Item('Luvas gastas', ItemSlot.gloves, Rarity.common),
@@ -117,15 +93,15 @@ abstract final class Sample {
   ];
   static const bagSize = 30;
 
-  static const rewardXp = 85;
-  static const rewardLeft = 24;
   static const rewardGold = 30;
   static const drop = Item('Lâmina do Goblin', ItemSlot.weapon, Rarity.rare);
 }
 
 /// Avisa que os números da tela ainda são de exemplo.
 class SampleNotice extends StatelessWidget {
-  const SampleNotice({super.key});
+  const SampleNotice({super.key, this.text = 'Modelo com números de exemplo'});
+
+  final String text;
 
   /// Resposta a um toque em algo que ainda não funciona.
   static void tell(BuildContext context) => ScaffoldMessenger.of(context)
@@ -144,7 +120,7 @@ class SampleNotice extends StatelessWidget {
       const SizedBox(width: 6),
       Flexible(
         child: Text(
-          'Modelo com números de exemplo',
+          text,
           style: Theme.of(
             context,
           ).textTheme.bodyLarge?.copyWith(fontSize: 13, height: 1.3),

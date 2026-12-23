@@ -2,11 +2,13 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/sample/sample_data.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
+import '../../../progress/domain/attribute.dart';
+import '../../../progress/domain/progress.dart';
+import '../../../progress/presentation/widgets/attributes_panel.dart';
 import '../../domain/hunter.dart';
 import '../widgets/avatar_view.dart';
 import '../widgets/plan_charts.dart';
@@ -16,10 +18,14 @@ class ProfilePage extends StatelessWidget {
   const ProfilePage({
     super.key,
     required this.hunter,
+    required this.progress,
+    required this.onSpend,
     required this.onReplayIntro,
   });
 
   final Hunter hunter;
+  final Progress progress;
+  final ValueChanged<Map<Attribute, int>> onSpend;
   final VoidCallback onReplayIntro;
 
   @override
@@ -27,46 +33,25 @@ class ProfilePage extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return TabBody(
       children: [
-        _Card(hunter: hunter),
+        _Card(hunter: hunter, level: progress.level),
         const SectionTitle('Atributos'),
-        const SizedBox(height: 4),
-        for (final (name, value) in Sample.attributes)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    name,
-                    style: text.bodyLarge?.copyWith(fontSize: 15, height: 1.3),
-                  ),
-                ),
-                Expanded(
-                  flex: 4,
-                  child: Meter(
-                    value / Sample.maxAttribute,
-                    color: AppColors.fire,
-                  ),
-                ),
-                SizedBox(
-                  width: 40,
-                  child: Text(
-                    '$value',
-                    textAlign: TextAlign.right,
-                    style: text.labelLarge?.copyWith(fontSize: 15),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        const SizedBox(height: 6),
+        AttributesPanel(
+          progress: progress,
+          hunterClass: hunter.hunterClass,
+          onSpend: onSpend,
+        ),
         const SectionTitle('Seus números'),
         const SizedBox(height: 12),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (i, (value, label)) in Sample.totals.indexed) ...[
+              for (final (i, (value, label)) in [
+                ('${progress.totalReps}', 'repetições'),
+                ('${progress.workouts.length}', 'treinos'),
+                ('${progress.record}', 'recorde'),
+              ].indexed) ...[
                 if (i > 0) const SizedBox(width: 12),
                 Expanded(
                   child: SurfaceCard(
@@ -96,9 +81,7 @@ class ProfilePage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const _LastWorkouts(),
-        const SizedBox(height: 14),
-        const SampleNotice(),
+        _LastWorkouts(progress),
         const SectionTitle('Seu caminho'),
         const SizedBox(height: 12),
         PlanCharts(hunter: hunter),
@@ -113,9 +96,10 @@ class ProfilePage extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.hunter});
+  const _Card({required this.hunter, required this.level});
 
   final Hunter hunter;
+  final Level level;
 
   @override
   Widget build(BuildContext context) {
@@ -172,13 +156,13 @@ class _Card extends StatelessWidget {
                 const SizedBox(height: 16),
                 _pair(
                   Text(
-                    'Nível ${Sample.level}',
+                    'Nível ${level.number}',
                     style: text.labelLarge?.copyWith(fontSize: 14),
                   ),
-                  Text('${Sample.xp} de ${Sample.levelXp} XP', style: small),
+                  Text('${level.xp} de ${level.needed} XP', style: small),
                 ),
                 const SizedBox(height: 7),
-                const Meter(Sample.xp / Sample.levelXp),
+                Meter(level.xp / level.needed),
               ],
             ),
           ),
@@ -201,12 +185,24 @@ class _Card extends StatelessWidget {
 
 /// Repetições dos últimos treinos, uma barra por treino.
 class _LastWorkouts extends StatelessWidget {
-  const _LastWorkouts();
+  const _LastWorkouts(this.progress);
+
+  final Progress progress;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    const reps = Sample.lastWorkouts;
+    final workouts = progress.workouts;
+    if (workouts.isEmpty) {
+      return const ChartCard(
+        title: 'Últimos treinos',
+        detail: 'O primeiro aparece aqui.',
+        child: SizedBox.shrink(),
+      );
+    }
+    final reps = [
+      for (final w in workouts.skip(max(0, workouts.length - 7))) w.total,
+    ];
     final top = reps.reduce(max);
     return Semantics(
       label: 'Repetições nos últimos treinos: ${reps.join(', ')}',
@@ -230,6 +226,7 @@ class _LastWorkouts extends StatelessWidget {
                     const SizedBox(height: 5),
                     Container(
                       height: 84 * n / top,
+                      constraints: const BoxConstraints(maxWidth: 44),
                       decoration: const BoxDecoration(
                         color: AppColors.fire,
                         borderRadius: BorderRadius.vertical(

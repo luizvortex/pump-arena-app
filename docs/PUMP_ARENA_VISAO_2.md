@@ -129,6 +129,29 @@ Como a história conversa com o jogo:
 
 # 3. Progressão
 
+## 3.0 O que já funciona ✅
+
+Cada treino com a câmera fica guardado no aparelho, mesmo se a pessoa voltar ou minimizar
+o app no meio. A demonstração não conta. Tudo abaixo é calculado a partir desses treinos:
+
+| Regra 💡 | Valor |
+|---|---|
+| Repetição | 2 XP |
+| Andar vencido | 30 XP |
+| Limite por dia | 100 repetições e 3 andares; depois disso, sem XP e sem atributo |
+| Atributo pelo exercício | +1 a cada 20 repetições |
+| Nível novo | 3 pontos para distribuir como quiser 🎯 |
+| Atributo inicial | Perfil da classe, de 0 a 10 |
+
+- **Distribuir pontos:** no Perfil, com mais, menos e confirmar. Depois de confirmar não
+  volta atrás. O menu mostra um sinal enquanto houver pontos.
+- **Sequência:** conta dias treinados. Os dias de descanso que a pessoa escolheu no registro
+  não a quebram: quem treina 3 vezes por semana pode parar até 4 dias seguidos.
+- **Ainda não muda a luta:** os atributos crescem, mas dano, crítico e combo continuam
+  iguais. Ligar os dois exige reequilibrar a vida dos inimigos.
+
+Os valores ficam todos em `lib/features/progress/domain/progress.dart`.
+
 ## 3.1 Nível e rank 💡
 
 XP para passar do nível *n* ao próximo: `40 × n^1,3`, arredondado para a dezena.
@@ -159,7 +182,8 @@ Cada atributo cresce com o que você faz de verdade:
 | Vitalidade | Sono, água, alimentação | Vida máxima |
 | Foco | Tarefas do dia, horários cumpridos | Chance de crítico |
 
-A cada nível o jogador ganha ainda 3 pontos para distribuir como quiser.
+A cada nível o jogador ganha ainda 3 pontos para distribuir como quiser ✅ 🎯. Hoje crescem
+sozinhos os três primeiros, pelos exercícios; vitalidade e foco esperam a rotina.
 
 ## 3.3 Classes
 
@@ -242,7 +266,8 @@ apenas se ela estiver cumprindo.
 
 ## 4.6 Limites de saúde
 
-- Itens e XP de treino só nos 3 primeiros andares do dia. Depois, só diversão.
+- XP de treino só nos 3 primeiros andares e nas 100 primeiras repetições do dia ✅. Os
+  itens seguirão o mesmo limite. Depois, só diversão.
 - Aviso para parar em caso de dor ou tontura e perguntas de saúde antes do primeiro treino.
 - O app não é orientação médica nem nutricional, e isso fica escrito nele.
 
@@ -524,14 +549,14 @@ a coluna da direita diz o que nelas ainda é **número de exemplo**.
 
 | Aba | Conteúdo | Ainda é exemplo |
 |---|---|---|
-| **Início** | Nível, ouro, portal atual, missões de hoje, dias seguidos | Tudo, menos o portal e o andar |
+| **Início** | Nível, ouro, portal atual, missões de hoje, dias seguidos | Missões e ouro |
 | **Missões** | Baú do dia, treino, rotina, tarefas pessoais, semana | Tudo |
 | **Portais** | Escolha do portal e treino livre | Nada: funciona |
 | **Itens** | Equipamento e mochila; forja e mercado marcados "Em breve" | Tudo |
-| **Perfil** | Carta, atributos, números, últimos treinos, estimativas | Nível, atributos e números |
+| **Perfil** | Carta, atributos, números, últimos treinos, estimativas | Nada: funciona |
 
-O andar vencido mostra XP, atributo, ouro e item, também de exemplo. Cada uma dessas telas
-avisa "Modelo com números de exemplo". Os exemplos ficam todos em
+O fim do treino mostra XP, nível e atributo de verdade; no andar vencido, ouro e item ainda
+são de exemplo. Cada tela avisa o que nela é exemplo. Os exemplos ficam todos em
 `lib/core/sample/sample_data.dart` e saem dali conforme cada função entra.
 
 - O Mercado fica dentro de Itens, porque só chega na etapa 6.

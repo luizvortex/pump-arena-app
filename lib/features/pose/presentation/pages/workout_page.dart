@@ -13,6 +13,9 @@ import '../../../dungeon/presentation/widgets/floor_intro.dart';
 import '../../../combat/domain/combat_engine.dart';
 import '../../../combat/presentation/widgets/enemy_health_bar.dart';
 import '../../../combat/presentation/widgets/enemy_view.dart';
+import '../../../progress/data/progress_store.dart';
+import '../../../progress/domain/progress.dart';
+import '../../../progress/domain/workout.dart';
 import '../../data/camera_pose_source.dart';
 import '../../domain/exercise.dart';
 import '../../domain/heat_meter.dart';
@@ -31,6 +34,7 @@ class WorkoutPage extends StatefulWidget {
     this.exercise = Exercise.pushUp,
     this.run,
     this.onDefeated,
+    this.record = true,
   });
 
   /// A página assume o controle e libera a fonte ao fechar.
@@ -45,6 +49,9 @@ class WorkoutPage extends StatefulWidget {
   /// Recebe quantos inimigos do andar já caíram, a cada queda.
   final ValueChanged<int>? onDefeated;
 
+  /// Falso na demonstração: ela não conta como treino.
+  final bool record;
+
   @override
   State<WorkoutPage> createState() => _WorkoutPageState();
 }
@@ -56,13 +63,20 @@ class _WorkoutPageState extends State<WorkoutPage> {
     exercise: widget.exercise,
   );
   late final AppLifecycleListener _lifecycle;
+  final _progress = ProgressStore();
+  final _startedAt = DateTime.now();
+  bool _finished = false;
 
   @override
   void initState() {
     super.initState();
     // onHide, e não onInactive: o pedido de permissão deixa o app inativo.
     _lifecycle = AppLifecycleListener(
-      onHide: _cubit.pause,
+      onHide: () {
+        // O sistema pode encerrar o app em segundo plano.
+        if (!_finished) unawaited(_save());
+        unawaited(_cubit.pause());
+      },
       onShow: _cubit.start,
     );
     unawaited(keepScreenOn(true));
@@ -71,6 +85,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   @override
   void dispose() {
+    // Voltar pelo sistema também não perde o treino.
+    if (!_finished) unawaited(_save());
     _lifecycle.dispose();
     unawaited(keepScreenOn(false));
     unawaited(_cubit.close());
@@ -79,16 +95,48 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   static bool _completed(DungeonState? dungeon) => dungeon?.completed ?? false;
 
+  /// Guarda o que foi feito até agora. Chamar de novo só atualiza.
+  Future<Gain?> _save() async {
+    final WorkoutState(:reps, :dungeon) = _cubit.state;
+    if (!widget.record || reps.isEmpty) return null;
+    final counts = <Exercise, int>{};
+    for (final rep in reps) {
+      counts[rep.exercise] = (counts[rep.exercise] ?? 0) + 1;
+    }
+    try {
+      return await _progress.record(
+        Workout(
+          startedAt: _startedAt,
+          reps: counts,
+          cleared:
+              dungeon != null &&
+              dungeon.defeated == dungeon.floor.enemies.length,
+        ),
+      );
+    } on Object catch (error) {
+      debugPrint('Treino não guardado: $error');
+      return null;
+    }
+  }
+
   void _finish() {
+    if (_finished) return;
+    _finished = true;
     final reps = _cubit.state.reps;
     if (reps.isEmpty) {
       Navigator.of(context).pop();
       return;
     }
+    final dungeon = _cubit.state.dungeon;
+    final gain = _save();
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            WorkoutSummaryPage(reps: reps, dungeon: _cubit.state.dungeon),
+        builder: (_) => WorkoutSummaryPage(
+          reps: reps,
+          dungeon: dungeon,
+          gain: gain,
+          recorded: widget.record,
+        ),
       ),
     );
   }

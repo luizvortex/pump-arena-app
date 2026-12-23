@@ -53,6 +53,7 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
           exercise: _exercise,
           run: run,
           onDefeated: widget.onDefeated,
+          record: source is CameraPoseSource,
         ),
       ),
     );

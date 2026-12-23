@@ -9,15 +9,22 @@ import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../hunter/domain/hunter.dart';
 import '../../../hunter/presentation/widgets/avatar_view.dart';
 import '../../../missions/presentation/widgets/mission_row.dart';
+import '../../../progress/domain/progress.dart';
 import '../widgets/current_portal.dart';
 import '../widgets/main_menu.dart';
 import '../widgets/tab_scaffold.dart';
 
 /// O que fazer hoje: portal, missões e sequência.
 class StartPage extends StatelessWidget {
-  const StartPage({super.key, required this.hunter, required this.onOpen});
+  const StartPage({
+    super.key,
+    required this.hunter,
+    required this.progress,
+    required this.onOpen,
+  });
 
   final Hunter hunter;
+  final Progress progress;
   final ValueChanged<MainTab> onOpen;
 
   @override
@@ -42,9 +49,9 @@ class StartPage extends StatelessWidget {
       ])
         MissionRow(mission),
       const SizedBox(height: 22),
-      _Week(goal: hunter.daysPerWeek),
+      _Week(goal: hunter.daysPerWeek, progress: progress),
       const SizedBox(height: 16),
-      const SampleNotice(),
+      const SampleNotice(text: 'Missões e ouro ainda são de exemplo'),
       if (kDebugMode && !kIsWeb)
         TextButton(
           onPressed: () => Navigator.of(context).push(
@@ -61,6 +68,7 @@ class StartPage extends StatelessWidget {
   );
 
   Widget _header(BuildContext context) {
+    final level = progress.level;
     final text = Theme.of(context).textTheme;
     return Row(
       children: [
@@ -90,11 +98,11 @@ class StartPage extends StatelessWidget {
                 style: text.labelLarge?.copyWith(fontSize: 18),
               ),
               Text(
-                '${hunter.hunterClass.label} · Nível ${Sample.level}',
+                '${hunter.hunterClass.label} · Nível ${level.number}',
                 style: text.bodyLarge?.copyWith(fontSize: 13),
               ),
               const SizedBox(height: 5),
-              const Meter(Sample.xp / Sample.levelXp, height: 5),
+              Meter(level.xp / level.needed, height: 5),
             ],
           ),
         ),
@@ -107,14 +115,19 @@ class StartPage extends StatelessWidget {
 
 /// Dias treinados na semana.
 class _Week extends StatelessWidget {
-  const _Week({required this.goal});
+  const _Week({required this.goal, required this.progress});
 
   final int goal;
+  final Progress progress;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final small = text.bodyLarge?.copyWith(fontSize: 13, height: 1.3);
+    final now = DateTime.now();
+    final today = now.weekday - 1;
+    final trained = progress.trainedThisWeek(now);
+    final streak = progress.streak(now, daysPerWeek: goal);
     return SurfaceCard(
       child: Column(
         children: [
@@ -127,14 +140,17 @@ class _Week extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  '${Sample.streak} dias seguidos',
-                  style: text.labelLarge?.copyWith(fontSize: 15),
-                ),
+                flex: 3,
+                child: Text(switch (streak) {
+                  0 => 'Comece a sequência',
+                  1 => 'Sequência: 1 treino',
+                  _ => 'Sequência: $streak treinos',
+                }, style: text.labelLarge?.copyWith(fontSize: 15)),
               ),
               Expanded(
+                flex: 2,
                 child: Text(
-                  'meta: $goal na semana',
+                  '${trained.length} de $goal na semana',
                   textAlign: TextAlign.right,
                   style: small,
                 ),
@@ -156,16 +172,16 @@ class _Week extends StatelessWidget {
                           height: 30,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Sample.trained[i]
+                            color: trained.contains(i)
                                 ? AppColors.fire
-                                : i == Sample.today
+                                : i == today
                                 ? null
                                 : AppColors.raised,
-                            border: i == Sample.today
+                            border: i == today
                                 ? Border.all(color: AppColors.ice, width: 2)
                                 : null,
                           ),
-                          child: Sample.trained[i]
+                          child: trained.contains(i)
                               ? const Icon(
                                   Icons.check,
                                   size: 18,

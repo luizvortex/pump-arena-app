@@ -6,15 +6,29 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/format.dart';
 import '../../../combat/domain/combat_engine.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
+import '../../../progress/domain/progress.dart';
+import '../../../progress/presentation/widgets/gain_card.dart';
 import '../../domain/exercise.dart';
 import '../../domain/rep_counter.dart';
 import '../widgets/rewards.dart';
 
 class WorkoutSummaryPage extends StatelessWidget {
-  const WorkoutSummaryPage({super.key, required this.reps, this.dungeon});
+  const WorkoutSummaryPage({
+    super.key,
+    required this.reps,
+    required this.gain,
+    this.dungeon,
+    this.recorded = true,
+  });
 
   /// Nunca vazia.
   final List<RepEvent> reps;
+
+  /// O que o treino rendeu; nulo se não deu para guardar.
+  final Future<Gain?> gain;
+
+  /// Falso na demonstração.
+  final bool recorded;
 
   /// Nulo no treino livre.
   final DungeonState? dungeon;
@@ -122,8 +136,32 @@ class WorkoutSummaryPage extends StatelessWidget {
                             style: theme.textTheme.titleLarge,
                           ),
                           const SizedBox(height: 24),
+                          if (recorded)
+                            FutureBuilder(
+                              future: gain,
+                              builder: (context, saved) => switch (saved.data) {
+                                final gain? => GainCard(gain),
+                                _
+                                    when saved.connectionState ==
+                                        ConnectionState.done =>
+                                  Text(
+                                    'Não foi possível guardar este treino.',
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.bodyLarge,
+                                  ),
+                                // A leitura é local e dura um instante.
+                                _ => const SizedBox(height: 110),
+                              },
+                            )
+                          else
+                            Text(
+                              'Demonstração: este treino não rende XP.',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyLarge,
+                            ),
+                          const SizedBox(height: 12),
                           if (run?.completed ?? false) ...[
-                            const Rewards(),
+                            const SampleRewards(),
                             const SizedBox(height: 24),
                           ],
                           Row(

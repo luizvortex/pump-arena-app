@@ -19,10 +19,18 @@ enum MainTab {
 
 /// Menu do app. O portal fica no centro e salta da barra: é a ação principal.
 class MainMenu extends StatelessWidget {
-  const MainMenu({super.key, required this.selected, required this.onChanged});
+  const MainMenu({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+    this.notice,
+  });
 
   final MainTab selected;
   final ValueChanged<MainTab> onChanged;
+
+  /// Aba com algo esperando pela pessoa.
+  final MainTab? notice;
 
   static const _bar = 68.0;
   static const _rise = 22.0;
@@ -71,7 +79,12 @@ class MainMenu extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               if (tab.icon case final icon?)
-                Icon(icon, color: color, size: 26)
+                Badge(
+                  isLabelVisible: tab == notice,
+                  backgroundColor: AppColors.gold,
+                  smallSize: 9,
+                  child: Icon(icon, color: color, size: 26),
+                )
               else
                 _PortalMark(active: active),
               const SizedBox(height: 3),
