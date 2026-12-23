@@ -308,8 +308,11 @@ apenas se ela estiver cumprindo.
   calcular nutrição; por isso a conta vem da tabela e da quantidade informada.
 - **Tabela** (`food.dart`): 19 alimentos, com base na TACO. Falta conferir cada valor na
   tabela oficial antes do lançamento. O que não está nela entra pelos gramas do rótulo.
-- **Depois 💡:** IA na nuvem para pratos misturados. Tem custo por foto e exige conta,
-  servidor e consentimento para a imagem sair do aparelho.
+- **Decidido (dez/2026):** o reconhecimento tem que ser grátis, então fica o modelo atual.
+- **Adiado 💡:** IA na nuvem para pratos misturados. A melhor opção pesquisada foi o Gemini
+  Flash-Lite, a cerca de US$ 0,0013 por foto (estimativa), com a chave em um servidor e
+  consentimento para a imagem sair do aparelho. O plano grátis dele não serve: pessoas do
+  Google podem ver as fotos. O MobileCLIP2, da Apple, não permite uso comercial.
 - Fruta, verdura e horário das refeições: ainda não existem.
 - Premia **comer bem e regularmente**, nunca comer menos.
 - **Fora do app:** contagem de calorias, meta de peso, prêmio por emagrecer ou por jejum.
