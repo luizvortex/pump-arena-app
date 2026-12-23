@@ -406,6 +406,80 @@ void main() {
     expect(find.text('COMEÇAR'), findsOneWidget);
   });
 
+  testWidgets('menu leva a todas as telas', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
+    await DungeonProgressStore().save(
+      Dungeon.cavernaDosGoblins,
+      const DungeonProgress(cleared: 2, defeated: {2: 3}),
+    );
+    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpAndSettle();
+    // O portal do Início mostra o progresso de verdade.
+    expect(find.text('Andar 3 de 5 · Flexão'), findsOneWidget);
+    await shot(tester, 'h1-inicio');
+
+    await tester.tap(find.text('Ver todas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Baú do dia'), findsOneWidget);
+    await shot(tester, 'h2-missoes');
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+    expect(find.textContaining('Ainda é um modelo'), findsOneWidget);
+    await advance(tester, 5000);
+    await tester.tap(find.text('Semana'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'h2b-semana');
+    await tester.tap(find.text('Minhas'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'h2c-minhas');
+
+    await tester.tap(find.text('Portais'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'h3-portais');
+
+    await tester.tap(find.text('Itens'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'h4-itens');
+    await tester.tap(find.bySemanticsLabel('Lâmina do Goblin, Raro'));
+    await tester.pumpAndSettle();
+    expect(find.text('RARO · Arma'), findsOneWidget);
+    await shot(tester, 'h4b-item');
+    await tester.tap(find.text('EQUIPAR'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Forja'));
+    await advance(tester, 5000);
+    await tester.pumpAndSettle();
+    await shot(tester, 'h4c-forja');
+
+    await tester.tap(find.text('Perfil'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'h5-perfil');
+
+    // Voltar leva ao Início, e o portal continua de onde parou.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CONTINUAR'));
+    await tester.pumpAndSettle();
+    expect(find.text('CONTINUAR NO ANDAR 3'), findsOneWidget);
+  });
+
+  testWidgets('telas do menu cabem em tela pequena com letra grande', (
+    tester,
+  ) async {
+    await setScreen(tester, const Size(320, 568));
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await HunterStore().save(const Hunter(name: 'Maria Aparecida'));
+    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpAndSettle();
+    for (final tab in ['Início', 'Missões', 'Portais', 'Itens', 'Perfil']) {
+      await tester.tap(find.text(tab));
+      await tester.pumpAndSettle();
+      await shot(tester, 'h-pequena-$tab');
+    }
+  });
+
   testWidgets('apresentação cabe em tela pequena com letra grande', (
     tester,
   ) async {
@@ -565,7 +639,7 @@ void main() {
     await HunterStore().save(const Hunter(name: 'Luiz'));
     await tester.pumpWidget(const PumpArenaApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ESCOLHER PORTAL'));
+    await tester.tap(find.text('Portais'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CAVERNA DOS GOBLINS'));
     await advance(tester, 600);
@@ -888,7 +962,7 @@ void main() {
     await HunterStore().save(const Hunter(name: 'Luiz'));
     await tester.pumpWidget(const PumpArenaApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ESCOLHER PORTAL'));
+    await tester.tap(find.text('Portais'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CAVERNA DOS GOBLINS'));
     await advance(tester, 400);

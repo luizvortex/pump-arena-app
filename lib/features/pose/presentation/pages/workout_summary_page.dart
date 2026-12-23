@@ -2,11 +2,13 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/format.dart';
 import '../../../combat/domain/combat_engine.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
 import '../../domain/exercise.dart';
 import '../../domain/rep_counter.dart';
+import '../widgets/rewards.dart';
 
 class WorkoutSummaryPage extends StatelessWidget {
   const WorkoutSummaryPage({super.key, required this.reps, this.dungeon});
@@ -64,94 +66,108 @@ class WorkoutSummaryPage extends StatelessWidget {
             '${run?.dungeon.floors.last.scene ?? 'sala-goblin-boss.webp'}',
             fit: BoxFit.cover,
           ),
-          const ColoredBox(color: Color(0xB3121212)),
+          const ColoredBox(color: Color(0xCC07090F)),
           SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  children: [
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.displayLarge?.copyWith(
-                        fontSize: run?.completed ?? false ? 34 : 28,
-                        color: run?.completed ?? false
-                            ? const Color(0xFFFFD54A)
-                            : theme.colorScheme.secondary,
-                      ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        subtitle,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyLarge,
-                      ),
-                    ],
-                    const SizedBox(height: 16),
-                    Text(
-                      '${reps.length}',
-                      style: theme.textTheme.displayLarge?.copyWith(
-                        fontSize: 136,
-                        height: 1.15,
-                        shadows: [
-                          Shadow(
-                            color: theme.colorScheme.primary,
-                            blurRadius: 32,
-                          ),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      switch (counts.keys.toList()) {
-                        [final only] =>
-                          reps.length == 1 ? only.singular : only.plural,
-                        _ => [
-                          for (final MapEntry(:key, :value) in counts.entries)
-                            key.count(value),
-                        ].join('  ·  '),
-                      },
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 40),
-                    Row(
-                      children: [
-                        _Stat(
-                          value: '$average s',
-                          label: 'Tempo por repetição',
-                        ),
-                        const SizedBox(width: 16),
-                        _Stat(value: '$best%', label: 'Melhor amplitude'),
-                      ],
-                    ),
-                    if (hits.isNotEmpty) ...[
-                      const SizedBox(height: 16),
-                      Row(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
                         children: [
-                          _Stat(
-                            value: formatDecimal(
-                              hits.map((h) => h.damage).reduce(max),
+                          Text(
+                            title,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.displayLarge?.copyWith(
+                              fontSize: run?.completed ?? false ? 34 : 28,
+                              color: run?.completed ?? false
+                                  ? AppColors.gold
+                                  : theme.colorScheme.secondary,
                             ),
-                            label: 'Golpe mais forte',
                           ),
-                          const SizedBox(width: 16),
-                          _Stat(
-                            value: '${hits.where((h) => h.critical).length}',
-                            label: 'Críticos',
+                          if (subtitle != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              subtitle,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyLarge,
+                            ),
+                          ],
+                          const SizedBox(height: 16),
+                          Text(
+                            '${reps.length}',
+                            style: theme.textTheme.displayLarge?.copyWith(
+                              fontSize: 136,
+                              height: 1.15,
+                              shadows: [
+                                Shadow(
+                                  color: theme.colorScheme.primary,
+                                  blurRadius: 32,
+                                ),
+                              ],
+                            ),
                           ),
+                          Text(
+                            switch (counts.keys.toList()) {
+                              [final only] =>
+                                reps.length == 1 ? only.singular : only.plural,
+                              _ => [
+                                for (final MapEntry(:key, :value)
+                                    in counts.entries)
+                                  key.count(value),
+                              ].join('  ·  '),
+                            },
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 24),
+                          if (run?.completed ?? false) ...[
+                            const Rewards(),
+                            const SizedBox(height: 24),
+                          ],
+                          Row(
+                            children: [
+                              _Stat(
+                                value: '$average s',
+                                label: 'Tempo por repetição',
+                              ),
+                              const SizedBox(width: 16),
+                              _Stat(value: '$best%', label: 'Melhor amplitude'),
+                            ],
+                          ),
+                          if (hits.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            Row(
+                              children: [
+                                _Stat(
+                                  value: formatDecimal(
+                                    hits.map((h) => h.damage).reduce(max),
+                                  ),
+                                  label: 'Golpe mais forte',
+                                ),
+                                const SizedBox(width: 16),
+                                _Stat(
+                                  value:
+                                      '${hits.where((h) => h.critical).length}',
+                                  label: 'Críticos',
+                                ),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
-                    ],
-                    const SizedBox(height: 40),
-                    ElevatedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('CONTINUAR'),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 10, 24, 16),
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('CONTINUAR'),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

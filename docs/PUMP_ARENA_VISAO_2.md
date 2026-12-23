@@ -57,7 +57,7 @@ Como a história conversa com o jogo:
 
 | Na história | No app |
 |---|---|
-| Portal | Aba Masmorras |
+| Portal | Aba Portais |
 | Torre do outro mundo | Os andares de cada dungeon |
 | Só volta quem conclui a torre | Sair no meio é **descansar no andar** 💡: o Caçador continua lá dentro e retoma de onde parou |
 | O Sistema dá a classe | Sorteio no primeiro acesso (seção 3.3) |
@@ -519,13 +519,23 @@ O treino continua funcionando sem internet. O item é sorteado quando a conexão
 
 # 10. Telas
 
-| Aba | Conteúdo |
-|---|---|
-| **Sistema** (início) | Missões do dia, sequência, registro rápido |
-| **Portais** | Dungeons, portal do dia, treino livre |
-| **Caçador** | Rank, atributos, equipamento, títulos |
-| **Inventário** | Itens e forja |
-| **Mercado** | A partir do rank D |
+Menu com cinco abas, com os Portais no centro 🎯. As telas já existem e se navegam ✅;
+a coluna da direita diz o que nelas ainda é **número de exemplo**.
+
+| Aba | Conteúdo | Ainda é exemplo |
+|---|---|---|
+| **Início** | Nível, ouro, portal atual, missões de hoje, dias seguidos | Tudo, menos o portal e o andar |
+| **Missões** | Baú do dia, treino, rotina, tarefas pessoais, semana | Tudo |
+| **Portais** | Escolha do portal e treino livre | Nada: funciona |
+| **Itens** | Equipamento e mochila; forja e mercado marcados "Em breve" | Tudo |
+| **Perfil** | Carta, atributos, números, últimos treinos, estimativas | Nível, atributos e números |
+
+O andar vencido mostra XP, atributo, ouro e item, também de exemplo. Cada uma dessas telas
+avisa "Modelo com números de exemplo". Os exemplos ficam todos em
+`lib/core/sample/sample_data.dart` e saem dali conforme cada função entra.
+
+- O Mercado fica dentro de Itens, porque só chega na etapa 6.
+- O Início não mostra monstros: o que há nos andares é surpresa.
 
 ## 10.1 Visual ✅ 🎯
 
@@ -546,7 +556,8 @@ As cores ficam em `lib/core/theme/app_theme.dart`.
 
 **Artes provisórias:** as quatro cenas da história (em baixa resolução), a torre e o
 avatar (desenhados por código) serão refeitos com o gerador de imagens, **no mesmo estilo
-dos monstros** 🎯.
+dos monstros** 🎯. O app inteiro segue no estilo manhwa, sem pixel art 🎯. O Gemini faz
+as imagens; o Higgsfield, depois, os movimentos.
 
 **Entrar no portal:** ao segurar o selo, uma luz azul translúcida nasce nele e cobre a
 tela; soltar antes da hora faz a luz recuar 🎯 ✅.

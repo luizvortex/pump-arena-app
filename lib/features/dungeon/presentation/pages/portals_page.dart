@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../data/dungeon_progress_store.dart';
 import '../../domain/dungeon.dart';
 import '../../domain/dungeon_progress.dart';
+import '../../../pose/presentation/pages/position_guide_page.dart';
 import '../widgets/portal_frame.dart';
 import 'dungeon_opening_page.dart';
 
@@ -60,12 +61,12 @@ class _PortalsPageState extends State<PortalsPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: true,
+        centerTitle: false,
         title: Text(
           'PORTAIS',
           style: Theme.of(
             context,
-          ).textTheme.displayLarge?.copyWith(fontSize: 26),
+          ).textTheme.displayLarge?.copyWith(fontSize: 32),
         ),
       ),
       body: progress == null
@@ -75,7 +76,7 @@ class _PortalsPageState extends State<PortalsPage> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 460),
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
                     children: [
                       for (final (i, dungeon) in Dungeon.all.indexed)
                         _Portal(
@@ -97,6 +98,17 @@ class _PortalsPageState extends State<PortalsPage> {
                             ),
                           ),
                         ),
+                      if (!widget.demo) ...[
+                        const SizedBox(height: 14),
+                        OutlinedButton(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const PositionGuidePage(),
+                            ),
+                          ),
+                          child: const Text('Treino livre'),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -123,7 +135,7 @@ class _Portal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const gold = Color(0xFFFFD54A);
+    const gold = AppColors.gold;
     final theme = Theme.of(context);
     final cyan = theme.colorScheme.secondary;
     final conquered = _PortalsPageState._conquered(dungeon, progress);
