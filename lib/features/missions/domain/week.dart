@@ -17,7 +17,10 @@ class Week {
   static const chestGoal = 2;
   bool get chestOpen => chestCount == chestGoal;
 
-  int get xp => chestCount * missionXp;
+  /// Os andares passam pela câmera; as noites são marcadas pela pessoa.
+  int get trainingXp => floorsDone ? missionXp : 0;
+  int get routineXp => nightsDone ? missionXp : 0;
+  int get xp => trainingXp + routineXp;
   int get gold => chestOpen ? chestGold : 0;
 
   /// Segunda-feira da semana de [day], que já vem sem hora.

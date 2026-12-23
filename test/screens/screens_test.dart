@@ -35,7 +35,9 @@ import 'package:pump_arena/features/pose/domain/exercise.dart';
 import 'package:pump_arena/features/pose/domain/pose_frame.dart';
 import 'package:pump_arena/features/pose/domain/pose_source.dart';
 import 'package:pump_arena/features/pose/presentation/pages/position_guide_page.dart';
+import 'package:pump_arena/features/pose/domain/rep_counter.dart';
 import 'package:pump_arena/features/pose/presentation/pages/workout_page.dart';
+import 'package:pump_arena/features/pose/presentation/pages/workout_summary_page.dart';
 import 'package:pump_arena/features/progress/data/progress_store.dart';
 import 'package:pump_arena/features/progress/domain/attribute.dart';
 import 'package:pump_arena/features/progress/domain/progress.dart';
@@ -658,6 +660,57 @@ void main() {
     await tester.pumpWidget(const PumpArenaApp());
     await tester.pumpAndSettle();
     expect(find.text('RANK D'), findsNothing);
+  });
+
+  testWidgets('rotina sem treino guarda XP, e o treino libera', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
+    final store = ProgressStore();
+    await store.sawRank(Rank.d);
+    final now = DateTime.now();
+    DayLog full(DayLog day) => day
+        .change(Habit.water, 8)
+        .change(Habit.sleep, 1)
+        .addMeal(Meal(at: now, label: 'Frango', protein: 100), 100);
+    for (var i = 60; i > 0; i--) {
+      await store.log(DateTime(now.year, now.month, now.day - i, 9), full);
+    }
+    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nível 10'), findsOneWidget);
+    expect(find.textContaining('XP guardados'), findsOneWidget);
+    await shot(tester, 'l1-inicio');
+    await tester.tap(find.text('Missões'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'l2-missoes');
+    await tester.tap(find.textContaining('XP guardados'));
+    await tester.pumpAndSettle();
+    expect(find.text('PORTAIS'), findsOneWidget);
+
+    final gain = store.record(
+      Workout(startedAt: now, reps: const {Exercise.pushUp: 30}),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: WorkoutSummaryPage(
+          reps: const [
+            RepEvent(
+              exercise: Exercise.pushUp,
+              number: 1,
+              minAngle: 70,
+              duration: Duration(seconds: 2),
+              amplitude: 0.8,
+            ),
+          ],
+          gain: gain,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('foram liberados'), findsOneWidget);
+    await shot(tester, 'l3-liberado');
   });
 
   testWidgets('rank cabe em tela pequena com letra grande', (tester) async {

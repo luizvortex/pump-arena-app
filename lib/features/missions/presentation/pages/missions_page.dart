@@ -9,6 +9,7 @@ import '../../../../core/widgets/surface_card.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../../hunter/domain/hunter.dart';
 import '../../../progress/domain/progress.dart';
+import '../../../progress/presentation/widgets/held_xp_card.dart';
 import '../../../rank/presentation/widgets/first_missions_card.dart';
 import '../../domain/day_log.dart';
 import '../../domain/habit.dart';
@@ -76,6 +77,10 @@ class _MissionsPageState extends State<MissionsPage> {
     return [
       if (_progress.rank == null) ...[
         FirstMissionsCard(_progress),
+        const SizedBox(height: 12),
+      ],
+      if (_progress.heldXp > 0) ...[
+        HeldXpCard(_progress, onTrain: widget.onTrain),
         const SizedBox(height: 12),
       ],
       _Chest(

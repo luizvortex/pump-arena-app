@@ -25,6 +25,9 @@ class Change {
   final DateTime at;
 
   int get xp => after.xp - before.xp;
+
+  /// XP que foi para o guardado; negativo se um treino liberou.
+  int get held => after.heldXp - before.heldXp;
   int get gold => after.gold - before.gold;
   int get levels => after.level.number - before.level.number;
   int get points => levels * Progress.pointsPerLevel;

@@ -129,6 +129,54 @@ void main() {
     expect(progress.trained(Attribute.focus), 1);
   });
 
+  group('limite de quem não treina', () {
+    /// [days] dias de rotina completa, sem treino.
+    Progress onlyRoutine(int days) {
+      var progress = const Progress();
+      for (var i = 0; i < days; i++) {
+        progress = progress.withDay(daysAgo(i), routineDone(const DayLog()));
+      }
+      return progress;
+    }
+
+    test('para no começo do nível 10 e guarda o resto', () {
+      expect(onlyRoutine(20).heldXp, 0);
+      final year = onlyRoutine(364);
+      expect(year.level.number, 10);
+      expect(year.level.xp, 0);
+      expect(year.heldXp, greaterThan(10000));
+    });
+
+    test('treinar libera aos poucos', () {
+      final before = onlyRoutine(364);
+      final after = before.add(workout(10, now));
+      // 20 XP do treino e 40 do que estava guardado.
+      expect(after.xp - before.xp, 60);
+      expect(before.heldXp - after.heldXp, 40);
+      expect(after.level.number, 10);
+    });
+
+    test('quem treina 3 vezes por semana nunca esbarra nele', () {
+      const hunter = Hunter(name: 'Luiz');
+      var progress = const Progress();
+      for (var i = 363; i >= 0; i--) {
+        final at = daysAgo(i);
+        progress = progress.withDay(
+          at,
+          routineDone(
+            const DayLog(),
+          ).toggleTask('a').toggleTask('b').toggleTask('c'),
+        );
+        if (i % 7 < 3) {
+          progress = progress
+              .add(workout(15, at, cleared: true))
+              .checkWorkout(hunter, at);
+        }
+        if (i % 30 == 0) expect(progress.heldXp, 0);
+      }
+    });
+  });
+
   test('tarefas: até três, sem vazia nem repetida', () {
     var routine = const Routine().addTask(' Ler ').addTask('Ler').addTask(' ');
     expect(routine.tasks, ['Ler']);

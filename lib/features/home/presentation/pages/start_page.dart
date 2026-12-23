@@ -10,6 +10,7 @@ import '../../../hunter/presentation/widgets/avatar_view.dart';
 import '../../../missions/domain/mission.dart';
 import '../../../missions/presentation/widgets/mission_row.dart';
 import '../../../progress/domain/progress.dart';
+import '../../../progress/presentation/widgets/held_xp_card.dart';
 import '../../../rank/presentation/widgets/first_missions_card.dart';
 import '../widgets/current_portal.dart';
 import '../widgets/main_menu.dart';
@@ -37,6 +38,10 @@ class StartPage extends StatelessWidget {
       if (progress.rank == null) ...[
         const SizedBox(height: 14),
         FirstMissionsCard(progress, onOpen: () => onOpen(MainTab.missions)),
+      ],
+      if (progress.heldXp > 0) ...[
+        const SizedBox(height: 14),
+        HeldXpCard(progress, onTrain: () => onOpen(MainTab.portals)),
       ],
       SectionTitle(
         'Missões de hoje',

@@ -64,11 +64,16 @@ class DayLog {
 
   int get tasksDone => tasks.length.clamp(0, maxTasks);
 
-  int get xp =>
-      (workoutDone ? workoutXp : 0) +
+  /// Conferido pela câmera.
+  int get trainingXp => workoutDone ? workoutXp : 0;
+
+  /// Marcado pela pessoa.
+  int get routineXp =>
       habits.keys.where(isDone).fold<int>(0, (sum, h) => sum + h.xp) +
       tasksDone * taskXp +
       (chestOpen ? chestXp : 0);
+
+  int get xp => trainingXp + routineXp;
 
   int get gold => chestOpen && workoutDone ? chestGold : 0;
 

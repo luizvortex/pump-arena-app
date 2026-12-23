@@ -61,10 +61,17 @@ class _ChangeDialog extends StatelessWidget {
                 Text(milestone.label, style: text.bodyLarge),
               const SizedBox(height: 6),
             ],
-            Text(
-              '+${change.xp} XP',
-              style: text.titleLarge?.copyWith(color: AppColors.ice),
-            ),
+            if (change.xp > 0)
+              Text(
+                '+${change.xp} XP',
+                style: text.titleLarge?.copyWith(color: AppColors.ice),
+              ),
+            if (change.held > 0)
+              Text(
+                '+${change.held} XP guardados.\nTreine para liberar.',
+                textAlign: TextAlign.center,
+                style: text.labelLarge?.copyWith(color: AppColors.fire),
+              ),
             if (change.gold > 0)
               Text(
                 '+${change.gold} de ouro',

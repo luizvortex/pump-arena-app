@@ -77,6 +77,16 @@ class GainCard extends StatelessWidget {
               );
             },
           ),
+          if (gain.held < 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              '${-gain.held} XP guardados da rotina foram liberados',
+              style: text.labelLarge?.copyWith(
+                fontSize: 15,
+                color: AppColors.fire,
+              ),
+            ),
+          ],
           if (gain.gold > 0) ...[
             const SizedBox(height: 8),
             Text(

@@ -35,8 +35,7 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
 
 1. **O conteúdo acaba rápido.** As três dungeons somam cerca de 340 repetições. Quem usa o
    limite de 3 andares por dia vence os 15 em 5 dias de treino. Depois, só resta repetir.
-2. **Dá para subir sem treinar.** Só marcando água, comida, sono e tarefas, a pessoa passa
-   do nível 28 em um ano, e cada nível dá pontos de Força. Isso contraria o princípio 1.
+2. ~~Dá para subir sem treinar.~~ Resolvido: a rotina sozinha para no nível 10 (seção 3.1).
 3. ~~A luta não tem risco.~~ Resolvido: os inimigos atacam (seção 5.3).
 4. **A classe não faz diferença**, mas trocar de novo está anunciado por R$ 4,99.
 5. **A vitória mostra um item que a pessoa não recebe.** Está avisado como exemplo, mas
@@ -203,8 +202,17 @@ O nível e o rank já funcionam; a coluna "Libera" ainda é só plano 💡. O te
 | Treina 3x (30 repetições) e cumpre tudo | nível 13 | 20 | 36 |
 | Treina 4x (50 repetições) e cumpre tudo | nível 14 | 23 | 41 |
 | Treina 4x e não marca nada | nível 11 | 17 | 32 |
-| **Nunca treina, só marca** | **nível 9** | **15** | **28** |
+| Nunca treina, só marca | nível 9 | 10 | 10 |
 | Treina 6x no limite e cumpre tudo | nível 18 | 28 | 52 |
+
+**Limite de quem não treina** ✅ 🎯
+
+- Só com a rotina, a pessoa para no começo do **nível 10**, já no rank D.
+- O XP da rotina que passa disso não se perde: fica **guardado**, e o app avisa.
+- Cada XP de treino libera 2 XP da rotina 💡. Assim, uma única flexão não derruba o limite.
+- Quem treina 3 vezes por semana, mesmo leve, nunca esbarra nele.
+- Treino é o que a câmera confere: repetições, andares, a missão de treino do dia e a dos
+  andares da semana. O resto é rotina. O ouro e os atributos não mudam.
 
 **Decidido** 🎯
 
@@ -331,8 +339,8 @@ quebraria em uma semana. Por isso toda atividade tem um nível de prova:
 | **Bronze** | O jogador marcou | XP e atributo, com limite diário |
 
 **Hoje:** o marcado à mão não dá ouro no baú do dia, mas rende XP sem outro limite além das
-próprias missões: 80 por dia, mais 40 em dia de descanso, e 150 por semana (problema 2 da
-seção 0.1).
+próprias missões: 80 por dia, mais 40 em dia de descanso, e 150 por semana. Sem treino, isso
+para no nível 10 (seção 3.1).
 
 ## 4.2 Tipos de missão
 
@@ -785,7 +793,6 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 | 4 | O rank deve liberar alguma coisa, como portais ou o mercado? | Por enquanto não: ele é reconhecimento, e o conteúdo ainda é pouco |
 | 5 | O que acontece ao falhar no dia? | Perde metade do bônus da sequência |
 | 6 | O repositório continua público? | Tornar privado: hoje qualquer pessoa lê este plano |
-| 7 | Quem não treina pode subir de nível? | Pode, mas só até o nível 10; acima disso, o nível pede treino |
 | 8 | O que fazer depois dos 15 andares? | Portal do dia (seção 5.4), que reaproveita a arte pronta |
 | 9 | O que a classe muda na luta? | Um bônus pequeno no exercício dela, no lugar do ×1,5 |
 

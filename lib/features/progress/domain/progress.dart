@@ -43,6 +43,14 @@ class Progress {
   static const maxWorkoutGoal = 40;
   static const pointsPerLevel = 3;
 
+  /// Até onde a rotina leva quem não treina. Daí em diante, cada XP de
+  /// treino libera [routinePerTraining] da rotina; o resto fica guardado.
+  static const routineLevel = 10;
+  static const routinePerTraining = 2;
+  static final int _freeRoutineXp = [
+    for (var n = 1; n < routineLevel; n++) xpFrom(n),
+  ].fold<int>(0, (sum, xp) => sum + xp);
+
   /// Do mais antigo ao mais novo.
   final List<Workout> workouts;
 
@@ -68,10 +76,23 @@ class Progress {
     seenRank: seenRank,
   );
 
-  int get xp =>
+  int get xp => _trainingXp + min(_routineXp, _routineLimit);
+
+  /// XP da rotina à espera de treino.
+  int get heldXp => max(0, _routineXp - _routineLimit);
+
+  /// Conferido pela câmera.
+  int get _trainingXp =>
       workouts.fold<int>(0, (sum, w) => sum + w.xp) +
-      days.values.fold<int>(0, (sum, d) => sum + d.xp) +
-      _weeks.fold<int>(0, (sum, w) => sum + w.xp);
+      days.values.fold<int>(0, (sum, d) => sum + d.trainingXp) +
+      _weeks.fold<int>(0, (sum, w) => sum + w.trainingXp);
+
+  /// Marcado pela pessoa.
+  int get _routineXp =>
+      days.values.fold<int>(0, (sum, d) => sum + d.routineXp) +
+      _weeks.fold<int>(0, (sum, w) => sum + w.routineXp);
+
+  int get _routineLimit => _freeRoutineXp + routinePerTraining * _trainingXp;
 
   int get gold =>
       workouts.where((w) => w.floorCredited).length * goldPerFloor +
