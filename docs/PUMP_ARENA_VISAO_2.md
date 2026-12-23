@@ -64,6 +64,24 @@ São inspirações de gênero. Nomes, personagens, frases e artes dessas obras t
 
 ---
 
+## 2.1 Primeiro acesso ✅
+
+| Passo | Tela | Para quê |
+|---|---|---|
+| 1 | O Sistema desperta | Dar o clima e a promessa em poucos segundos |
+| 2 | Registro | Nome ou apelido, até 16 letras |
+| 3 | Seu ritmo | Ponto de partida e dias por semana (2 a 6), para ajustar as missões |
+| 4 | Como lutar | Demonstração: repetição curta golpeia fraco, completa golpeia forte |
+| 5 | Antes de começar | Vídeo não sai do aparelho; quando parar; quando falar com um médico |
+| 6 | Licença de Caçador | Rank E carimbado e entrada no primeiro portal |
+
+- O registro fica no aparelho até existir conta. Dá para refazê-lo na aba Perfil.
+- A câmera só é pedida no primeiro treino, quando o motivo está claro.
+- Entram depois: idade mínima (decisão 2 da seção 12), login e o teste inicial que
+  define a meta das missões (seção 4.2).
+
+---
+
 # 3. Progressão
 
 ## 3.1 Nível e rank 💡

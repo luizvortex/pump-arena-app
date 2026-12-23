@@ -12,6 +12,7 @@ base técnica em [docs/PUMP_ARENA_DOC_TECNICA.md](docs/PUMP_ARENA_DOC_TECNICA.md
 | 2 | Combate: inimigo, HP, dano, combo e crítico | Pronto |
 | 3 | Supabase, login e dungeon 1 | Dungeon 1 pronta (5 andares, progresso salvo no aparelho); falta login |
 | 4 | Abdominal, agachamento, classes, dungeons 2 e 3 | Três exercícios e três dungeons prontos; faltam as classes |
+| – | Apresentação do app e registro do Caçador | Pronto, salvo no aparelho |
 | 5 | Polimento, calibração e vídeo demo | A fazer |
 
 Cada repetição guarda uma amplitude de 0 a 100% (zona de poder do anel: de 90° a

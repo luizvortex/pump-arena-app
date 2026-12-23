@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:pump_arena/features/home/presentation/pages/home_page.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, required this.onSignedIn});
+
+  final VoidCallback onSignedIn;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -122,9 +123,7 @@ class _LoginPageState extends State<LoginPage> {
                       onPressed: () {
                         if (_emailController.text == 'admin' &&
                             _passwordController.text == 'admin') {
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(builder: (_) => const HomePage()),
-                          );
+                          widget.onSignedIn();
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(

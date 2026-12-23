@@ -15,6 +15,8 @@ import 'package:pump_arena/features/dungeon/domain/dungeon_run.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/dungeon_opening_page.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/dungeon_page.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/portals_page.dart';
+import 'package:pump_arena/features/hunter/data/hunter_store.dart';
+import 'package:pump_arena/features/hunter/domain/hunter.dart';
 import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
 import 'package:pump_arena/features/pose/domain/pose_frame.dart';
 import 'package:pump_arena/features/pose/domain/pose_source.dart';
@@ -176,9 +178,154 @@ void main() {
     );
   }
 
-  testWidgets('abertura, primeiro andar, sair e continuar', (tester) async {
+  testWidgets('apresentação: do despertar ao primeiro portal', (tester) async {
     await setScreen(tester, portrait);
     await tester.pumpWidget(const PumpArenaApp());
+    await tester.pump();
+    Future<void> next(String label) async {
+      await tester.tap(find.text(label));
+      await advance(tester, 900);
+    }
+
+    ElevatedButton button() =>
+        tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+
+    await advance(tester, 2500);
+    expect(button().enabled, isFalse);
+    // Um toque completa o texto.
+    await tester.tap(find.text('SISTEMA'));
+    await advance(tester, 600);
+    await shot(tester, 'o1-despertar');
+
+    await next('DESPERTAR');
+    await tester.enterText(find.byType(TextField), '   ');
+    await tester.pump();
+    expect(button().enabled, isFalse);
+    await tester.enterText(find.byType(TextField), ' Luiz ');
+    await tester.pump();
+    await shot(tester, 'o2-nome');
+
+    await next('CONTINUAR');
+    expect(button().enabled, isFalse);
+    await tester.tap(find.text('Estou voltando'));
+    await tester.tap(find.text('4'));
+    await tester.pump();
+    await shot(tester, 'o3-ritmo');
+
+    await next('CONTINUAR');
+    await loadSprites(tester);
+    await advance(tester, 3500);
+    await shot(tester, 'o4-regras');
+
+    await next('CONTINUAR');
+    await shot(tester, 'o5-cuidados');
+    // Voltar mantém o que foi escolhido.
+    await tester.binding.handlePopRoute();
+    await advance(tester, 900);
+    expect(find.text('COMO LUTAR'), findsOneWidget);
+    await next('CONTINUAR');
+    await next('ENTENDI');
+    await advance(tester, 1600);
+    expect(find.text('LUIZ'), findsOneWidget);
+    expect(find.text('4 dias por semana'), findsOneWidget);
+    await shot(tester, 'o6-licenca');
+
+    await tester.tap(find.text('ENTRAR NO PORTAL'));
+    await loadSprites(tester);
+    await advance(tester, 8000);
+    await tester.pumpAndSettle();
+    expect(find.text('ENTRAR NO ANDAR 1'), findsOneWidget);
+
+    final saved = await HunterStore().load();
+    expect(saved?.name, 'Luiz');
+    expect(saved?.experience, Experience.returning);
+    expect(saved?.daysPerWeek, 4);
+
+    // Quem já se registrou abre direto no início.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Luiz'), findsOneWidget);
+    await tester.tap(find.text('Perfil'));
+    await tester.pumpAndSettle();
+    expect(find.text('LICENÇA DE CAÇADOR'), findsOneWidget);
+    await shot(tester, 'o7-perfil');
+    await tester.tap(find.text('Refazer registro'));
+    await advance(tester, 300);
+    expect(find.text('SISTEMA'), findsOneWidget);
+  });
+
+  testWidgets('apresentação cabe em tela pequena com letra grande', (
+    tester,
+  ) async {
+    await setScreen(tester, const Size(320, 568));
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(const PumpArenaApp());
+    // Sem animações, tudo fica parado e pronto de imediato.
+    await tester.pumpAndSettle();
+    for (final label in [
+      'DESPERTAR',
+      'CONTINUAR',
+      'CONTINUAR',
+      'CONTINUAR',
+      'ENTENDI',
+    ]) {
+      if (find.byType(TextField).evaluate().isNotEmpty) {
+        await tester.enterText(find.byType(TextField), 'Ana');
+      }
+      if (find.text('Já treino').evaluate().isNotEmpty) {
+        await tester.ensureVisible(find.text('Já treino'));
+        await tester.tap(find.text('Já treino'));
+      }
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Conhecer o app antes'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ana'), findsOneWidget);
+  });
+
+  testWidgets('quadros da apresentação', (tester) async {
+    await setScreen(tester, const Size(320, 693));
+    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pump();
+    var frame = 0;
+    Future<void> film(int frames) async {
+      for (var i = 0; i < frames; i++) {
+        await shot(tester, 'intro/${'${frame++}'.padLeft(3, '0')}');
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    await film(56);
+    await tester.tap(find.text('DESPERTAR'));
+    await film(9);
+    await tester.enterText(find.byType(TextField), 'Luiz');
+    await film(6);
+    await tester.tap(find.text('CONTINUAR'));
+    await film(10);
+    await tester.tap(find.text('Estou voltando'));
+    await film(8);
+    await tester.tap(find.text('CONTINUAR'));
+    await loadSprites(tester);
+    await film(54);
+    await tester.tap(find.text('CONTINUAR'));
+    await film(14);
+    await tester.tap(find.text('ENTENDI'));
+    await film(28);
+  }, skip: _outputDir.isEmpty);
+
+  testWidgets('abertura, primeiro andar, sair e continuar', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
+    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpAndSettle();
     await shot(tester, '1-inicio');
 
     // Com letra grande, o botão fica abaixo da barra: é preciso rolar.
@@ -218,7 +365,9 @@ void main() {
 
   testWidgets('um toque pula a abertura', (tester) async {
     await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
     await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpAndSettle();
     await tester.tap(find.text('ESCOLHER PORTAL'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CAVERNA DOS GOBLINS'));
@@ -539,7 +688,9 @@ void main() {
     await setScreen(tester, portrait);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = portrait;
+    await HunterStore().save(const Hunter(name: 'Luiz'));
     await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpAndSettle();
     await tester.tap(find.text('ESCOLHER PORTAL'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CAVERNA DOS GOBLINS'));

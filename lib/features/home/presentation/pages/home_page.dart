@@ -1,12 +1,23 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/knight_art.dart';
+import '../../../../core/widgets/system_window.dart';
 import '../../../dungeon/presentation/pages/portals_page.dart';
+import '../../../hunter/domain/hunter.dart';
+import '../../../hunter/presentation/widgets/hunter_license.dart';
 import '../../../pose/presentation/pages/position_guide_page.dart';
 
 /// Casca do app, com as abas principais.
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({
+    super.key,
+    required this.hunter,
+    required this.onReplayIntro,
+  });
+
+  final Hunter hunter;
+  final VoidCallback onReplayIntro;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -21,9 +32,15 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: switch (_tab) {
-      0 => _StartView(onChoosePortal: () => setState(() => _tab = 1)),
+      0 => _StartView(
+        hunter: widget.hunter,
+        onChoosePortal: () => setState(() => _tab = 1),
+      ),
       1 => const PortalsPage(),
-      _ => const Center(child: Text('Perfil (em breve)')),
+      _ => _ProfileView(
+        hunter: widget.hunter,
+        onReplayIntro: widget.onReplayIntro,
+      ),
     },
     bottomNavigationBar: BottomNavigationBar(
       currentIndex: _tab,
@@ -43,8 +60,9 @@ class _HomePageState extends State<HomePage> {
 }
 
 class _StartView extends StatelessWidget {
-  const _StartView({required this.onChoosePortal});
+  const _StartView({required this.hunter, required this.onChoosePortal});
 
+  final Hunter hunter;
   final VoidCallback onChoosePortal;
 
   void _open(BuildContext context, Widget page) {
@@ -63,23 +81,7 @@ class _StartView extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // A arte some no fundo escuro para o título entrar por cima.
-                ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  shaderCallback: (bounds) => const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0.7, 1],
-                    colors: [Colors.white, Colors.transparent],
-                  ).createShader(bounds),
-                  child: Image.asset(
-                    'assets/game/scenes/cavaleiro-flexao.webp',
-                    width: double.infinity,
-                    height: constraints.maxHeight * 0.5,
-                    fit: BoxFit.cover,
-                    alignment: Alignment.topLeft,
-                  ),
-                ),
+                KnightArt(height: constraints.maxHeight * 0.5),
                 SafeArea(
                   top: false,
                   child: Padding(
@@ -101,7 +103,7 @@ class _StartView extends StatelessWidget {
                         ),
                         const SizedBox(height: 20),
                         Text(
-                          'Transforme suor em dano',
+                          'Pronto para lutar, ${hunter.name}?',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.titleLarge?.copyWith(
                             color: theme.colorScheme.secondary,
@@ -149,4 +151,39 @@ class _StartView extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ProfileView extends StatelessWidget {
+  const _ProfileView({required this.hunter, required this.onReplayIntro});
+
+  final Hunter hunter;
+  final VoidCallback onReplayIntro;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            children: [
+              SystemWindow(
+                title: 'LICENÇA DE CAÇADOR',
+                child: HunterLicense(hunter: hunter),
+              ),
+              const SizedBox(height: 20),
+              TextButton(
+                onPressed: onReplayIntro,
+                child: const Text(
+                  'Refazer registro',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
