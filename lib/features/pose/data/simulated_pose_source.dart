@@ -1,13 +1,18 @@
 import 'dart:async';
 import 'dart:math';
 
+import '../domain/exercise.dart';
 import '../domain/pose_frame.dart';
 import '../domain/pose_source.dart';
 
-/// Atleta virtual fazendo flexões de lado. Permite ver e testar o treino sem
+/// Atleta virtual visto de lado. Permite ver e testar o treino sem
 /// câmera (navegador, emulador).
 class SimulatedPoseSource implements PoseSource {
-  SimulatedPoseSource({this.aspectRatio = 2 / 3, this.isResting});
+  SimulatedPoseSource({
+    this.aspectRatio = 2 / 3,
+    this.isResting,
+    this.exercise,
+  });
 
   static const _interval = Duration(milliseconds: 50);
   static const _repSeconds = 2.4;
@@ -19,6 +24,9 @@ class SimulatedPoseSource implements PoseSource {
 
   /// Instantes, em segundos, em que o atleta fica parado em cima.
   final bool Function(double seconds)? isResting;
+
+  /// O que fazer agora; sem ele, flexão.
+  final Exercise Function()? exercise;
   final _controller = StreamController<PoseFrame>.broadcast();
   Timer? _timer;
   int _tick = 0;
@@ -37,7 +45,12 @@ class SimulatedPoseSource implements PoseSource {
           : _depths[min(rep, _depths.length - 1)];
       final depth = maxDepth * (1 - cos(2 * pi * seconds / _repSeconds)) / 2;
       _controller.add(
-        pushUpFrame(depth: depth, aspectRatio: aspectRatio, timestamp: t),
+        exerciseFrame(
+          exercise?.call() ?? Exercise.pushUp,
+          depth: depth,
+          aspectRatio: aspectRatio,
+          timestamp: t,
+        ),
       );
     });
   }
@@ -54,6 +67,25 @@ class SimulatedPoseSource implements PoseSource {
     await _controller.close();
   }
 }
+
+/// Pose do [exercise] vista de lado. [depth]: 0 = início, 1 = esforço.
+PoseFrame exerciseFrame(
+  Exercise exercise, {
+  required double depth,
+  double aspectRatio = 9 / 16,
+  Duration timestamp = Duration.zero,
+}) => switch (exercise) {
+  Exercise.pushUp => pushUpFrame(
+    depth: depth,
+    aspectRatio: aspectRatio,
+    timestamp: timestamp,
+  ),
+  Exercise.sitUp => sitUpFrame(
+    depth: depth,
+    aspectRatio: aspectRatio,
+    timestamp: timestamp,
+  ),
+};
 
 /// Pose de flexão vista de lado. [depth]: 0 = braço estendido, 1 = embaixo.
 PoseFrame pushUpFrame({
@@ -82,31 +114,74 @@ PoseFrame pushUpFrame({
   final elbow = _meet(shoulder, upperArm, wrist, forearm);
   Point<double> along(double t) => shoulder + (ankle - shoulder) * t;
 
-  Keypoint kp(Point<double> p, [double likelihood = 0.97]) =>
-      Keypoint(p.x, 0.74 + p.y * aspectRatio, likelihood);
-
   final hip = along(0.42);
   final knee = along(0.71);
   final nose = shoulder + const Point(-0.10, -0.035);
-  const far = Point(0.012, -0.008); // lado mais distante da câmera
+
+  return _sideView(aspectRatio, timestamp, {
+    BodyPoint.nose: nose,
+    BodyPoint.leftShoulder: shoulder,
+    BodyPoint.leftElbow: elbow,
+    BodyPoint.leftWrist: wrist,
+    BodyPoint.leftHip: hip,
+    BodyPoint.leftKnee: knee,
+    BodyPoint.leftAnkle: ankle,
+  });
+}
+
+/// Pose de abdominal com os joelhos dobrados e as mãos na cabeça.
+/// [depth]: 0 = deitado, 1 = sentado.
+PoseFrame sitUpFrame({
+  required double depth,
+  double aspectRatio = 9 / 16,
+  Duration timestamp = Duration.zero,
+}) {
+  const thighAngle = 48 * pi / 180;
+  const leg = 0.21;
+  const hip = Point(0.5, -0.02);
+  final knee = hip + Point(leg * cos(thighAngle), -leg * sin(thighAngle));
+  final ankle = Point(knee.x + leg * cos(thighAngle), 0.0);
+
+  // Ângulo do quadril: ~128 deitado, ~58 com depth 1.
+  final torso = (4 + 69.6 * pow(max(0, depth), 1.7)) * pi / 180;
+  final up = Point(-cos(torso), -sin(torso));
+  final front = Point(sin(torso), -cos(torso));
+  final shoulder = hip + up * 0.27;
+
+  return _sideView(aspectRatio, timestamp, {
+    BodyPoint.nose: shoulder + up * 0.1 + front * 0.03,
+    BodyPoint.leftShoulder: shoulder,
+    BodyPoint.leftElbow: shoulder + up * 0.03 + front * 0.11,
+    BodyPoint.leftWrist: shoulder + up * 0.09 + front * 0.03,
+    BodyPoint.leftHip: hip,
+    BodyPoint.leftKnee: knee,
+    BodyPoint.leftAnkle: ankle,
+  });
+}
+
+/// Completa o lado direito, mais distante da câmera, e converte as medidas,
+/// que vêm em fração da largura e a partir do chão.
+PoseFrame _sideView(
+  double aspectRatio,
+  Duration timestamp,
+  Map<BodyPoint, Point<double>> points,
+) {
+  const far = Point(0.012, -0.008);
+  Keypoint kp(Point<double> p, double likelihood) =>
+      Keypoint(p.x, 0.74 + p.y * aspectRatio, likelihood);
 
   return PoseFrame(
     aspectRatio: aspectRatio,
     timestamp: timestamp,
     points: {
-      BodyPoint.nose: kp(nose),
-      BodyPoint.leftShoulder: kp(shoulder),
-      BodyPoint.leftElbow: kp(elbow),
-      BodyPoint.leftWrist: kp(wrist),
-      BodyPoint.leftHip: kp(hip),
-      BodyPoint.leftKnee: kp(knee),
-      BodyPoint.leftAnkle: kp(ankle),
-      BodyPoint.rightShoulder: kp(shoulder + far, 0.7),
-      BodyPoint.rightElbow: kp(elbow + far, 0.7),
-      BodyPoint.rightWrist: kp(wrist + far, 0.7),
-      BodyPoint.rightHip: kp(hip + far, 0.7),
-      BodyPoint.rightKnee: kp(knee + far, 0.7),
-      BodyPoint.rightAnkle: kp(ankle + far, 0.7),
+      for (final MapEntry(:key, :value) in points.entries) ...{
+        key: kp(value, 0.97),
+        if (key != BodyPoint.nose)
+          BodyPoint.values.byName(key.name.replaceFirst('left', 'right')): kp(
+            value + far,
+            0.7,
+          ),
+      },
     },
   );
 }

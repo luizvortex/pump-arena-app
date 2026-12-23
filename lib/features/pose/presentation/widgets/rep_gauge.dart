@@ -4,20 +4,23 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../game/fire_game.dart';
+import '../../domain/exercise.dart';
 import '../../domain/heat_meter.dart';
 import '../../domain/rep_counter.dart';
 
-/// Contador de repetições dentro de um anel que enche conforme o cotovelo
-/// dobra, com fogo em volta conforme a amplitude.
+/// Contador de repetições dentro de um anel que enche conforme o
+/// movimento, com fogo em volta conforme a amplitude.
 class RepGauge extends StatefulWidget {
   const RepGauge({
     super.key,
+    required this.exercise,
     required this.reps,
     required this.angle,
     required this.heat,
     required this.level,
   });
 
+  final Exercise exercise;
   final List<RepEvent> reps;
   final double? angle;
   final double heat;
@@ -76,6 +79,7 @@ class _RepGaugeState extends State<RepGauge> {
               CustomPaint(
                 size: const Size.square(_ringSize),
                 painter: _RingPainter(
+                  thresholds: widget.exercise.thresholds,
                   angle: widget.angle,
                   lastAmplitude: widget.reps.lastOrNull?.amplitude,
                   colors: theme.colorScheme,
@@ -94,7 +98,8 @@ class _RepGaugeState extends State<RepGauge> {
                         Transform.scale(scale: scale, child: child),
                     child: Text(
                       '$count',
-                      semanticsLabel: '$count flexões',
+                      semanticsLabel:
+                          '$count ${count == 1 ? 'repetição' : 'repetições'}',
                       style: theme.textTheme.displayLarge?.copyWith(
                         fontSize: 136,
                         height: 1.15,
@@ -121,15 +126,14 @@ class _RepGaugeState extends State<RepGauge> {
 
 class _RingPainter extends CustomPainter {
   const _RingPainter({
+    required this.thresholds,
     required this.angle,
     required this.lastAmplitude,
     required this.colors,
   });
 
-  static const _thresholds = RepThresholds.pushUp;
-
   // Arco aberto embaixo. O terço final é a zona de poder: ela começa onde a
-  // flexão passa a valer e termina na amplitude máxima.
+  // repetição passa a valer e termina na amplitude máxima.
   static const _start = pi * 0.75;
   static const _sweep = pi * 1.5;
   static const _zoneStart = _start + _sweep * 0.66;
@@ -143,9 +147,10 @@ class _RingPainter extends CustomPainter {
     Color(0xFFFF3D1F),
   ];
 
+  final RepThresholds thresholds;
   final double? angle;
 
-  /// Marca da última flexão, para o usuário tentar superar.
+  /// Marca da última repetição, para o usuário tentar superar.
   final double? lastAmplitude;
   final ColorScheme colors;
 
@@ -168,7 +173,7 @@ class _RingPainter extends CustomPainter {
     );
 
     _paintApproach(canvas, rect, angle);
-    _paintZone(canvas, rect, angle == null ? 0 : _thresholds.amplitude(angle));
+    _paintZone(canvas, rect, angle == null ? 0 : thresholds.amplitude(angle));
 
     final last = lastAmplitude;
     if (last != null) {
@@ -184,7 +189,7 @@ class _RingPainter extends CustomPainter {
     }
   }
 
-  /// Trecho até a flexão valer.
+  /// Trecho até a repetição valer.
   void _paintApproach(Canvas canvas, Rect rect, double? angle) {
     const sweep = _zoneStart - _start - _gap * 2;
     final stroke = Paint()
@@ -193,8 +198,8 @@ class _RingPainter extends CustomPainter {
     canvas.drawArc(rect, _start, sweep, false, stroke..color = Colors.white24);
     if (angle == null) return;
 
-    final top = _thresholds.extended + 10;
-    final fill = ((top - angle) / (top - _thresholds.bent)).clamp(0.0, 1.0);
+    final top = thresholds.extended + 10;
+    final fill = ((top - angle) / (top - thresholds.bent)).clamp(0.0, 1.0);
     canvas.drawArc(
       rect,
       _start,
@@ -242,5 +247,7 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.angle != angle || old.lastAmplitude != lastAmplitude;
+      old.thresholds != thresholds ||
+      old.angle != angle ||
+      old.lastAmplitude != lastAmplitude;
 }

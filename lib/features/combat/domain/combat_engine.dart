@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../../pose/domain/exercise.dart';
 import 'enemy.dart';
 
 /// Um golpe dado por uma repetição.
@@ -22,6 +23,7 @@ class BattleState {
   const BattleState({
     required this.enemy,
     required this.hp,
+    this.stage = 0,
     this.hits = const [],
     this.combo = 0,
     this.idleSecondsLeft,
@@ -30,6 +32,9 @@ class BattleState {
 
   final Enemy enemy;
   final double hp;
+
+  /// Parte da vida em jogo; veja [Enemy.exercises].
+  final int stage;
   final List<Hit> hits;
 
   /// Zera quando o usuário para.
@@ -39,6 +44,9 @@ class BattleState {
   final int? idleSecondsLeft;
   final bool healing;
 
+  /// O exercício que causa dano agora.
+  Exercise get exercise => enemy.exercises[stage];
+
   bool get defeated => hp <= 0;
 }
 
@@ -47,8 +55,6 @@ class CombatEngine {
   CombatEngine(this.enemy, {Random? random})
     : _random = random ?? Random(),
       _hp = enemy.hp;
-
-  static const pushUpDamage = 3.0;
 
   /// Amplitude máxima dobra o dano base.
   static const amplitudeBonus = 1.0;
@@ -68,6 +74,7 @@ class CombatEngine {
   final Random _random;
   final List<Hit> _hits = [];
   double _hp;
+  int _stage = 0;
   int _combo = 0;
   Duration _lastRep = Duration.zero;
   Duration _lastUpdate = Duration.zero;
@@ -76,12 +83,13 @@ class CombatEngine {
       baseCritChance + amplitudeCritChance * amplitude;
 
   static double damage({
+    required Exercise exercise,
     required double amplitude,
     required int combo,
     required bool critical,
   }) {
     final raw =
-        pushUpDamage *
+        exercise.damage *
         (1 + amplitudeBonus * amplitude) *
         (1 + min(maxComboBonus, comboStep * (combo - 1))) *
         (critical ? critMultiplier : 1);
@@ -95,12 +103,21 @@ class CombatEngine {
     _lastRep = timestamp;
     final critical = _random.nextDouble() < critChance(amplitude);
     final hit = Hit(
-      damage: damage(amplitude: amplitude, combo: _combo, critical: critical),
+      damage: damage(
+        exercise: enemy.exercises[_stage],
+        amplitude: amplitude,
+        combo: _combo,
+        critical: critical,
+      ),
       critical: critical,
       combo: _combo,
     );
     _hits.add(hit);
     _hp = max(0, _round(_hp - hit.damage));
+    // Só avança: a cura não traz de volta o exercício anterior.
+    final stages = enemy.exercises.length;
+    final reached = ((1 - _hp / enemy.hp) * stages).floor();
+    _stage = max(_stage, min(reached, stages - 1));
   }
 
   /// Traz o combo do inimigo anterior; a janela recomeça em [now].
@@ -140,6 +157,7 @@ class CombatEngine {
   BattleState stateAt(Duration timestamp) => BattleState(
     enemy: enemy,
     hp: _hp,
+    stage: _stage,
     hits: List.unmodifiable(_hits),
     combo: _comboAt(timestamp),
     idleSecondsLeft: _idleSecondsLeft(timestamp),

@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../dungeon/domain/dungeon_run.dart';
+import '../../domain/exercise.dart';
 import '../../domain/heat_meter.dart';
 import '../../domain/pose_frame.dart';
 import '../../domain/pose_source.dart';
-import '../../domain/push_up_analyzer.dart';
+import '../../domain/exercise_analyzer.dart';
 import '../../domain/rep_counter.dart';
 
 class WorkoutState {
@@ -16,7 +17,8 @@ class WorkoutState {
     this.frame,
     this.status = PoseStatus.notVisible,
     this.phase = RepPhase.waiting,
-    this.elbowAngle,
+    this.exercise = Exercise.pushUp,
+    this.angle,
     this.reps = const [],
     this.heat = 0,
     this.heatLevel = HeatLevel.cold,
@@ -28,7 +30,10 @@ class WorkoutState {
   final PoseFrame? frame;
   final PoseStatus status;
   final RepPhase phase;
-  final double? elbowAngle;
+  final Exercise exercise;
+
+  /// Ângulo medido pelo exercício; nulo sem o corpo em posição.
+  final double? angle;
   final List<RepEvent> reps;
 
   /// Intensidade do fogo, de 0 a 1.
@@ -40,21 +45,31 @@ class WorkoutState {
 }
 
 class WorkoutCubit extends Cubit<WorkoutState> {
-  WorkoutCubit(this.source, {this.run})
-    : super(WorkoutState(dungeon: run?.state)) {
+  /// Em uma dungeon, quem manda no exercício é o inimigo.
+  WorkoutCubit(this.source, {this.run, Exercise exercise = Exercise.pushUp})
+    : _analyzer = ExerciseAnalyzer(run?.exercise ?? exercise),
+      super(
+        WorkoutState(exercise: run?.exercise ?? exercise, dungeon: run?.state),
+      ) {
     _subscription = source.frames.listen(_onFrame);
   }
 
   final PoseSource source;
   final DungeonRun? run;
-  final _analyzer = PushUpAnalyzer();
+  ExerciseAnalyzer _analyzer;
   final _heat = HeatMeter();
   late final StreamSubscription<PoseFrame> _subscription;
   Future<void> _pending = Future.value();
 
   Future<void> start() => _enqueue(() async {
     if (isClosed) return;
-    emit(WorkoutState(reps: state.reps, dungeon: state.dungeon));
+    emit(
+      WorkoutState(
+        exercise: state.exercise,
+        reps: state.reps,
+        dungeon: state.dungeon,
+      ),
+    );
     PoseSourceError? error;
     try {
       await source.start();
@@ -66,6 +81,7 @@ class WorkoutCubit extends Cubit<WorkoutState> {
       WorkoutState(
         loading: false,
         error: error,
+        exercise: state.exercise,
         reps: state.reps,
         dungeon: state.dungeon,
       ),
@@ -82,6 +98,8 @@ class WorkoutCubit extends Cubit<WorkoutState> {
       _pending = _pending.then((_) => action());
 
   void _onFrame(PoseFrame frame) {
+    final wanted = run?.exercise ?? _analyzer.exercise;
+    if (wanted != _analyzer.exercise) _analyzer = ExerciseAnalyzer(wanted);
     final reading = _analyzer.analyze(frame);
     run?.update(frame.timestamp);
     // Entre uma luta e outra nada conta.
@@ -96,7 +114,8 @@ class WorkoutCubit extends Cubit<WorkoutState> {
         frame: frame,
         status: reading.status,
         phase: _analyzer.counter.phase,
-        elbowAngle: reading.elbowAngle,
+        exercise: _analyzer.exercise,
+        angle: reading.angle,
         reps: rep == null ? state.reps : [...state.reps, rep],
         heat: _heat.intensityAt(frame.timestamp),
         heatLevel: _heat.levelAt(frame.timestamp),

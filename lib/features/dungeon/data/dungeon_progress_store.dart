@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/dungeon.dart';
@@ -7,6 +8,9 @@ import '../domain/dungeon_progress.dart';
 class DungeonProgressStore {
   /// [scope] separa a demonstração do progresso de verdade.
   DungeonProgressStore({this.scope = 'progresso'});
+
+  /// Muda a cada gravação, para outras telas se atualizarem.
+  static final saves = ValueNotifier(0);
 
   final String scope;
   final _prefs = SharedPreferencesAsync();
@@ -28,10 +32,12 @@ class DungeonProgressStore {
     );
   }
 
-  Future<void> save(Dungeon dungeon, DungeonProgress progress) =>
-      _prefs.setStringList(_key(dungeon), [
-        '${progress.cleared}',
-        for (var i = 0; i < dungeon.floors.length; i++)
-          '${progress.defeatedIn(i)}',
-      ]);
+  Future<void> save(Dungeon dungeon, DungeonProgress progress) async {
+    await _prefs.setStringList(_key(dungeon), [
+      '${progress.cleared}',
+      for (var i = 0; i < dungeon.floors.length; i++)
+        '${progress.defeatedIn(i)}',
+    ]);
+    saves.value++;
+  }
 }

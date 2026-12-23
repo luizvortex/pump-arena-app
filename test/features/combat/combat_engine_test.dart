@@ -3,12 +3,14 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pump_arena/features/combat/domain/combat_engine.dart';
 import 'package:pump_arena/features/combat/domain/enemy.dart';
+import 'package:pump_arena/features/pose/domain/exercise.dart';
 
 void main() {
   const boss = Enemy(name: 'Teste', sprite: '', hp: 100000);
 
   double damage(double amplitude, {int combo = 1, bool critical = false}) =>
       CombatEngine.damage(
+        exercise: Exercise.pushUp,
         amplitude: amplitude,
         combo: combo,
         critical: critical,

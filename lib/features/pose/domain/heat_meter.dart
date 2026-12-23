@@ -4,8 +4,8 @@ import 'rep_counter.dart';
 
 enum HeatLevel { cold, warm, burning, fury }
 
-/// O "fogo" do treino: cresce com flexões fundas seguidas, cai pela metade
-/// numa flexão rasa e apaga quando o usuário para.
+/// O "fogo" do treino: cresce com repetições fundas seguidas, cai pela metade
+/// numa repetição rasa e apaga quando o usuário para.
 class HeatMeter {
   /// Amplitude mínima para alimentar o fogo.
   static const goodAmplitude = 0.4;

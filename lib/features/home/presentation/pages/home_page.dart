@@ -1,8 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../../dungeon/domain/dungeon.dart';
-import '../../../dungeon/presentation/pages/dungeon_opening_page.dart';
+import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../pose/presentation/pages/position_guide_page.dart';
 
 class HomePage extends StatelessWidget {
@@ -70,19 +69,14 @@ class HomePage extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Cada flexão é um golpe. Quanto mais fundo, mais forte.',
+                          'Cada repetição é um golpe. Quanto maior o movimento, mais forte.',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyLarge,
                         ),
                         const SizedBox(height: 28),
                         ElevatedButton(
-                          onPressed: () => _open(
-                            context,
-                            const DungeonOpeningPage(
-                              dungeon: Dungeon.cavernaDosGoblins,
-                            ),
-                          ),
-                          child: const Text('ENTRAR NA CAVERNA'),
+                          onPressed: () => _open(context, const PortalsPage()),
+                          child: const Text('ESCOLHER PORTAL'),
                         ),
                         const SizedBox(height: 4),
                         TextButton(
@@ -95,13 +89,8 @@ class HomePage extends StatelessWidget {
                         ),
                         if (kDebugMode && !kIsWeb)
                           TextButton(
-                            onPressed: () => _open(
-                              context,
-                              const DungeonOpeningPage(
-                                dungeon: Dungeon.cavernaDosGoblins,
-                                demo: true,
-                              ),
-                            ),
+                            onPressed: () =>
+                                _open(context, const PortalsPage(demo: true)),
                             child: Text(
                               'Ver demonstração sem câmera',
                               style: TextStyle(

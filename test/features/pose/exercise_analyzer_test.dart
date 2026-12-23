@@ -2,19 +2,22 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
+import 'package:pump_arena/features/pose/domain/exercise.dart';
+import 'package:pump_arena/features/pose/domain/exercise_analyzer.dart';
 import 'package:pump_arena/features/pose/domain/pose_frame.dart';
 import 'package:pump_arena/features/pose/domain/pose_geometry.dart';
-import 'package:pump_arena/features/pose/domain/push_up_analyzer.dart';
 
-/// [seconds] de flexões a 20 quadros por segundo, uma a cada 2 s.
+/// [seconds] de [exercise] a 20 quadros por segundo, uma a cada 2 s.
 Iterable<PoseFrame> session(
   double seconds, {
+  Exercise exercise = Exercise.pushUp,
   double aspectRatio = 9 / 16,
   double maxDepth = 1,
   PoseFrame Function(PoseFrame)? change,
 }) sync* {
   for (var ms = 0; ms <= seconds * 1000; ms += 50) {
-    final frame = pushUpFrame(
+    final frame = exerciseFrame(
+      exercise,
       depth: maxDepth * (1 - cos(pi * ms / 1000)) / 2,
       aspectRatio: aspectRatio,
       timestamp: Duration(milliseconds: ms),
@@ -29,8 +32,8 @@ PoseFrame withPoints(PoseFrame f, Map<BodyPoint, Keypoint> points) => PoseFrame(
   timestamp: f.timestamp,
 );
 
-int count(Iterable<PoseFrame> frames) {
-  final analyzer = PushUpAnalyzer();
+int count(Iterable<PoseFrame> frames, [Exercise exercise = Exercise.pushUp]) {
+  final analyzer = ExerciseAnalyzer(exercise);
   frames.forEach(analyzer.analyze);
   return analyzer.counter.reps;
 }
@@ -93,7 +96,7 @@ void main() {
     );
     expect(count(frames), 0);
     expect(
-      PushUpAnalyzer().analyze(frames.first).status,
+      ExerciseAnalyzer(Exercise.pushUp).analyze(frames.first).status,
       PoseStatus.notInPosition,
     );
   });
@@ -121,5 +124,74 @@ void main() {
     );
     expect(count(gap(1200, 1500)), 1);
     expect(count(gap(300, 1900)), 0);
+  });
+
+  group('abdominal', () {
+    const sitUp = Exercise.sitUp;
+
+    test('conta 5 com o celular em pé ou deitado', () {
+      expect(count(session(10.3, exercise: sitUp), sitUp), 5);
+      expect(
+        count(session(10.3, exercise: sitUp, aspectRatio: 16 / 9), sitUp),
+        5,
+      );
+    });
+
+    test('conta com tremor nos pontos', () {
+      final random = Random(7);
+      double noise() => (random.nextDouble() - 0.5) * 0.008;
+      final frames = session(
+        10.3,
+        exercise: sitUp,
+        change: (f) => withPoints(f, {
+          for (final MapEntry(:key, :value) in f.points.entries)
+            key: Keypoint(
+              value.x + noise(),
+              value.y + noise(),
+              value.likelihood,
+            ),
+        }),
+      );
+      expect(count(frames, sitUp), 5);
+    });
+
+    test('não conta quem só ergue um pouco o tronco', () {
+      expect(count(session(10, exercise: sitUp, maxDepth: 0.6), sitUp), 0);
+    });
+
+    test('não conta quem levanta o joelho em pé', () {
+      PoseFrame standing(int ms) {
+        // Coxa de 0 (reta) a 110 graus para a frente.
+        final lift = 110 * pi / 180 * (1 - cos(pi * ms / 1000)) / 2;
+        const hip = Keypoint(0.5, 0.5, 1);
+        return PoseFrame(
+          aspectRatio: 1,
+          timestamp: Duration(milliseconds: ms),
+          points: {
+            BodyPoint.leftShoulder: const Keypoint(0.5, 0.2, 1),
+            BodyPoint.leftHip: hip,
+            BodyPoint.leftKnee: Keypoint(
+              hip.x + 0.2 * sin(lift),
+              hip.y + 0.2 * cos(lift),
+              1,
+            ),
+          },
+        );
+      }
+
+      expect(
+        count([for (var ms = 0; ms <= 10000; ms += 50) standing(ms)], sitUp),
+        0,
+      );
+      expect(
+        ExerciseAnalyzer(sitUp).analyze(standing(0)).status,
+        PoseStatus.notInPosition,
+      );
+    });
+
+    test('um exercício não conta como o outro', () {
+      expect(count(session(10.3), sitUp), 0);
+      expect(count(session(10.3, exercise: sitUp)), 0);
+    });
   });
 }

@@ -1,9 +1,12 @@
+import '../../pose/domain/exercise.dart';
+
 class Enemy {
   const Enemy({
     required this.name,
     required this.sprite,
     required this.hp,
     this.idleRegen = 0,
+    this.exercises = const [Exercise.pushUp],
   });
 
   static const goblinDardo = Enemy(
@@ -48,6 +51,32 @@ class Enemy {
     idleRegen: 2,
   );
 
+  static const esqueletoArqueiro = Enemy(
+    name: 'Esqueleto Arqueiro',
+    sprite: 'esqueleto-arqueiro.webp',
+    hp: 14,
+    exercises: [Exercise.sitUp],
+  );
+  static const esqueletoSoldado = Enemy(
+    name: 'Esqueleto Soldado',
+    sprite: 'esqueleto-soldado.webp',
+    hp: 18,
+    exercises: [Exercise.sitUp],
+  );
+  static const esqueletoMago = Enemy(
+    name: 'Esqueleto Mago',
+    sprite: 'esqueleto-mago.webp',
+    hp: 22,
+    exercises: [Exercise.sitUp],
+  );
+  static const necromante = Enemy(
+    name: 'Necromante',
+    sprite: 'esqueleto-boss.webp',
+    hp: 80,
+    idleRegen: 2,
+    exercises: [Exercise.sitUp, Exercise.pushUp],
+  );
+
   final String name;
 
   /// Arquivo em assets/game/enemies.
@@ -57,6 +86,10 @@ class Enemy {
   /// Vida por segundo que recupera enquanto o usuário fica parado. É a
   /// condição especial dos chefes; zero nos inimigos comuns.
   final double idleRegen;
+
+  /// O que causa dano nele. Com mais de um, a vida é dividida em partes
+  /// iguais e cada parte pede o seu exercício.
+  final List<Exercise> exercises;
 
   bool get isBoss => idleRegen > 0;
 }

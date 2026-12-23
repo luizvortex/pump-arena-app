@@ -6,11 +6,14 @@ import 'package:flame/game.dart';
 import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/painting.dart' show TextPainter, TextSpan, TextStyle;
 
+import '../features/dungeon/domain/dungeon.dart';
+
 /// Abertura da dungeon: uma fenda corta o escuro, vira portal e a câmera
-/// atravessa até a caverna, onde olhos se acendem.
+/// atravessa até a dungeon, onde olhos se acendem.
 class PortalGame extends FlameGame {
   PortalGame({
     required this.scene,
+    required this.eyes,
     required this.title,
     required this.subtitle,
     required this.onDone,
@@ -31,7 +34,7 @@ class PortalGame extends FlameGame {
 
   static final _scenes = Images(prefix: 'assets/game/scenes/');
 
-  /// Olhos na caverna: posição na tela, tamanho e quando abrem.
+  /// Olhos no escuro: posição na tela, tamanho e quando abrem.
   static const _eyes = [
     (0.50, 0.40, 1.5, 0.0),
     (0.22, 0.48, 1.0, 0.25),
@@ -43,6 +46,7 @@ class PortalGame extends FlameGame {
   ];
 
   final String scene;
+  final DungeonEyes eyes;
   final String title;
   final String subtitle;
   final void Function() onDone;
@@ -277,7 +281,7 @@ class PortalGame extends FlameGame {
     }
   }
 
-  /// A caverna aproxima devagar e escurece para os olhos aparecerem.
+  /// O cenário aproxima devagar e escurece para os olhos aparecerem.
   void _renderScene(Canvas canvas, Image image, Rect screen, Offset center) {
     final zoom =
         1 + 0.1 * Curves.easeOut.transform(_between(_openEnd, duration));
@@ -322,6 +326,11 @@ class PortalGame extends FlameGame {
           ..save()
           ..translate(center.dx + side * gap, center.dy)
           ..rotate(side * -0.32);
+        if (eyes == DungeonEyes.skeleton) {
+          _renderEmber(canvas, scale, height * scale * 1.1);
+          canvas.restore();
+          continue;
+        }
         final w = 9.0 * scale;
         final h = 5.0 * scale * height;
         final eye = Path()
@@ -348,6 +357,24 @@ class PortalGame extends FlameGame {
           ..restore();
       }
     }
+  }
+
+  /// Brasa fria no fundo da órbita do crânio.
+  void _renderEmber(Canvas canvas, double scale, double height) {
+    Rect oval(double k) => Rect.fromCenter(
+      center: Offset.zero,
+      width: 9 * scale * k,
+      height: 9 * height * k,
+    );
+    canvas
+      ..drawOval(
+        oval(1.9),
+        Paint()
+          ..color = const Color(0xFF16A8FF)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 8 * scale),
+      )
+      ..drawOval(oval(1), Paint()..color = const Color(0xFF6FE3FF))
+      ..drawOval(oval(0.45), Paint()..color = _white);
   }
 
   void _renderFlash(Canvas canvas, Rect screen) {

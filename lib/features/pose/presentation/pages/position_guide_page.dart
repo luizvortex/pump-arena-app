@@ -5,11 +5,12 @@ import '../../../dungeon/domain/dungeon.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
 import '../../data/camera_pose_source.dart';
 import '../../data/simulated_pose_source.dart';
+import '../../domain/exercise.dart';
 import '../widgets/skeleton_painter.dart';
 import 'workout_page.dart';
 
 /// Ensina a posicionar o celular antes de abrir a câmera.
-class PositionGuidePage extends StatelessWidget {
+class PositionGuidePage extends StatefulWidget {
   const PositionGuidePage({
     super.key,
     this.dungeon,
@@ -28,17 +29,31 @@ class PositionGuidePage extends StatelessWidget {
   final ValueChanged<int>? onDefeated;
   final bool demo;
 
-  void _start(BuildContext context) {
-    // O ML Kit não existe na web, então lá só há a demonstração.
-    final source = demo || kIsWeb ? SimulatedPoseSource() : CameraPoseSource();
-    final dungeon = this.dungeon;
+  @override
+  State<PositionGuidePage> createState() => _PositionGuidePageState();
+}
+
+class _PositionGuidePageState extends State<PositionGuidePage> {
+  late Exercise _exercise =
+      widget.dungeon?.floors[widget.floorIndex].exercise ?? Exercise.pushUp;
+
+  void _start() {
+    final PositionGuidePage(:dungeon, :floorIndex, :startAt) = widget;
     final run = dungeon == null
         ? null
         : DungeonRun(dungeon, floorIndex: floorIndex, startAt: startAt);
+    // O ML Kit não existe na web, então lá só há a demonstração.
+    final source = widget.demo || kIsWeb
+        ? SimulatedPoseSource(exercise: () => run?.exercise ?? _exercise)
+        : CameraPoseSource();
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            WorkoutPage(source: source, run: run, onDefeated: onDefeated),
+        builder: (_) => WorkoutPage(
+          source: source,
+          exercise: _exercise,
+          run: run,
+          onDefeated: widget.onDefeated,
+        ),
       ),
     );
   }
@@ -59,6 +74,29 @@ class PositionGuidePage extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 children: [
+                  if (widget.dungeon == null) ...[
+                    SegmentedButton<Exercise>(
+                      segments: [
+                        for (final e in Exercise.values)
+                          ButtonSegment(
+                            value: e,
+                            label: Text(e.singular.toUpperCase()),
+                          ),
+                      ],
+                      selected: {_exercise},
+                      showSelectedIcon: false,
+                      onSelectionChanged: (s) =>
+                          setState(() => _exercise = s.first),
+                      style: SegmentedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        selectedForegroundColor: Colors.white,
+                        selectedBackgroundColor: theme.colorScheme.primary,
+                        minimumSize: const Size.fromHeight(48),
+                        textStyle: theme.textTheme.labelLarge,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: AspectRatio(
@@ -67,12 +105,17 @@ class PositionGuidePage extends StatelessWidget {
                         fit: StackFit.expand,
                         children: [
                           Image.asset(
-                            'assets/game/scenes/caverna-goblins.webp',
+                            'assets/game/scenes/'
+                            '${widget.dungeon?.floors.first.scene ?? 'caverna-goblins.webp'}',
                             fit: BoxFit.cover,
                           ),
                           CustomPaint(
                             painter: SkeletonPainter(
-                              frame: pushUpFrame(depth: 0, aspectRatio: 1.5),
+                              frame: exerciseFrame(
+                                _exercise,
+                                depth: _exercise == Exercise.sitUp ? 0.7 : 0,
+                                aspectRatio: 1.5,
+                              ),
                               color: theme.colorScheme.secondary,
                             ),
                           ),
@@ -91,10 +134,10 @@ class PositionGuidePage extends StatelessWidget {
                     title: 'A uns 2 metros de distância',
                     text: 'Você precisa aparecer inteiro, da cabeça aos pés.',
                   ),
-                  const _Tip(
+                  _Tip(
                     icon: Icons.switch_account_outlined,
                     title: 'Fique de lado para a câmera',
-                    text: 'É assim que ela enxerga o cotovelo dobrar.',
+                    text: _exercise.cameraTip,
                   ),
                   const _Tip(
                     icon: Icons.light_mode_outlined,
@@ -107,7 +150,7 @@ class PositionGuidePage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
               child: ElevatedButton(
-                onPressed: () => _start(context),
+                onPressed: _start,
                 child: const Text('ESTOU PRONTO'),
               ),
             ),

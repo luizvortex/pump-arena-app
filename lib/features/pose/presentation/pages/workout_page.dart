@@ -8,14 +8,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/utils/keep_screen_on.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
 import '../../../dungeon/presentation/widgets/enemy_pips.dart';
+import '../../../dungeon/presentation/widgets/exercise_switch.dart';
 import '../../../dungeon/presentation/widgets/floor_intro.dart';
 import '../../../combat/domain/combat_engine.dart';
 import '../../../combat/presentation/widgets/enemy_health_bar.dart';
 import '../../../combat/presentation/widgets/enemy_view.dart';
 import '../../data/camera_pose_source.dart';
+import '../../domain/exercise.dart';
 import '../../domain/heat_meter.dart';
 import '../../domain/pose_source.dart';
-import '../../domain/push_up_analyzer.dart';
+import '../../domain/exercise_analyzer.dart';
 import '../../domain/rep_counter.dart';
 import '../cubit/workout_cubit.dart';
 import '../widgets/rep_gauge.dart';
@@ -26,12 +28,16 @@ class WorkoutPage extends StatefulWidget {
   const WorkoutPage({
     super.key,
     required this.source,
+    this.exercise = Exercise.pushUp,
     this.run,
     this.onDefeated,
   });
 
   /// A página assume o controle e libera a fonte ao fechar.
   final PoseSource source;
+
+  /// Do treino livre; na dungeon, cada inimigo pede o seu.
+  final Exercise exercise;
 
   /// Nulo no treino livre.
   final DungeonRun? run;
@@ -44,7 +50,11 @@ class WorkoutPage extends StatefulWidget {
 }
 
 class _WorkoutPageState extends State<WorkoutPage> {
-  late final WorkoutCubit _cubit = WorkoutCubit(widget.source, run: widget.run);
+  late final WorkoutCubit _cubit = WorkoutCubit(
+    widget.source,
+    run: widget.run,
+    exercise: widget.exercise,
+  );
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -152,6 +162,11 @@ class _WorkoutPageState extends State<WorkoutPage> {
                         key: ValueKey(run.enemyIndex),
                         run: run,
                       ),
+                      final run? when run.phase == RunPhase.switching =>
+                        ExerciseSwitch(
+                          key: const ValueKey('troca'),
+                          exercise: run.battle.exercise,
+                        ),
                       _ => const SizedBox.shrink(),
                     },
                   ),
@@ -397,11 +412,11 @@ class _Panel extends StatelessWidget {
     }
     return switch (state.status) {
       PoseStatus.notVisible => 'Apareça inteiro, de lado',
-      PoseStatus.notInPosition => 'Fique em posição de flexão',
+      PoseStatus.notInPosition => state.exercise.positionHint,
       PoseStatus.tracking => switch (state.phase) {
-        RepPhase.waiting => 'Estenda os braços',
-        RepPhase.up => 'DESÇA',
-        RepPhase.down => 'SUBA',
+        RepPhase.waiting => state.exercise.startHint,
+        RepPhase.extended => state.exercise.bendHint,
+        RepPhase.bent => state.exercise.extendHint,
       },
     };
   }
@@ -412,7 +427,7 @@ class _Panel extends StatelessWidget {
         (battle.healing || (battle.idleSecondsLeft ?? 9) <= 3);
   }
 
-  /// Retorno sobre a amplitude das últimas flexões.
+  /// Retorno sobre a amplitude das últimas repetições.
   String get _praise {
     if (state.reps.isEmpty) return '';
     final percent = (state.reps.last.amplitude * 100).round();
@@ -420,7 +435,7 @@ class _Panel extends StatelessWidget {
       HeatLevel.fury => 'FÚRIA!',
       HeatLevel.burning => 'EM CHAMAS!',
       HeatLevel.warm => 'BOA AMPLITUDE',
-      HeatLevel.cold => 'Desça mais para acender o fogo',
+      HeatLevel.cold => state.exercise.deeperHint,
     };
     final combo = state.dungeon?.battle.combo ?? 0;
     return [text, '$percent%', if (combo > 1) 'COMBO x$combo'].join('  ·  ');
@@ -444,7 +459,8 @@ class _Panel extends StatelessWidget {
                   SizedBox(height: fireSpace),
                   RepGauge(
                     reps: state.reps,
-                    angle: state.elbowAngle,
+                    exercise: state.exercise,
+                    angle: state.angle,
                     heat: state.heat,
                     level: state.heatLevel,
                   ),

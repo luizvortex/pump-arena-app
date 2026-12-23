@@ -13,9 +13,11 @@ import 'package:pump_arena/features/dungeon/domain/dungeon.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon_progress.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon_run.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/dungeon_page.dart';
+import 'package:pump_arena/features/dungeon/presentation/pages/portals_page.dart';
 import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
 import 'package:pump_arena/features/pose/domain/pose_frame.dart';
 import 'package:pump_arena/features/pose/domain/pose_source.dart';
+import 'package:pump_arena/features/pose/presentation/pages/position_guide_page.dart';
 import 'package:pump_arena/features/pose/presentation/pages/workout_page.dart';
 import 'package:pump_arena/main.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -135,35 +137,43 @@ void main() {
     double aspectRatio = 2 / 3,
     bool Function(double seconds)? isResting,
     ValueChanged<int>? onDefeated,
-  }) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: AppTheme.darkTheme,
-    home: WorkoutPage(
-      source: SimulatedPoseSource(
-        aspectRatio: aspectRatio,
-        isResting: isResting,
+    String? scene,
+  }) {
+    final run = DungeonRun(
+      Dungeon(
+        id: 'teste',
+        name: 'Caverna dos Goblins',
+        rank: 'E',
+        eyes: DungeonEyes.goblin,
+        floors: [
+          DungeonFloor(
+            scene:
+                scene ??
+                (waves.last.last.isBoss
+                    ? 'sala-goblin-boss.webp'
+                    : 'caverna-goblins.webp'),
+            trioChance: 0,
+            enemies: [for (final wave in waves) ...wave],
+          ),
+        ],
       ),
-      onDefeated: onDefeated,
-      run: DungeonRun(
-        Dungeon(
-          id: 'teste',
-          name: 'Caverna dos Goblins',
-          rank: 'E',
-          floors: [
-            DungeonFloor(
-              scene: waves.last.last.isBoss
-                  ? 'sala-goblin-boss.webp'
-                  : 'caverna-goblins.webp',
-              trioChance: 0,
-              enemies: [for (final wave in waves) ...wave],
-            ),
-          ],
+      groups: [for (final wave in waves) wave.length],
+      random: _Rolls(rolls),
+    );
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.darkTheme,
+      home: WorkoutPage(
+        source: SimulatedPoseSource(
+          aspectRatio: aspectRatio,
+          isResting: isResting,
+          exercise: () => run.exercise,
         ),
-        groups: [for (final wave in waves) wave.length],
-        random: _Rolls(rolls),
+        onDefeated: onDefeated,
+        run: run,
       ),
-    ),
-  );
+    );
+  }
 
   testWidgets('abertura, primeiro andar, sair e continuar', (tester) async {
     await setScreen(tester, portrait);
@@ -171,6 +181,8 @@ void main() {
     await shot(tester, '1-inicio');
 
     await tester.tap(find.text('Ver demonstração sem câmera'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CAVERNA DOS GOBLINS'));
     await loadSprites(tester);
     await advance(tester, 8000);
     await tester.pumpAndSettle();
@@ -203,7 +215,9 @@ void main() {
   testWidgets('um toque pula a abertura', (tester) async {
     await setScreen(tester, portrait);
     await tester.pumpWidget(const PumpArenaApp());
-    await tester.tap(find.text('ENTRAR NA CAVERNA'));
+    await tester.tap(find.text('ESCOLHER PORTAL'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CAVERNA DOS GOBLINS'));
     await advance(tester, 600);
     await tester.tap(find.text('Toque para pular'));
     await tester.pumpAndSettle();
@@ -280,6 +294,115 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('portais: a cripta abre ao conquistar a caverna', (tester) async {
+    await setScreen(tester, portrait);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: const PortalsPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await shot(tester, 'e1-portais');
+    await tester.tap(find.text('CRIPTA DOS ESQUELETOS'));
+    await tester.pumpAndSettle();
+    expect(find.text('PORTAIS'), findsOneWidget);
+
+    await DungeonProgressStore().save(
+      Dungeon.cavernaDosGoblins,
+      const DungeonProgress(cleared: 5),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Conquistada'), findsOneWidget);
+    await shot(tester, 'e2-portais-abertos');
+    await tester.tap(find.text('CRIPTA DOS ESQUELETOS'));
+    await advance(tester, 600);
+    await loadSprites(tester);
+    await advance(tester, 4400);
+    await shot(tester, 'e2b-abertura-cripta');
+    await tester.tap(find.text('Toque para pular'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'e3-torre-cripta');
+    await tester.tap(find.text('ENTRAR NO ANDAR 1'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('o tronco subir'), findsOneWidget);
+    await shot(tester, 'e4-guia-abdominal');
+  });
+
+  testWidgets('treino livre deixa escolher o exercício', (tester) async {
+    await setScreen(tester, portrait);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: const PositionGuidePage(demo: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ABDOMINAL'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'e5-treino-livre');
+    await tester.tap(find.text('ESTOU PRONTO'));
+    await until(tester, find.textContaining('BOA AMPLITUDE'));
+    await tester.tap(find.text('Encerrar treino'));
+    await tester.pumpAndSettle();
+    expect(find.text('abdominais'), findsOneWidget);
+  });
+
+  testWidgets('trio de esqueletos com abdominal', (tester) async {
+    await setScreen(tester, portrait);
+    await tester.pumpWidget(
+      dungeonPage(
+        scene: 'cripta-esqueletos.webp',
+        waves: const [
+          [
+            Enemy.esqueletoSoldado,
+            Enemy.esqueletoMago,
+            Enemy.esqueletoArqueiro,
+          ],
+        ],
+      ),
+    );
+    await loadSprites(tester);
+    await advance(tester, 1200);
+    expect(find.text('Deite de costas, joelhos dobrados'), findsOneWidget);
+    await until(tester, find.textContaining('COMBO x2'));
+    await advance(tester, 1000);
+    await shot(tester, 'e6-trio-esqueletos');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
+
+  testWidgets('Necromante pede flexão na metade da vida', (tester) async {
+    await setScreen(tester, portrait);
+    await tester.pumpWidget(
+      dungeonPage(
+        scene: 'sala-esqueleto-boss.webp',
+        waves: const [
+          [Enemy.necromante],
+        ],
+      ),
+    );
+    await loadSprites(tester);
+    await advance(tester, 1200);
+    expect(find.textContaining('mude para flexão'), findsOneWidget);
+    await shot(tester, 'e7-chefe');
+    await until(tester, find.textContaining('COMBO x3'));
+    await shot(tester, 'e8-chefe-abdominal');
+    await until(tester, find.text('MUDE PARA'), max: 60);
+    await advance(tester, 700);
+    await shot(tester, 'e9-troca');
+    await advance(tester, 6000);
+    expect(find.text('MUDE PARA'), findsNothing);
+    await advance(tester, 2600);
+    await shot(tester, 'e10-chefe-flexao');
+    await until(tester, find.text('VITÓRIA!'), max: 90);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('  ·  9 abdominais'), findsOneWidget);
+    await shot(tester, 'e11-vitoria');
+  });
+
   testWidgets('chefe avisa, se cura e volta a apanhar', (tester) async {
     await setScreen(tester, portrait);
     await tester.pumpWidget(
@@ -353,12 +476,35 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = portrait;
     await tester.pumpWidget(const PumpArenaApp());
-    await tester.tap(find.text('ENTRAR NA CAVERNA'));
+    await tester.tap(find.text('ESCOLHER PORTAL'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CAVERNA DOS GOBLINS'));
     await advance(tester, 400);
     await loadSprites(tester);
     for (var i = 0; find.text('Toque para pular').evaluate().isNotEmpty; i++) {
       await advance(tester, 100);
       await shot(tester, 'abertura/${'$i'.padLeft(3, '0')}');
+    }
+    await tester.pumpAndSettle();
+  }, skip: _outputDir.isEmpty);
+
+  testWidgets('quadros da cripta', (tester) async {
+    await setScreen(tester, portrait);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = portrait;
+    await tester.pumpWidget(
+      dungeonPage(
+        scene: 'sala-esqueleto-boss.webp',
+        waves: const [
+          [Enemy.necromante],
+        ],
+        rolls: const [0.9, 0.9, 0],
+      ),
+    );
+    await loadSprites(tester);
+    for (var i = 0; find.text('VITÓRIA!').evaluate().isEmpty; i++) {
+      await advance(tester, 150);
+      await shot(tester, 'cripta/${'$i'.padLeft(3, '0')}');
     }
     await tester.pumpAndSettle();
   }, skip: _outputDir.isEmpty);

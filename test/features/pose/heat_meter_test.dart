@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pump_arena/features/pose/domain/exercise.dart';
 import 'package:pump_arena/features/pose/domain/heat_meter.dart';
 import 'package:pump_arena/features/pose/domain/rep_counter.dart';
 
@@ -15,6 +16,7 @@ void main() {
     now += Duration(seconds: afterSeconds);
     heat.register(
       RepEvent(
+        exercise: Exercise.pushUp,
         number: 1,
         minAngle: 80,
         amplitude: amplitude,

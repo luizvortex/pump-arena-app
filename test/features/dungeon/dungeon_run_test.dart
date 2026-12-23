@@ -5,6 +5,7 @@ import 'package:pump_arena/features/combat/domain/combat_engine.dart';
 import 'package:pump_arena/features/combat/domain/enemy.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon_run.dart';
+import 'package:pump_arena/features/pose/domain/exercise.dart';
 
 void main() {
   const dungeon = Dungeon.cavernaDosGoblins;
@@ -31,45 +32,52 @@ void main() {
     }
   }
 
-  test('andares ficam mais difíceis e só o último tem chefe', () {
-    double hp(DungeonFloor f) => f.enemies.fold(0, (sum, e) => sum + e.hp);
-    final floors = dungeon.floors;
-    for (var i = 1; i < floors.length; i++) {
-      expect(hp(floors[i]), greaterThan(hp(floors[i - 1])));
-    }
-    expect(floors.last.enemies.last, Enemy.chefeGoblin);
-    expect(
-      floors.expand((f) => f.enemies).where((e) => e.isBoss),
-      hasLength(1),
-    );
-  });
-
-  test('grupos: até três, classes diferentes, chefe sozinho', () {
-    final random = Random(1);
-    for (final floor in dungeon.floors) {
-      final seen = <int>{};
-      for (var i = 0; i < 500; i++) {
-        final from = i % floor.enemies.length;
-        var at = from;
-        for (final size in floor.rollGroups(from, random)) {
-          final group = floor.enemies.sublist(at, at + size);
-          expect(group.toSet(), hasLength(size));
-          expect(size == 1 || !group.any((e) => e.isBoss), isTrue);
-          seen.add(size);
-          at += size;
+  for (final (dungeon, boss) in [
+    (Dungeon.cavernaDosGoblins, Enemy.chefeGoblin),
+    (Dungeon.criptaDosEsqueletos, Enemy.necromante),
+  ]) {
+    group(dungeon.name, () {
+      test('andares ficam mais difíceis e só o último tem chefe', () {
+        double hp(DungeonFloor f) => f.enemies.fold(0, (sum, e) => sum + e.hp);
+        final floors = dungeon.floors;
+        for (var i = 1; i < floors.length; i++) {
+          expect(hp(floors[i]), greaterThan(hp(floors[i - 1])));
         }
-        expect(at, floor.enemies.length);
-      }
-      expect(seen, {1, 2, 3});
-    }
-  });
+        expect(floors.last.enemies.last, boss);
+        expect(
+          floors.expand((f) => f.enemies).where((e) => e.isBoss),
+          hasLength(1),
+        );
+      });
 
-  test('trio fica mais provável a cada andar', () {
-    final chances = [for (final f in dungeon.floors) f.trioChance];
-    for (var i = 1; i < chances.length; i++) {
-      expect(chances[i], greaterThan(chances[i - 1]));
-    }
-  });
+      test('grupos: até três, classes diferentes, chefe sozinho', () {
+        final random = Random(1);
+        for (final floor in dungeon.floors) {
+          final seen = <int>{};
+          for (var i = 0; i < 500; i++) {
+            final from = i % floor.enemies.length;
+            var at = from;
+            for (final size in floor.rollGroups(from, random)) {
+              final group = floor.enemies.sublist(at, at + size);
+              expect(group.toSet(), hasLength(size));
+              expect(size == 1 || !group.any((e) => e.isBoss), isTrue);
+              seen.add(size);
+              at += size;
+            }
+            expect(at, floor.enemies.length);
+          }
+          expect(seen, {1, 2, 3});
+        }
+      });
+
+      test('trio fica mais provável a cada andar', () {
+        final chances = [for (final f in dungeon.floors) f.trioChance];
+        for (var i = 1; i < chances.length; i++) {
+          expect(chances[i], greaterThan(chances[i - 1]));
+        }
+      });
+    });
+  }
 
   test('os do grupo esperam em cena e assumem a frente em ordem', () {
     run = DungeonRun(dungeon, groups: [3, 2]);
@@ -175,5 +183,44 @@ void main() {
       final hurt = hpAt(1);
       expect(hpAt(60), hurt);
     });
+  });
+
+  test('chefe de dois exercícios: a metade da vida pede a troca', () {
+    const boss = Dungeon(
+      id: 't',
+      name: 't',
+      rank: 'D',
+      eyes: DungeonEyes.skeleton,
+      floors: [
+        DungeonFloor(scene: '', trioChance: 0, enemies: [Enemy.necromante]),
+      ],
+    );
+    run = DungeonRun(boss, random: Random(1));
+    ms = 0;
+    pass(Duration.zero);
+    pass(DungeonRun.introTime);
+    pass(const Duration(milliseconds: 100));
+    expect(run.exercise, Exercise.sitUp);
+    while (run.state.phase == RunPhase.fighting) {
+      run.attack(1);
+      pass(const Duration(seconds: 1));
+    }
+    expect(run.state.phase, RunPhase.switching);
+    expect(run.exercise, Exercise.pushUp);
+    expect(run.acceptsReps, isFalse);
+    final hp = run.state.battle.hp;
+    final combo = run.state.battle.hits.last.combo;
+    // A troca não cura o chefe nem quebra o combo.
+    pass(DungeonRun.switchTime);
+    expect(run.state.phase, RunPhase.fighting);
+    expect(run.state.battle.hp, hp);
+    run.attack(1);
+    expect(run.state.battle.hits.last.combo, combo + 1);
+    // Curar acima da metade não traz o abdominal de volta.
+    for (var i = 0; i < 60; i++) {
+      pass(const Duration(seconds: 1));
+    }
+    expect(run.state.battle.hp, greaterThan(40));
+    expect(run.exercise, Exercise.pushUp);
   });
 }

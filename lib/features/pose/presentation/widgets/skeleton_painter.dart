@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/pose_frame.dart';
-import '../../domain/push_up_analyzer.dart';
+import '../../domain/exercise_analyzer.dart';
 
 /// Desenha o esqueleto detectado sobre o vídeo.
 class SkeletonPainter extends CustomPainter {
@@ -32,7 +32,7 @@ class SkeletonPainter extends CustomPainter {
 
     final visible = {
       for (final MapEntry(:key, :value) in frame.points.entries)
-        if (value.likelihood >= PushUpAnalyzer.minLikelihood)
+        if (value.likelihood >= ExerciseAnalyzer.minLikelihood)
           key: Offset(value.x * size.width, value.y * size.height),
     };
     final unit = size.shortestSide / 100;

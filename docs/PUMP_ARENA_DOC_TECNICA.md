@@ -187,7 +187,7 @@ class ContadorRep {
 | Exercício | Pontos do ângulo | Dobrado | Estendido |
 |---|---|---|---|
 | Flexão | Ombro-Cotovelo-Pulso | < 90° | > 160° |
-| Abdominal | Ombro-Quadril-Joelho | < 80° (sentado) | > 130° (deitado) |
+| Abdominal | Ombro-Quadril-Joelho | < 80° (sentado) | > 115° (deitado) |
 | Agachamento | Quadril-Joelho-Tornozelo | < 100° | > 160° |
 
 > *Os limiares acima são pontos de partida e devem ser calibrados em fase de testes com usuários reais, pois variam conforme ângulo da câmera, biotipo e posicionamento.*

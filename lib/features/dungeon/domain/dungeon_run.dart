@@ -2,12 +2,16 @@ import 'dart:math';
 
 import '../../combat/domain/combat_engine.dart';
 import '../../combat/domain/enemy.dart';
+import '../../pose/domain/exercise.dart';
 import 'dungeon.dart';
 
 enum RunPhase {
   /// Apresentação do andar ou do chefe; nada conta ainda.
   intro,
   fighting,
+
+  /// O chefe passou a exigir outro exercício: tempo de trocar de posição.
+  switching,
 
   /// O inimigo está caindo.
   cleared,
@@ -69,6 +73,7 @@ class DungeonRun {
     ];
   }
 
+  static const switchTime = Duration(milliseconds: 6000);
   static const introTime = Duration(milliseconds: 3500);
 
   /// Tempo da queda antes de o próximo entrar.
@@ -102,8 +107,11 @@ class DungeonRun {
   /// O chefe tem apresentação; os demais entram direto.
   bool get _nextEntersNow => !_isLast && !_enemies[_enemyIndex + 1].isBoss;
 
+  /// O exercício que vale agora.
+  Exercise get exercise => _engine.stateAt(_now).exercise;
+
   bool get acceptsReps => switch (_phase) {
-    RunPhase.intro => false,
+    RunPhase.intro || RunPhase.switching => false,
     RunPhase.fighting => true,
     RunPhase.cleared => _nextEntersNow,
   };
@@ -115,6 +123,8 @@ class DungeonRun {
     switch (_phase) {
       case RunPhase.intro:
         if (elapsed >= introTime) _fight();
+      case RunPhase.switching:
+        if (elapsed >= switchTime) _fight();
       case RunPhase.fighting:
         _engine.update(now);
       case RunPhase.cleared:
@@ -128,11 +138,15 @@ class DungeonRun {
       _queued.add(amplitude);
       return;
     }
+    final before = exercise;
     _engine.attack(amplitude, _now);
     final battle = _engine.stateAt(_now);
     if (battle.defeated) {
       _combo = battle.combo;
       _enter(RunPhase.cleared);
+    } else if (battle.exercise != before) {
+      _combo = battle.combo;
+      _enter(RunPhase.switching);
     }
   }
 

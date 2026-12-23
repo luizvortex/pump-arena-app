@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/format.dart';
 import '../../../combat/domain/combat_engine.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
+import '../../domain/exercise.dart';
 import '../../domain/rep_counter.dart';
 
 class WorkoutSummaryPage extends StatelessWidget {
@@ -24,6 +25,12 @@ class WorkoutSummaryPage extends StatelessWidget {
         reps.length;
     final average = formatDecimal(averageMs / 1000);
     final best = (reps.map((r) => r.amplitude).reduce(max) * 100).round();
+
+    final counts = {
+      for (final e in Exercise.values)
+        if (reps.where((r) => r.exercise == e).length case final n when n > 0)
+          e: n,
+    };
 
     final run = dungeon;
     final (title, subtitle) = switch (run) {
@@ -53,7 +60,8 @@ class WorkoutSummaryPage extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/game/scenes/sala-goblin-boss.webp',
+            'assets/game/scenes/'
+            '${run?.dungeon.floors.last.scene ?? 'sala-goblin-boss.webp'}',
             fit: BoxFit.cover,
           ),
           const ColoredBox(color: Color(0xB3121212)),
@@ -96,13 +104,24 @@ class WorkoutSummaryPage extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      reps.length == 1 ? 'flexão' : 'flexões',
+                      switch (counts.keys.toList()) {
+                        [final only] =>
+                          reps.length == 1 ? only.singular : only.plural,
+                        _ => [
+                          for (final MapEntry(:key, :value) in counts.entries)
+                            key.count(value),
+                        ].join('  ·  '),
+                      },
+                      textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge,
                     ),
                     const SizedBox(height: 40),
                     Row(
                       children: [
-                        _Stat(value: '$average s', label: 'Tempo por flexão'),
+                        _Stat(
+                          value: '$average s',
+                          label: 'Tempo por repetição',
+                        ),
                         const SizedBox(width: 16),
                         _Stat(value: '$best%', label: 'Melhor amplitude'),
                       ],

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pump_arena/features/pose/domain/exercise.dart';
 import 'package:pump_arena/features/pose/domain/rep_counter.dart';
 
 void main() {
@@ -6,7 +7,7 @@ void main() {
   late int now;
 
   setUp(() {
-    counter = RepCounter(RepThresholds.pushUp);
+    counter = RepCounter(Exercise.pushUp);
     now = 0;
   });
 
@@ -23,7 +24,7 @@ void main() {
   });
 
   test('amplitude vai de 0 no limite a 1 na descida máxima', () {
-    const limits = RepThresholds.pushUp;
+    final limits = Exercise.pushUp.thresholds;
     expect(limits.amplitude(120), 0);
     expect(limits.amplitude(90), 0);
     expect(limits.amplitude(77.5), 0.5);

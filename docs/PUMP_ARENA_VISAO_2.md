@@ -167,8 +167,8 @@ apenas se ela estiver cumprindo.
 | Dungeon | Rank | Exercício | Situação |
 |---|---|---|---|
 | Caverna dos Goblins | E | Flexão | ✅ 5 andares, 27 inimigos e chefe |
-| Cripta dos Esqueletos | D | Abdominal; chefe com flexão | Próxima |
-| Covil do Slime Gigante | C | Agachamento; chefe com os três | Depois da Cripta |
+| Cripta dos Esqueletos | D | Abdominal; chefe com flexão | ✅ 5 andares, 25 inimigos e chefe de duas fases |
+| Covil do Slime Gigante | C | Agachamento; chefe com os três | Próxima |
 
 ## 5.0 Andares ✅ 🎯
 
@@ -192,13 +192,35 @@ A dungeon é uma torre que se sobe andar por andar. O mapa mostra só "Andar 1",
   estava em luta volta com a vida cheia.
 - O andar seguinte abre ao vencer o anterior, e os vencidos podem ser repetidos.
 
-Esta tabela substitui a da seção 6.2 do documento 1.0. A Cripta e o Covil seguirão o
-mesmo formato. Ainda estão livres as artes do mago esqueleto e do slime de espinhos.
+Esta tabela substitui a da seção 6.2 do documento 1.0. O Covil seguirá o mesmo formato.
+
+### Cripta dos Esqueletos ✅ 💡
+
+| Andar | Inimigos | Vida somada | Repetições, em média | Chance de trio |
+|---|---|---|---|---|
+| 1 | 4 | 68 | 16 | 15% |
+| 2 | 5 | 86 | 20 | 20% |
+| 3 | 5 | 94 | 21 | 25% |
+| 4 | 6 | 108 | 24 | 30% |
+| 5 | 5, com o Necromante | 152 | 29 | 35% |
+
+- Arqueiro (14 de vida), Soldado (18) e Mago (22). O Necromante tem 80.
+- **O Necromante tem duas fases.** A primeira metade da vida só cai com abdominal; a
+  segunda, só com flexão. Na troca, o jogo dá 6 segundos para mudar de posição, sem
+  curar o chefe nem quebrar o combo.
+- O portal abre ao conquistar a Caverna. Quando houver níveis (seção 3.1), passa a
+  exigir também o rank D.
+
+### Pendente de arte 🎯
+
+Integrar os inimigos ao cenário: hoje parecem recortes flutuando sobre o fundo. Refazer
+no Higgsfield, com chão, sombra e luz do próprio cenário, **depois da base pronta**.
 
 ## 5.1 Combate ✅
 
 ```
-dano = 3 × (1 + amplitude) × combo × (crítico ? 2 : 1)     flexão
+dano = base × (1 + amplitude) × combo × (crítico ? 2 : 1)
+base = 3 na flexão, 2 no abdominal
 crítico = 5% + 35% × amplitude
 combo = +10% por repetição seguida, até +50%; zera após 5 s parado
 ```

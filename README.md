@@ -8,17 +8,18 @@ base técnica em [docs/PUMP_ARENA_DOC_TECNICA.md](docs/PUMP_ARENA_DOC_TECNICA.md
 
 | Sprint | Entrega | Situação |
 |---|---|---|
-| 1 | Câmera, esqueleto e contagem de flexões | Código pronto; falta calibrar em aparelho real |
+| 1 | Câmera, esqueleto e contagem de repetições | Código pronto; falta calibrar em aparelho real |
 | 2 | Combate: inimigo, HP, dano, combo e crítico | Pronto |
 | 3 | Supabase, login e dungeon 1 | Dungeon 1 pronta (5 andares, progresso salvo no aparelho); falta login |
-| 4 | Abdominal, agachamento, classes, dungeons 2 e 3 | A fazer |
+| 4 | Abdominal, agachamento, classes, dungeons 2 e 3 | Abdominal e dungeon 2 prontos |
 | 5 | Polimento, calibração e vídeo demo | A fazer |
 
-Cada flexão guarda uma amplitude de 0 a 100% (zona de poder do anel, de 90° a
-65° no cotovelo). Dela saem o dano (3 a 6) e a chance de crítico (5% a 40%, dano
-em dobro). Combo: +10% por flexão seguida, até +50%; zera após 5 s parado.
-O chefe recupera 2 de vida por segundo depois de 5 s sem flexão.
-Os valores ficam em `lib/features/combat/domain/combat_engine.dart`.
+Cada repetição guarda uma amplitude de 0 a 100% (zona de poder do anel: de 90° a
+65° no cotovelo na flexão, de 80° a 50° no quadril no abdominal). Dela saem o
+dano (3 a 6 na flexão, 2 a 4 no abdominal) e a chance de crítico (5% a 40%, dano
+em dobro). Combo: +10% por repetição seguida, até +50%; zera após 5 s parado.
+O chefe recupera 2 de vida por segundo depois de 5 s parado.
+Os valores ficam em `lib/features/pose/domain/exercise.dart` e `lib/features/combat/domain/combat_engine.dart`.
 
 Em aberto: o documento dá HP ao jogador, mas não define como os inimigos atacam.
 

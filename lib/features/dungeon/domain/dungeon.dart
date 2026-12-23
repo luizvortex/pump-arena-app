@@ -1,6 +1,10 @@
 import 'dart:math';
 
 import '../../combat/domain/enemy.dart';
+import '../../pose/domain/exercise.dart';
+
+/// Os olhos que se acendem no escuro durante a abertura.
+enum DungeonEyes { goblin, skeleton }
 
 class DungeonFloor {
   const DungeonFloor({
@@ -20,6 +24,9 @@ class DungeonFloor {
   /// Na ordem em que são enfrentados. Mantenha classes diferentes em
   /// sequência: iguais nunca aparecem juntos.
   final List<Enemy> enemies;
+
+  /// O exercício com que o andar começa.
+  Exercise get exercise => enemies.first.exercises.first;
 
   /// Sorteia quem aparece junto, a partir do inimigo [from]. Devolve o
   /// tamanho de cada grupo, de 1 a 3. O chefe vem sempre sozinho.
@@ -56,15 +63,21 @@ class Dungeon {
     required this.id,
     required this.name,
     required this.rank,
+    required this.eyes,
     required this.floors,
+    this.requires,
   });
 
+  static const all = [cavernaDosGoblins, criptaDosEsqueletos];
+
+  static const _crypt = 'cripta-esqueletos.webp';
   static const _cave = 'caverna-goblins.webp';
 
   static const cavernaDosGoblins = Dungeon(
     id: 'caverna-goblins',
     name: 'Caverna dos Goblins',
     rank: 'E',
+    eyes: DungeonEyes.goblin,
     floors: [
       DungeonFloor(
         scene: _cave,
@@ -126,9 +139,78 @@ class Dungeon {
     ],
   );
 
+  static const criptaDosEsqueletos = Dungeon(
+    id: 'cripta-esqueletos',
+    name: 'Cripta dos Esqueletos',
+    rank: 'D',
+    eyes: DungeonEyes.skeleton,
+    requires: cavernaDosGoblins,
+    floors: [
+      DungeonFloor(
+        scene: _crypt,
+        trioChance: 0.15,
+        enemies: [
+          Enemy.esqueletoArqueiro,
+          Enemy.esqueletoSoldado,
+          Enemy.esqueletoMago,
+          Enemy.esqueletoArqueiro,
+        ],
+      ),
+      DungeonFloor(
+        scene: _crypt,
+        trioChance: 0.2,
+        enemies: [
+          Enemy.esqueletoSoldado,
+          Enemy.esqueletoArqueiro,
+          Enemy.esqueletoMago,
+          Enemy.esqueletoSoldado,
+          Enemy.esqueletoArqueiro,
+        ],
+      ),
+      DungeonFloor(
+        scene: _crypt,
+        trioChance: 0.25,
+        enemies: [
+          Enemy.esqueletoMago,
+          Enemy.esqueletoArqueiro,
+          Enemy.esqueletoSoldado,
+          Enemy.esqueletoMago,
+          Enemy.esqueletoSoldado,
+        ],
+      ),
+      DungeonFloor(
+        scene: _crypt,
+        trioChance: 0.3,
+        enemies: [
+          Enemy.esqueletoArqueiro,
+          Enemy.esqueletoMago,
+          Enemy.esqueletoSoldado,
+          Enemy.esqueletoArqueiro,
+          Enemy.esqueletoMago,
+          Enemy.esqueletoSoldado,
+        ],
+      ),
+      DungeonFloor(
+        scene: 'sala-esqueleto-boss.webp',
+        trioChance: 0.35,
+        enemies: [
+          Enemy.esqueletoSoldado,
+          Enemy.esqueletoMago,
+          Enemy.esqueletoArqueiro,
+          Enemy.esqueletoSoldado,
+          Enemy.necromante,
+        ],
+      ),
+    ],
+  );
+
   /// Identifica o progresso salvo; não mudar.
   final String id;
   final String name;
   final String rank;
+  final DungeonEyes eyes;
   final List<DungeonFloor> floors;
+
+  /// Precisa ser conquistada antes; nulo se já começa aberta.
+  final Dungeon? requires;
 }
