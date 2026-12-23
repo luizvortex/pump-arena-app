@@ -7,13 +7,14 @@ import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/painting.dart' show TextPainter, TextSpan, TextStyle;
 
 import '../features/dungeon/domain/dungeon.dart';
+import 'skull_reveal.dart';
 
 /// Abertura da dungeon: uma fenda corta o escuro, vira portal e a câmera
-/// atravessa até a dungeon, onde olhos se acendem.
+/// atravessa até a dungeon, que se apresenta conforme o [reveal].
 class PortalGame extends FlameGame {
   PortalGame({
     required this.scene,
-    required this.eyes,
+    required this.reveal,
     required this.title,
     required this.subtitle,
     required this.onDone,
@@ -24,8 +25,11 @@ class PortalGame extends FlameGame {
   static const _openEnd = 2.1;
   static const _crossStart = 2.5;
   static const _crossEnd = 3.4;
-  static const _titleStart = 3.7;
-  static const duration = 6.2;
+
+  /// Quando o cenário e o título aparecem de vez.
+  double get _titleStart =>
+      _skull == null ? 3.7 : _crossEnd + SkullReveal.diveEnd;
+  double get _duration => _titleStart + 2.5;
 
   static const _white = Color(0xFFFFFFFF);
   static const _ice = Color(0xFFB8F1FF);
@@ -46,7 +50,7 @@ class PortalGame extends FlameGame {
   ];
 
   final String scene;
-  final DungeonEyes eyes;
+  final DungeonReveal reveal;
   final String title;
   final String subtitle;
   final void Function() onDone;
@@ -54,6 +58,7 @@ class PortalGame extends FlameGame {
   final _random = Random(7);
   final List<_Mote> _motes = [];
   Image? _image;
+  SkullReveal? _skull;
   double _time = 0;
   bool _done = false;
 
@@ -65,7 +70,12 @@ class PortalGame extends FlameGame {
   Color backgroundColor() => const Color(0xFF000000);
 
   @override
-  Future<void> onLoad() async => _image = await _scenes.load(scene);
+  Future<void> onLoad() async {
+    if (reveal == DungeonReveal.skull) {
+      _skull = await SkullReveal.load(_scenes);
+    }
+    _image = await _scenes.load(scene);
+  }
 
   /// Avanço de 0 a 1 entre dois momentos.
   double _between(double from, double to) =>
@@ -87,7 +97,7 @@ class PortalGame extends FlameGame {
     }
     _motes.removeWhere((m) => m.age >= m.life);
 
-    if (_time >= duration) {
+    if (_time >= _duration) {
       _done = true;
       onDone();
     }
@@ -127,7 +137,12 @@ class PortalGame extends FlameGame {
     }
     canvas.restore();
 
-    _renderEyes(canvas);
+    final skull = _skull;
+    if (skull == null) {
+      _renderEyes(canvas);
+    } else {
+      skull.render(canvas, screen.size, _time - _crossEnd);
+    }
     _renderFlash(canvas, screen);
     _renderTitle(canvas, screen);
   }
@@ -284,7 +299,7 @@ class PortalGame extends FlameGame {
   /// O cenário aproxima devagar e escurece para os olhos aparecerem.
   void _renderScene(Canvas canvas, Image image, Rect screen, Offset center) {
     final zoom =
-        1 + 0.1 * Curves.easeOut.transform(_between(_openEnd, duration));
+        1 + 0.1 * Curves.easeOut.transform(_between(_openEnd, _duration));
     final scale =
         max(screen.width / image.width, screen.height / image.height) * zoom;
     final target = Rect.fromCenter(
@@ -293,7 +308,9 @@ class PortalGame extends FlameGame {
       height: image.height * scale,
     );
     final dark = _between(_crossEnd - 0.3, _crossEnd + 0.4);
-    final reveal = Curves.easeInOut.transform(_between(5.0, duration));
+    final show = Curves.easeInOut.transform(
+      _between(_titleStart + 1.3, _duration),
+    );
     canvas
       ..drawImageRect(
         image,
@@ -304,9 +321,9 @@ class PortalGame extends FlameGame {
       ..drawRect(
         screen.inflate(20),
         Paint()
-          ..color = const Color(
-            0xFF05090B,
-          ).withValues(alpha: 0.82 * dark - 0.24 * reveal * dark),
+          ..color = const Color(0xFF05090B).withValues(
+            alpha: dark * (_skull == null ? 0.82 - 0.24 * show : 0.5),
+          ),
       );
   }
 
@@ -326,11 +343,6 @@ class PortalGame extends FlameGame {
           ..save()
           ..translate(center.dx + side * gap, center.dy)
           ..rotate(side * -0.32);
-        if (eyes == DungeonEyes.skeleton) {
-          _renderEmber(canvas, scale, height * scale * 1.1);
-          canvas.restore();
-          continue;
-        }
         final w = 9.0 * scale;
         final h = 5.0 * scale * height;
         final eye = Path()
@@ -357,24 +369,6 @@ class PortalGame extends FlameGame {
           ..restore();
       }
     }
-  }
-
-  /// Brasa fria no fundo da órbita do crânio.
-  void _renderEmber(Canvas canvas, double scale, double height) {
-    Rect oval(double k) => Rect.fromCenter(
-      center: Offset.zero,
-      width: 9 * scale * k,
-      height: 9 * height * k,
-    );
-    canvas
-      ..drawOval(
-        oval(1.9),
-        Paint()
-          ..color = const Color(0xFF16A8FF)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 8 * scale),
-      )
-      ..drawOval(oval(1), Paint()..color = const Color(0xFF6FE3FF))
-      ..drawOval(oval(0.45), Paint()..color = _white);
   }
 
   void _renderFlash(Canvas canvas, Rect screen) {

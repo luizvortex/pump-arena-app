@@ -208,6 +208,8 @@ Esta tabela substitui a da seção 6.2 do documento 1.0. O Covil seguirá o mesm
 - **O Necromante tem duas fases.** A primeira metade da vida só cai com abdominal; a
   segunda, só com flexão. Na troca, o jogo dá 6 segundos para mudar de posição, sem
   curar o chefe nem quebrar o combo.
+- Abertura própria: uma caveira em chamas azuis abre a boca e a câmera mergulha no olho
+  dela. Cada dungeon tem a sua revelação; os olhos no escuro são só dos goblins.
 - O portal abre ao conquistar a Caverna. Quando houver níveis (seção 3.1), passa a
   exigir também o rank D.
 

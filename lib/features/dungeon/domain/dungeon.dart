@@ -3,8 +3,14 @@ import 'dart:math';
 import '../../combat/domain/enemy.dart';
 import '../../pose/domain/exercise.dart';
 
-/// Os olhos que se acendem no escuro durante a abertura.
-enum DungeonEyes { goblin, skeleton }
+/// O que aparece na abertura depois do portal. Cada dungeon tem o seu.
+enum DungeonReveal {
+  /// Olhos que se acendem no escuro.
+  eyes,
+
+  /// Caveira em chamas que engole a câmera.
+  skull,
+}
 
 class DungeonFloor {
   const DungeonFloor({
@@ -63,7 +69,7 @@ class Dungeon {
     required this.id,
     required this.name,
     required this.rank,
-    required this.eyes,
+    required this.reveal,
     required this.floors,
     this.requires,
   });
@@ -77,7 +83,7 @@ class Dungeon {
     id: 'caverna-goblins',
     name: 'Caverna dos Goblins',
     rank: 'E',
-    eyes: DungeonEyes.goblin,
+    reveal: DungeonReveal.eyes,
     floors: [
       DungeonFloor(
         scene: _cave,
@@ -143,7 +149,7 @@ class Dungeon {
     id: 'cripta-esqueletos',
     name: 'Cripta dos Esqueletos',
     rank: 'D',
-    eyes: DungeonEyes.skeleton,
+    reveal: DungeonReveal.skull,
     requires: cavernaDosGoblins,
     floors: [
       DungeonFloor(
@@ -208,7 +214,7 @@ class Dungeon {
   final String id;
   final String name;
   final String rank;
-  final DungeonEyes eyes;
+  final DungeonReveal reveal;
   final List<DungeonFloor> floors;
 
   /// Precisa ser conquistada antes; nulo se já começa aberta.

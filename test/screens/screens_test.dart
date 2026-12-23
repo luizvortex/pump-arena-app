@@ -12,6 +12,7 @@ import 'package:pump_arena/features/dungeon/data/dungeon_progress_store.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon_progress.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon_run.dart';
+import 'package:pump_arena/features/dungeon/presentation/pages/dungeon_opening_page.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/dungeon_page.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/portals_page.dart';
 import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
@@ -144,7 +145,7 @@ void main() {
         id: 'teste',
         name: 'Caverna dos Goblins',
         rank: 'E',
-        eyes: DungeonEyes.goblin,
+        reveal: DungeonReveal.eyes,
         floors: [
           DungeonFloor(
             scene:
@@ -319,8 +320,6 @@ void main() {
     await tester.tap(find.text('CRIPTA DOS ESQUELETOS'));
     await advance(tester, 600);
     await loadSprites(tester);
-    await advance(tester, 4400);
-    await shot(tester, 'e2b-abertura-cripta');
     await tester.tap(find.text('Toque para pular'));
     await tester.pumpAndSettle();
     await shot(tester, 'e3-torre-cripta');
@@ -486,6 +485,26 @@ void main() {
       await shot(tester, 'abertura/${'$i'.padLeft(3, '0')}');
     }
     await tester.pumpAndSettle();
+  }, skip: _outputDir.isEmpty);
+
+  testWidgets('quadros da caveira', (tester) async {
+    await setScreen(tester, portrait);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = portrait;
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: const DungeonOpeningPage(dungeon: Dungeon.criptaDosEsqueletos),
+      ),
+    );
+    await loadSprites(tester);
+    for (var i = 0; find.text('Toque para pular').evaluate().isNotEmpty; i++) {
+      await advance(tester, 100);
+      await shot(tester, 'caveira/${'$i'.padLeft(3, '0')}');
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('ENTRAR NO ANDAR 1'), findsOneWidget);
   }, skip: _outputDir.isEmpty);
 
   testWidgets('quadros da cripta', (tester) async {

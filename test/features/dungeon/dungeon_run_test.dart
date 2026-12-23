@@ -190,7 +190,7 @@ void main() {
       id: 't',
       name: 't',
       rank: 'D',
-      eyes: DungeonEyes.skeleton,
+      reveal: DungeonReveal.skull,
       floors: [
         DungeonFloor(scene: '', trioChance: 0, enemies: [Enemy.necromante]),
       ],

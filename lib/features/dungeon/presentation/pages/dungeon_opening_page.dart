@@ -25,7 +25,7 @@ class _DungeonOpeningPageState extends State<DungeonOpeningPage> {
   late final _game = PortalGame(
     scene: widget.dungeon.floors.first.scene,
     title: widget.dungeon.name.toUpperCase(),
-    eyes: widget.dungeon.eyes,
+    reveal: widget.dungeon.reveal,
     subtitle: 'PORTAL RANK ${widget.dungeon.rank}',
     onDone: _finish,
   );
