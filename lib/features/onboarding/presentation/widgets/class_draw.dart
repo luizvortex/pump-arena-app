@@ -191,8 +191,8 @@ class _ClassDrawState extends State<ClassDraw> with TickerProviderStateMixin {
         ),
         const SizedBox(height: 4),
         Text(
-          'Especialidade: ${result.specialty.singular}',
-          style: text.bodyLarge?.copyWith(fontSize: 14),
+          result.bonus,
+          style: text.labelLarge?.copyWith(fontSize: 15, color: result.color),
         ),
         const SizedBox(height: 6),
         ClassRadar(

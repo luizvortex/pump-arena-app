@@ -730,6 +730,29 @@ void main() {
     await shot(tester, 'l3-liberado');
   });
 
+  testWidgets('bônus da classe aparece só no exercício dela', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
+    Future<void> open(Dungeon dungeon) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.darkTheme,
+          home: PositionGuidePage(dungeon: dungeon),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    const bonus = 'Guerreiro: +5% de dano em flexões';
+    await open(Dungeon.cavernaDosGoblins);
+    expect(find.text(bonus), findsOneWidget);
+    await shot(tester, 'b1-guia');
+    await open(Dungeon.covilDoSlime);
+    expect(find.text(bonus), findsNothing);
+  });
+
   testWidgets('rank cabe em tela pequena com letra grande', (tester) async {
     await setScreen(tester, const Size(320, 568));
     tester.platformDispatcher.textScaleFactorTestValue = 1.5;

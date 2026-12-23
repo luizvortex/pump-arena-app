@@ -11,7 +11,7 @@ base técnica em [docs/PUMP_ARENA_DOC_TECNICA.md](docs/PUMP_ARENA_DOC_TECNICA.md
 | 1 | Câmera, esqueleto e contagem de repetições | Código pronto; falta calibrar em aparelho real |
 | 2 | Combate: inimigo, HP, dano, combo e crítico | Pronto |
 | 3 | Supabase, login e dungeon 1 | Dungeon 1 pronta (5 andares, progresso salvo no aparelho); falta login |
-| 4 | Abdominal, agachamento, classes, dungeons 2 e 3 | Três exercícios e três dungeons prontos; a classe é sorteada, mas ainda não muda o dano |
+| 4 | Abdominal, agachamento, classes, dungeons 2 e 3 | Três exercícios e três dungeons prontos; a classe é sorteada e dá +5% de dano no exercício dela |
 | – | História, onboarding com gráficos, avatar por foto e sorteio de classe | Pronto, salvo no aparelho; a leitura do rosto falta testar em aparelho real |
 | – | Menu e telas de Início, Missões, Portais, Caçador e Mercado | Navegáveis; itens e mercado ainda são de exemplo |
 | – | Alimentação: meta de proteína, foto do prato e lista de alimentos | Pronta; a foto ainda não foi testada em celular |

@@ -5,20 +5,24 @@ import 'package:pump_arena/features/combat/domain/combat_engine.dart';
 import 'package:pump_arena/features/combat/domain/enemy.dart';
 import 'package:pump_arena/features/combat/domain/hunter_power.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon.dart';
+import 'package:pump_arena/features/hunter/domain/hunter_class.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
 import 'package:pump_arena/features/progress/domain/attribute.dart';
 import 'package:pump_arena/features/progress/domain/attribute_effect.dart';
 import 'package:pump_arena/features/progress/domain/progress.dart';
 
-/// Repetições para derrubar todos da caverna, em média.
-double repsForCave(HunterPower power) {
+/// Repetições para derrubar todos da dungeon, em média.
+double repsForCave(
+  HunterPower power, [
+  Dungeon dungeon = Dungeon.cavernaDosGoblins,
+]) {
   const rounds = 300;
   var reps = 0;
   for (var seed = 0; seed < rounds; seed++) {
     final random = Random(seed);
     var clock = Duration.zero;
     var combo = 0;
-    for (final floor in Dungeon.cavernaDosGoblins.floors) {
+    for (final floor in dungeon.floors) {
       for (final enemy in floor.enemies) {
         final engine = CombatEngine(enemy, power: power, random: random)
           ..resumeCombo(combo, clock);
@@ -81,6 +85,53 @@ void main() {
     expect(power.comboBonus, Duration.zero);
     expect(power.defense, 0);
     expect(power.healthBonus, 0);
+  });
+
+  group('bônus da classe', () {
+    HunterPower of(HunterClass c) =>
+        AttributeEffect.of(const Progress(), hunterClass: c);
+
+    test('vale só no exercício dela, e o mesmo para todas', () {
+      for (final c in HunterClass.values) {
+        for (final e in Exercise.values) {
+          expect(of(c).damageBonusIn(e), e == c.specialty ? 0.05 : 0);
+        }
+      }
+      expect(HunterClass.warrior.bonus, '+5% de dano em flexões');
+      // Cada exercício tem a sua classe.
+      expect({
+        for (final c in HunterClass.values) c.specialty,
+      }, Exercise.values.toSet());
+    });
+
+    test('soma com a Força e chega ao golpe', () {
+      double hit(HunterClass c) {
+        final engine = CombatEngine(
+          Enemy.chefeGoblin,
+          power: AttributeEffect.of(
+            const Progress(spent: {Attribute.strength: 150}),
+            hunterClass: c,
+          ),
+          random: Random(1),
+        )..attack(1, Duration.zero);
+        final h = engine.stateAt(Duration.zero).hits.single;
+        return h.damage / (h.critical ? 2 : 1);
+      }
+
+      // Flexão no máximo: 6; com Força +10%, 6,6; e +5% da classe, 6,9.
+      expect(hit(HunterClass.monk), closeTo(6.6, 1e-9));
+      expect(hit(HunterClass.warrior), closeTo(6.9, 1e-9));
+    });
+
+    test('nenhuma classe pula o treino', () {
+      for (final dungeon in Dungeon.all) {
+        final none = repsForCave(const HunterPower(), dungeon);
+        for (final c in HunterClass.values) {
+          final reps = repsForCave(of(c), dungeon);
+          expect(reps / none, inInclusiveRange(0.93, 1.0));
+        }
+      }
+    });
   });
 
   test('os pontos chegam à luta', () {

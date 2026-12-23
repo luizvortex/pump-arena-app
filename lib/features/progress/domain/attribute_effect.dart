@@ -1,4 +1,5 @@
 import '../../combat/domain/hunter_power.dart';
+import '../../hunter/domain/hunter_class.dart';
 import 'attribute.dart';
 import 'progress.dart';
 
@@ -27,13 +28,15 @@ abstract final class AttributeEffect {
   static double health(int points) =>
       (maxHealth * _share(points) * 10).round() / 10;
 
-  static HunterPower of(Progress progress) => HunterPower(
-    damageBonus: damage(progress.earned(Attribute.strength)),
-    critBonus: crit(progress.earned(Attribute.focus)),
-    comboBonus: combo(progress.earned(Attribute.agility)),
-    defense: defense(progress.earned(Attribute.endurance)),
-    healthBonus: health(progress.earned(Attribute.vitality)),
-  );
+  static HunterPower of(Progress progress, {HunterClass? hunterClass}) =>
+      HunterPower(
+        specialty: hunterClass?.specialty,
+        damageBonus: damage(progress.earned(Attribute.strength)),
+        critBonus: crit(progress.earned(Attribute.focus)),
+        comboBonus: combo(progress.earned(Attribute.agility)),
+        defense: defense(progress.earned(Attribute.endurance)),
+        healthBonus: health(progress.earned(Attribute.vitality)),
+      );
 
   /// O efeito por extenso, com [points] conquistados.
   static String describe(Attribute attribute, int points) {

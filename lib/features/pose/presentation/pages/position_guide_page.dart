@@ -3,11 +3,15 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/surface_card.dart';
 import '../../../combat/domain/hunter_power.dart';
 import '../../../dungeon/domain/dungeon.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
+import '../../../hunter/data/hunter_store.dart';
+import '../../../hunter/domain/hunter_class.dart';
 import '../../../progress/data/progress_store.dart';
 import '../../../progress/domain/attribute_effect.dart';
+import '../../../hunter/presentation/widgets/class_emblem.dart';
 import '../../data/camera_pose_source.dart';
 import '../../data/simulated_pose_source.dart';
 import '../../domain/exercise.dart';
@@ -44,6 +48,9 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
 
   HunterPower _power = const HunterPower();
 
+  /// Nulo na demonstração, no treino livre e enquanto carrega.
+  HunterClass? _class;
+
   @override
   void initState() {
     super.initState();
@@ -52,10 +59,16 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
 
   Future<void> _loadPower() async {
     try {
-      _power = AttributeEffect.of(await ProgressStore().load());
+      final hunterClass = (await HunterStore().load())?.hunterClass;
+      final progress = await ProgressStore().load();
+      if (!mounted) return;
+      setState(() {
+        _class = hunterClass;
+        _power = AttributeEffect.of(progress, hunterClass: hunterClass);
+      });
     } on Object catch (error) {
-      // Sem os atributos ainda dá para lutar: o bônus é pequeno.
-      debugPrint('Atributos não lidos: $error');
+      // Sem o bônus ainda dá para lutar: ele é pequeno.
+      debugPrint('Bônus não lido: $error');
     }
   }
 
@@ -102,6 +115,11 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 children: [
+                  if (_class case final hunterClass?
+                      when hunterClass.specialty == _exercise) ...[
+                    _ClassBonus(hunterClass),
+                    const SizedBox(height: 16),
+                  ],
                   if (widget.dungeon == null) ...[
                     SegmentedButton<Exercise>(
                       segments: [
@@ -200,6 +218,33 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
       ),
     );
   }
+}
+
+/// O andar pede o exercício da classe.
+class _ClassBonus extends StatelessWidget {
+  const _ClassBonus(this.hunterClass);
+
+  final HunterClass hunterClass;
+
+  @override
+  Widget build(BuildContext context) => SurfaceCard(
+    border: hunterClass.color.withValues(alpha: 0.6),
+    padding: const EdgeInsets.all(12),
+    child: Row(
+      children: [
+        ClassEmblem(hunterClass: hunterClass, size: 40),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            '${hunterClass.label}: ${hunterClass.bonus}',
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(fontSize: 15, height: 1.3),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Tip extends StatelessWidget {

@@ -28,7 +28,7 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
 | Itens, forja e mercado | Só o desenho das telas, com itens de exemplo |
 | Rank, de E a S, revelado pelas missões iniciais | ✅ Pronto |
 | Conta e nuvem | Não existe: apagar o app ou trocar de celular perde tudo |
-| Efeito da classe na luta | Não existe: a classe muda só o visual |
+| Efeito da classe na luta | ✅ Pronto: +5% de dano no exercício dela |
 | Cobrança da troca de classe | Não existe; o botão mostra o preço |
 
 ## 0.1 Problemas encontrados na revisão
@@ -37,7 +37,7 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
    limite de 3 andares por dia vence os 15 em 5 dias de treino. Depois, só resta repetir.
 2. ~~Dá para subir sem treinar.~~ Resolvido: a rotina sozinha para no nível 10 (seção 3.1).
 3. ~~A luta não tem risco.~~ Resolvido: os inimigos atacam (seção 5.3).
-4. **A classe não faz diferença**, mas trocar de novo está anunciado por R$ 4,99.
+4. ~~A classe não faz diferença.~~ Resolvido: bônus pequeno no exercício dela (seção 3.3).
 5. **A vitória mostra um item que a pessoa não recebe.** Está avisado como exemplo, mas
    precisa sair antes de publicar.
 6. ~~O rank tinha duas ideias em conflito.~~ Decidido: todos começam no E e o nível faz o
@@ -293,9 +293,19 @@ tratado como caixa de recompensa (seção 7.3), e manter as chances visíveis na
 | Monge | Abdominal | Foco e agilidade |
 | Bárbaro | Agachamento | Força e vitalidade |
 
-**Ainda não entra na luta:** hoje a classe muda só o visual. O bônus de 1,5 no dano da
-especialidade, previsto no documento 1.0, precisa de um novo equilíbrio da vida dos
-inimigos.
+**Bônus na luta** ✅: **+5% de dano no exercício da classe**, igual para as três, somado à
+Força. Substitui o ×1,5 do documento 1.0, que faria a classe pesar mais que a repetição.
+O valor de 5% é sugestão 💡 e fica em `lib/features/combat/domain/hunter_power.dart`.
+
+Repetições para vencer cada dungeon, em média, a 60% de amplitude e sem atributos:
+
+| Dungeon | Sem bônus | Guerreiro | Monge | Bárbaro |
+|---|---|---|---|---|
+| Caverna dos Goblins | 78 | **73** | 78 | 78 |
+| Cripta dos Esqueletos | 96 | 96 | **95** | 96 |
+| Covil do Slime Gigante | 139 | 138 | 139 | **133** |
+
+O bônus aparece no sorteio, na aba Caçador e antes do andar que pede aquele exercício.
 
 ---
 
@@ -483,14 +493,14 @@ no Higgsfield, com chão, sombra e luz do próprio cenário, **depois da base pr
 ## 5.1 Combate ✅
 
 ```
-dano = base × (1 + amplitude) × combo × (crítico ? 2 : 1) × (1 + Força)
+dano = base × (1 + amplitude) × combo × (crítico ? 2 : 1) × (1 + Força + classe)
 base = 4 no agachamento, 3 na flexão, 2 no abdominal
 crítico = 5% + 35% × amplitude + Foco
 combo = +10% por repetição seguida, até +50%; zera após 5 s + Agilidade parado
 ```
 
-Na 2.0 entram dois fatores 💡: classe (×1,5 no exercício dela) e equipamento (até +50%
-somando tudo).
+A classe soma 5% no exercício dela (seção 3.3). Falta o equipamento 💡: até +50%, somando
+tudo.
 
 ## 5.2 Dungeon evolui junto 💡
 
@@ -628,9 +638,24 @@ forja consumindo ao menos metade do que é gerado. Acompanhamos toda semana.
 | Lei 15.211/2025 (ECA Digital) | Proíbe caixa de recompensa em jogo para menores ou com acesso provável deles. A lei define a caixa como item aleatório obtido **mediante pagamento**; em vigor desde 17 de março de 2026 [4] | Item ganho treinando, de graça, não se encaixa nessa definição. Nunca vender baú, chave ou sorteio |
 | Lei 14.852/2024 | O marco legal dos games deixa de fora jogo com aposta e prêmio em ativo real ou virtual, ou que envolva resultado aleatório [5] | Item sorteado e vendável por dinheiro pode tirar o app dessa lei e aproximá-lo de aposta |
 
+| Lei 12.865/2013, art. 6º | Quem mantém conta com aporte e saque de clientes, ou executa pagamentos, exerce atividade de instituição de pagamento; operação pequena pode ficar de fora, conforme o Banco Central [6] | O app não guarda saldo em reais; quem recebe e divide é uma empresa autorizada |
+| Lei 12.865/2013, art. 6º, § 3º | Instrumento de pagamento da própria empresa, só para comprar o que ela oferece, não é arranjo de pagamento [6] | Ajuda o ouro, que nunca vira dinheiro |
+| MP 1.394/2026 | Proíbe aposta de quota fixa: pôr valor em risco para ganhar prêmio definido por um multiplicador. Vale desde 25 de setembro de 2026 e ainda não foi votada; perde a validade em março de 2027 se não virar lei [7] | Treinar de graça não põe dinheiro em risco. Nunca cobrar entrada, tentativa ou baú que possa dar item vendável |
+
+**De jogador para jogador: três caminhos**
+
+| Caminho | Como é | Avaliação 💡 |
+|---|---|---|
+| Direto | Um paga o outro por fora, e o app só transfere o item | Menos obrigação com pagamento, mas sem proteção contra golpe, e a loja pode recusar |
+| Intermediado | Empresa de pagamento autorizada recebe, separa a taxa e paga o vendedor | **Recomendado**, em site próprio e só com visuais |
+| Saldo no app | O jogador guarda reais no app e saca depois | Evitar: aproxima o app de instituição de pagamento |
+
+Não achamos lei que proíba uma pessoa de vender item virtual a outra. Isso é leitura nossa,
+não parecer: falta confirmar com advogado.
+
 **O que ainda precisa de resposta de advogado**
 
-1. Guardar saldo dos jogadores exige autorização do Banco Central?
+1. Só intermediar, com empresa autorizada, dispensa autorização do Banco Central?
 2. Item raro sorteado em dungeon gratuita e vendável em reais pode ser tratado como
    prêmio ou aposta?
 3. Quem responde por imposto, estorno, arrependimento e fraude?
@@ -767,7 +792,7 @@ Cada etapa termina com algo que dá para usar e com imagens para você validar.
 | **2. O Sistema** | Conta, perfil, nível, rank, atributos, missões do dia | Falta a conta |
 | **3. Rotina** | Água, refeição, tarefas pessoais, sono, lembretes | Faltam lembretes |
 | **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Só as telas; precisa da conta |
-| **5. Forja e classes** | Forja, melhoria, bônus de classe | Depois da etapa 4 |
+| **5. Forja e classes** | Forja e melhoria | Depois da etapa 4 |
 | **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Depois das etapas 4 e 5 |
 | **7. Comunidade** | Portais diários, guildas, temporadas | Depois da etapa 6 |
 | **8. Dinheiro real** ⚖️ | Site, identidade, pagamento | Sinal verde da seção 7.3 |
@@ -796,18 +821,18 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 | 5 | O que acontece ao falhar no dia? | Perde metade do bônus da sequência |
 | 6 | O repositório continua público? | Tornar privado: hoje qualquer pessoa lê este plano |
 | 8 | O que fazer depois dos 15 andares? | Portal do dia (seção 5.4), que reaproveita a arte pronta |
-| 9 | O que a classe muda na luta? | Um bônus pequeno no exercício dela, no lugar do ×1,5 |
 
 ---
 
 # Fontes
 
 Consultadas em dezembro de 2026, no texto oficial. Regras de loja mudam com frequência:
-conferir de novo antes da etapa 8. A Lei 12.865/2013, que trata de instituições de
-pagamento, não foi lida; por isso a guarda de saldo ficou como pergunta para o advogado.
+conferir de novo antes da etapa 8.
 
 1. [Google Play: jogos e concursos com dinheiro real](https://support.google.com/googleplay/android-developer/answer/9877032)
 2. [Google Play: pagamentos](https://support.google.com/googleplay/android-developer/answer/9858738)
 3. [Apple: regras de revisão da App Store, 3.1.1](https://developer.apple.com/app-store/review/guidelines/)
 4. [Lei 15.211/2025, artigos 2º, 20 e 41-A](https://www2.camara.leg.br/legin/fed/lei/2025/lei-15211-17-setembro-2025-797997-normaatualizada-pl.html)
 5. [Lei 14.852/2024](https://www2.camara.leg.br/legin/fed/lei/2024/lei-14852-3-maio-2024-795567-publicacaooriginal-171677-pl.html)
+6. [Lei 12.865/2013, artigos 6º e 12](https://www2.camara.leg.br/legin/fed/lei/2013/lei-12865-9-outubro-2013-777235-normaatualizada-pl.pdf)
+7. [Medida Provisória 1.394/2026](https://www2.camara.leg.br/legin/fed/medpro/2026/medidaprovisoria-1394-25-setembro-2026-800020-publicacaooriginal-181483-pe.html); a situação no Congresso vem de [notícia de dezembro de 2026](https://focusgn.com/brasil/girao-votacao-mp-bets-prazo-congresso)

@@ -39,6 +39,11 @@ class HunterStage extends StatelessWidget {
           hunter.hunterClass.label,
           style: text.labelLarge?.copyWith(color: hunter.hunterClass.color),
         ),
+        Text(
+          hunter.hunterClass.bonus,
+          textAlign: TextAlign.center,
+          style: text.bodyLarge?.copyWith(fontSize: 13, height: 1.3),
+        ),
         const SizedBox(height: 10),
         LayoutBuilder(
           builder: (context, constraints) {

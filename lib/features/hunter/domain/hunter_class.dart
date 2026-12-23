@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/painting.dart';
 
+import '../../combat/domain/hunter_power.dart';
 import '../../pose/domain/exercise.dart';
 
 /// O que cada classe tem de melhor, de 0 a 1.
@@ -50,6 +51,11 @@ enum HunterClass {
   final Exercise specialty;
   final Color color;
   final Attributes attributes;
+
+  /// O bônus na luta, por extenso.
+  String get bonus =>
+      '+${(HunterPower.specialtyBonus * 100).round()}% de dano em '
+      '${specialty.plural}';
 
   /// Trocas de classe sem custo, além do primeiro sorteio.
   static const freeRedraws = 1;

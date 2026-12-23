@@ -107,13 +107,14 @@ class CombatEngine {
     _lastRep = timestamp;
     final critical =
         _random.nextDouble() < critChance(amplitude, bonus: power.critBonus);
+    final exercise = enemy.exercises[_stage];
     final hit = Hit(
       damage: damage(
-        exercise: enemy.exercises[_stage],
+        exercise: exercise,
         amplitude: amplitude,
         combo: _combo,
         critical: critical,
-        bonus: power.damageBonus,
+        bonus: power.damageBonusIn(exercise),
       ),
       critical: critical,
       combo: _combo,

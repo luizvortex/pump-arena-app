@@ -1,4 +1,6 @@
-/// Ajuda dos atributos na luta. É pequena de propósito: o que vence é a
+import '../../pose/domain/exercise.dart';
+
+/// Ajuda dos atributos e da classe na luta. É pequena de propósito: o que vence é a
 /// repetição.
 class HunterPower {
   const HunterPower({
@@ -7,7 +9,11 @@ class HunterPower {
     this.comboBonus = Duration.zero,
     this.defense = 0,
     this.healthBonus = 0,
+    this.specialty,
   });
+
+  /// Dano a mais no exercício da classe, igual para todas.
+  static const specialtyBonus = 0.05;
 
   /// Fração somada ao dano: 0,05 é +5%.
   final double damageBonus;
@@ -23,4 +29,11 @@ class HunterPower {
 
   /// Somado à vida máxima.
   final double healthBonus;
+
+  /// O exercício da classe; nulo sem classe.
+  final Exercise? specialty;
+
+  /// Tudo o que se soma ao dano em [exercise].
+  double damageBonusIn(Exercise exercise) =>
+      damageBonus + (exercise == specialty ? specialtyBonus : 0);
 }
