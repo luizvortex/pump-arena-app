@@ -1,72 +1,115 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class AppTheme {
+/// Cores do app: tinta quase preta, branco e um só destaque, o gelo dos
+/// portais. O fogo é reservado ao esforço: contador, combo e dano.
+abstract final class AppColors {
+  static const ink = Color(0xFF07090F);
+  static const surface = Color(0xFF10141F);
+  static const raised = Color(0xFF192030);
+  static const line = Color(0xFF2A3347);
+
+  static const text = Color(0xFFF5F7FC);
+  static const muted = Color(0xFFA9B2C6);
+
+  static const ice = Color(0xFF3FD8FF);
+  static const fire = Color(0xFFFF6A1A);
+  static const gold = Color(0xFFFFD54A);
+  static const good = Color(0xFF6BE58E);
+  static const danger = Color(0xFFFF5A4E);
+}
+
+abstract final class AppTheme {
   static ThemeData get darkTheme {
+    final button = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(14),
+    );
+    final action = GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold);
+    OutlineInputBorder field(Color color, double width) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: color, width: width),
+    );
+
     return ThemeData(
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: const Color(0xFF121212),
-      primaryColor: const Color(0xFFE55A00), // Laranja fogo/magia
+      scaffoldBackgroundColor: AppColors.ink,
+      primaryColor: AppColors.ice,
       colorScheme: const ColorScheme.dark(
-        primary: Color(0xFFE55A00),
-        secondary: Color(0xFF00B4D8), // Azul místico
-        surface: Color(0xFF1E1E1E),
+        primary: AppColors.ice,
+        onPrimary: AppColors.ink,
+        secondary: AppColors.ice,
+        onSecondary: AppColors.ink,
+        surface: AppColors.surface,
+        onSurface: AppColors.text,
+        error: AppColors.danger,
+        outline: AppColors.line,
       ),
       textTheme: TextTheme(
-        displayLarge: GoogleFonts.cinzel(
-          fontSize: 48,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-          letterSpacing: 2,
+        // Título de quadrinho: condensado, pesado e inclinado.
+        displayLarge: GoogleFonts.barlowCondensed(
+          fontSize: 44,
+          height: 1.05,
+          fontWeight: FontWeight.w800,
+          fontStyle: FontStyle.italic,
+          color: AppColors.text,
         ),
         titleLarge: GoogleFonts.inter(
           fontSize: 24,
+          height: 1.25,
           fontWeight: FontWeight.bold,
-          color: Colors.white,
+          color: AppColors.text,
         ),
-        bodyLarge: GoogleFonts.inter(fontSize: 16, color: Colors.white70),
+        bodyLarge: GoogleFonts.inter(
+          fontSize: 16,
+          height: 1.45,
+          color: AppColors.muted,
+        ),
         labelLarge: GoogleFonts.inter(
           fontSize: 16,
           fontWeight: FontWeight.bold,
-          color: Colors.white,
+          color: AppColors.text,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFE55A00),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.ice,
+          foregroundColor: AppColors.ink,
+          disabledBackgroundColor: AppColors.raised,
+          disabledForegroundColor: const Color(0xFF7C869C),
           minimumSize: const Size(double.infinity, 56),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          elevation: 8,
-          textStyle: GoogleFonts.cinzel(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.5,
-          ),
+          shape: button,
+          elevation: 0,
+          textStyle: action,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.text,
+          minimumSize: const Size(double.infinity, 56),
+          side: const BorderSide(color: AppColors.line, width: 1.5),
+          shape: button,
+          textStyle: action,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.text,
+          minimumSize: const Size(48, 48),
+          textStyle: action,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF2A2A2A),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.transparent),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE55A00), width: 2),
-        ),
+        fillColor: AppColors.surface,
+        border: field(AppColors.line, 1.5),
+        enabledBorder: field(AppColors.line, 1.5),
+        focusedBorder: field(AppColors.ice, 2),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 20,
-          vertical: 16,
+          vertical: 18,
         ),
-        labelStyle: GoogleFonts.inter(color: Colors.white54),
+        hintStyle: GoogleFonts.inter(color: const Color(0xFF7C869C)),
+        labelStyle: GoogleFonts.inter(color: AppColors.muted),
       ),
     );
   }

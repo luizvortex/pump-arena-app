@@ -369,7 +369,7 @@ class _Popup {
         text: TextSpan(
           text: text,
           style: TextStyle(
-            fontFamily: 'Cinzel_700',
+            fontFamily: 'BarlowCondensed_800italic',
             fontSize: size,
             fontWeight: FontWeight.bold,
             foreground: paint,

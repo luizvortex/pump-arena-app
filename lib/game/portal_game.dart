@@ -65,8 +65,14 @@ class PortalGame extends FlameGame {
   double _time = 0;
   bool _done = false;
 
-  late final _titlePainter = _text(title, 36, 'Cinzel_700', 1);
-  late final _titleGlow = _text(title, 36, 'Cinzel_700', 1, glow: true);
+  late final _titlePainter = _text(title, 36, 'BarlowCondensed_800italic', 1);
+  late final _titleGlow = _text(
+    title,
+    36,
+    'BarlowCondensed_800italic',
+    1,
+    glow: true,
+  );
   late final _subtitlePainter = _text(subtitle, 16, 'Inter_700', 5);
 
   @override
