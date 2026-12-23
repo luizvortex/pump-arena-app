@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../../pose/domain/exercise.dart';
 import 'enemy.dart';
+import 'hunter_power.dart';
 
 /// Um golpe dado por uma repetição.
 class Hit {
@@ -52,7 +53,7 @@ class BattleState {
 
 /// Converte repetições em dano. Os valores de equilíbrio ficam todos aqui.
 class CombatEngine {
-  CombatEngine(this.enemy, {Random? random})
+  CombatEngine(this.enemy, {this.power = const HunterPower(), Random? random})
     : _random = random ?? Random(),
       _hp = enemy.hp;
 
@@ -71,6 +72,7 @@ class CombatEngine {
   static const comboWindow = Duration(seconds: 5);
 
   final Enemy enemy;
+  final HunterPower power;
   final Random _random;
   final List<Hit> _hits = [];
   double _hp;
@@ -79,20 +81,24 @@ class CombatEngine {
   Duration _lastRep = Duration.zero;
   Duration _lastUpdate = Duration.zero;
 
-  static double critChance(double amplitude) =>
-      baseCritChance + amplitudeCritChance * amplitude;
+  static double critChance(double amplitude, {double bonus = 0}) =>
+      baseCritChance + amplitudeCritChance * amplitude + bonus;
+
+  Duration get _window => comboWindow + power.comboBonus;
 
   static double damage({
     required Exercise exercise,
     required double amplitude,
     required int combo,
     required bool critical,
+    double bonus = 0,
   }) {
     final raw =
         exercise.damage *
         (1 + amplitudeBonus * amplitude) *
         (1 + min(maxComboBonus, comboStep * (combo - 1))) *
-        (critical ? critMultiplier : 1);
+        (critical ? critMultiplier : 1) *
+        (1 + bonus);
     return _round(raw);
   }
 
@@ -101,13 +107,15 @@ class CombatEngine {
     if (_hp <= 0) return;
     _combo = _comboAt(timestamp) + 1;
     _lastRep = timestamp;
-    final critical = _random.nextDouble() < critChance(amplitude);
+    final critical =
+        _random.nextDouble() < critChance(amplitude, bonus: power.critBonus);
     final hit = Hit(
       damage: damage(
         exercise: enemy.exercises[_stage],
         amplitude: amplitude,
         combo: _combo,
         critical: critical,
+        bonus: power.damageBonus,
       ),
       critical: critical,
       combo: _combo,
@@ -129,9 +137,9 @@ class CombatEngine {
   /// Avança o relógio: cura o chefe enquanto o usuário está parado.
   void update(Duration now) {
     if (_isHealing(now)) {
-      final since = _lastUpdate > _lastRep + comboWindow
+      final since = _lastUpdate > _lastRep + _window
           ? _lastUpdate
-          : _lastRep + comboWindow;
+          : _lastRep + _window;
       final seconds = (now - since).inMicroseconds / 1e6;
       _hp = min(enemy.hp, _hp + enemy.idleRegen * seconds);
     }
@@ -143,16 +151,16 @@ class CombatEngine {
       _hits.isNotEmpty &&
       _hp > 0 &&
       _hp < enemy.hp &&
-      now - _lastRep > comboWindow;
+      now - _lastRep > _window;
 
   int? _idleSecondsLeft(Duration now) {
     if (enemy.idleRegen == 0 || _hits.isEmpty || _hp <= 0) return null;
-    final left = comboWindow - (now - _lastRep);
+    final left = _window - (now - _lastRep);
     return left <= Duration.zero ? null : (left.inMilliseconds / 1000).ceil();
   }
 
   int _comboAt(Duration timestamp) =>
-      timestamp - _lastRep > comboWindow ? 0 : _combo;
+      timestamp - _lastRep > _window ? 0 : _combo;
 
   BattleState stateAt(Duration timestamp) => BattleState(
     enemy: enemy,

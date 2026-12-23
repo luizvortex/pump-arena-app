@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../../combat/domain/combat_engine.dart';
 import '../../combat/domain/enemy.dart';
+import '../../combat/domain/hunter_power.dart';
 import '../../pose/domain/exercise.dart';
 import 'dungeon.dart';
 
@@ -60,11 +61,16 @@ class DungeonRun {
     this.dungeon, {
     this.floorIndex = 0,
     int startAt = 0,
+    this.power = const HunterPower(),
     List<int>? groups,
     Random? random,
   }) : _random = random ?? Random(),
        _enemyIndex = startAt {
-    _engine = CombatEngine(_enemies[_enemyIndex], random: _random);
+    _engine = CombatEngine(
+      _enemies[_enemyIndex],
+      power: power,
+      random: _random,
+    );
     var end = startAt;
     _groupEnds = [
       for (final size
@@ -84,6 +90,7 @@ class DungeonRun {
 
   final Dungeon dungeon;
   final int floorIndex;
+  final HunterPower power;
   final Random _random;
   final List<Hit> _previousHits = [];
 
@@ -171,7 +178,11 @@ class DungeonRun {
     }
     _previousHits.addAll(_engine.stateAt(_now).hits);
     _enemyIndex++;
-    _engine = CombatEngine(_enemies[_enemyIndex], random: _random);
+    _engine = CombatEngine(
+      _enemies[_enemyIndex],
+      power: power,
+      random: _random,
+    );
     if (_enemies[_enemyIndex].isBoss) {
       _enter(RunPhase.intro);
     } else {

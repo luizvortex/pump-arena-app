@@ -7,6 +7,7 @@ import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../hunter/domain/hunter_class.dart';
 import '../../domain/attribute.dart';
+import '../../domain/attribute_effect.dart';
 import '../../domain/progress.dart';
 
 /// Atributos e, quando há pontos, a distribuição deles.
@@ -65,6 +66,7 @@ class _AttributesPanelState extends State<AttributesPanel> {
             children: [
               Expanded(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
@@ -90,6 +92,18 @@ class _AttributesPanelState extends State<AttributesPanel> {
                     ),
                     const SizedBox(height: 6),
                     Meter(value / top, color: AppColors.fire),
+                    const SizedBox(height: 4),
+                    Text(
+                      AttributeEffect.describe(
+                        attribute,
+                        widget.progress.earned(attribute) +
+                            (_draft[attribute] ?? 0),
+                      ),
+                      style: text.bodyLarge?.copyWith(
+                        fontSize: 13,
+                        height: 1.3,
+                      ),
+                    ),
                   ],
                 ),
               ),

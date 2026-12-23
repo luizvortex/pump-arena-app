@@ -147,8 +147,7 @@ o app no meio. A demonstração não conta. Tudo abaixo é calculado a partir de
   volta atrás. O menu mostra um sinal enquanto houver pontos.
 - **Sequência:** conta dias treinados. Os dias de descanso que a pessoa escolheu no registro
   não a quebram: quem treina 3 vezes por semana pode parar até 4 dias seguidos.
-- **Ainda não muda a luta:** os atributos crescem, mas dano, crítico e combo continuam
-  iguais. Ligar os dois exige reequilibrar a vida dos inimigos.
+- **Na luta:** o efeito é pequeno de propósito; veja a seção 3.2.
 
 Os valores ficam todos em `lib/features/progress/domain/progress.dart`.
 
@@ -184,6 +183,26 @@ Cada atributo cresce com o que você faz de verdade:
 
 A cada nível o jogador ganha ainda 3 pontos para distribuir como quiser ✅ 🎯. Hoje crescem
 sozinhos os três primeiros, pelos exercícios; vitalidade e foco esperam a rotina.
+
+**Efeito na luta** ✅ 🎯. O que vence é a repetição; o atributo só tempera. Cada ponto vale
+um pouco menos que o anterior, e o máximo nunca é alcançado:
+
+```
+efeito = máximo × pontos ÷ (pontos + 150)
+```
+
+| Atributo | Máximo | 3 pontos | 30 pontos | 150 pontos |
+|---|---|---|---|---|
+| Força: dano | 20% | 0,39% | 3,33% | 10% |
+| Foco: chance de crítico | 5% | 0,10% | 0,83% | 2,5% |
+| Agilidade: tempo de combo | 2 s | 0,04 s | 0,33 s | 1 s |
+
+- Caverna inteira, em média, a 60% de amplitude: 78 repetições sem bônus, 75 com 30 pontos
+  em Força e em Foco, 70 com 150 em cada. A vida dos inimigos não precisou mudar.
+- Repetição com 80% de amplitude sempre bate mais que uma de 40% com Força no máximo.
+- O valor inicial da classe **não** conta, só o que foi conquistado. Assim nenhuma classe
+  sai na frente, e o sorteio pago não compra força.
+- Resistência e Vitalidade esperam os inimigos atacarem (seção 5.3).
 
 ## 3.3 Classes
 
@@ -349,10 +368,10 @@ no Higgsfield, com chão, sombra e luz do próprio cenário, **depois da base pr
 ## 5.1 Combate ✅
 
 ```
-dano = base × (1 + amplitude) × combo × (crítico ? 2 : 1)
+dano = base × (1 + amplitude) × combo × (crítico ? 2 : 1) × (1 + Força)
 base = 4 no agachamento, 3 na flexão, 2 no abdominal
-crítico = 5% + 35% × amplitude
-combo = +10% por repetição seguida, até +50%; zera após 5 s parado
+crítico = 5% + 35% × amplitude + Foco
+combo = +10% por repetição seguida, até +50%; zera após 5 s + Agilidade parado
 ```
 
 Na 2.0 entram dois fatores 💡: classe (×1,5 no exercício dela) e equipamento (até +50%

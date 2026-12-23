@@ -63,10 +63,12 @@ class Progress {
     return reps ~/ repsPerAttribute;
   }
 
+  /// O que foi conquistado: repetições e pontos, sem o valor da classe.
+  int earned(Attribute attribute) =>
+      trained(attribute) + (spent[attribute] ?? 0);
+
   int valueOf(Attribute attribute, HunterClass hunterClass) =>
-      attribute.base(hunterClass) +
-      trained(attribute) +
-      (spent[attribute] ?? 0);
+      attribute.base(hunterClass) + earned(attribute);
 
   int get totalReps => workouts.fold(0, (sum, w) => sum + w.total);
 

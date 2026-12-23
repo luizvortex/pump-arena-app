@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../combat/domain/hunter_power.dart';
 import '../../../dungeon/domain/dungeon.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
+import '../../../progress/data/progress_store.dart';
+import '../../../progress/domain/attribute_effect.dart';
 import '../../data/camera_pose_source.dart';
 import '../../data/simulated_pose_source.dart';
 import '../../domain/exercise.dart';
@@ -37,11 +42,33 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
   late Exercise _exercise =
       widget.dungeon?.floors[widget.floorIndex].exercise ?? Exercise.pushUp;
 
+  HunterPower _power = const HunterPower();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.dungeon != null && !widget.demo) unawaited(_loadPower());
+  }
+
+  Future<void> _loadPower() async {
+    try {
+      _power = AttributeEffect.of(await ProgressStore().load());
+    } on Object catch (error) {
+      // Sem os atributos ainda dá para lutar: o bônus é pequeno.
+      debugPrint('Atributos não lidos: $error');
+    }
+  }
+
   void _start() {
     final PositionGuidePage(:dungeon, :floorIndex, :startAt) = widget;
     final run = dungeon == null
         ? null
-        : DungeonRun(dungeon, floorIndex: floorIndex, startAt: startAt);
+        : DungeonRun(
+            dungeon,
+            floorIndex: floorIndex,
+            startAt: startAt,
+            power: _power,
+          );
     // O ML Kit não existe na web, então lá só há a demonstração.
     final source = widget.demo || kIsWeb
         ? SimulatedPoseSource(exercise: () => run?.exercise ?? _exercise)
