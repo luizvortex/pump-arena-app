@@ -120,8 +120,13 @@ class _Boss extends StatelessWidget {
         Text(
           [
             'Não pare por mais de 5 segundos:\nele recupera vida.',
-            if (run.enemy.exercises case [_, final next, ...])
-              'No meio da luta, mude para ${next.singular}.',
+            ?switch (run.enemy.exercises) {
+              [_, final next] => 'No meio da luta, mude para ${next.singular}.',
+              [final a, final b, final c] =>
+                'Cada parte da vida pede um exercício:\n'
+                    '${a.singular}, ${b.singular} e ${c.singular}.',
+              _ => null,
+            },
           ].join('\n\n'),
           textAlign: TextAlign.center,
           style: theme.textTheme.titleLarge?.copyWith(

@@ -194,4 +194,70 @@ void main() {
       expect(count(session(10.3, exercise: sitUp)), 0);
     });
   });
+
+  group('agachamento', () {
+    const squat = Exercise.squat;
+
+    test('conta 5 com o celular em pé ou deitado', () {
+      expect(count(session(10.3, exercise: squat), squat), 5);
+      expect(
+        count(session(10.3, exercise: squat, aspectRatio: 16 / 9), squat),
+        5,
+      );
+    });
+
+    test('conta com tremor nos pontos', () {
+      final random = Random(7);
+      double noise() => (random.nextDouble() - 0.5) * 0.008;
+      final frames = session(
+        10.3,
+        exercise: squat,
+        change: (f) => withPoints(f, {
+          for (final MapEntry(:key, :value) in f.points.entries)
+            key: Keypoint(
+              value.x + noise(),
+              value.y + noise(),
+              value.likelihood,
+            ),
+        }),
+      );
+      expect(count(frames, squat), 5);
+    });
+
+    test('não conta quem desce pouco', () {
+      expect(count(session(10, exercise: squat, maxDepth: 0.6), squat), 0);
+    });
+
+    test('não conta quem levanta só um joelho', () {
+      final frames = session(
+        10.3,
+        exercise: squat,
+        change: (f) {
+          final still = squatFrame(depth: 0, aspectRatio: f.aspectRatio);
+          return withPoints(f, {
+            ...f.points,
+            for (final p in const [
+              BodyPoint.rightHip,
+              BodyPoint.rightKnee,
+              BodyPoint.rightAnkle,
+            ])
+              p: still.points[p]!,
+          });
+        },
+      );
+      expect(count(frames, squat), 0);
+    });
+
+    test('um exercício não conta como o outro', () {
+      for (final done in Exercise.values) {
+        for (final wanted in Exercise.values) {
+          expect(
+            count(session(10.3, exercise: done), wanted),
+            done == wanted ? 5 : 0,
+            reason: '$done contado como $wanted',
+          );
+        }
+      }
+    });
+  });
 }

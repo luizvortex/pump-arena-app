@@ -10,6 +10,9 @@ enum DungeonReveal {
 
   /// Caveira em chamas que engole a câmera.
   skull,
+
+  /// Slime que salta e estoura na tela.
+  slime,
 }
 
 class DungeonFloor {
@@ -74,9 +77,10 @@ class Dungeon {
     this.requires,
   });
 
-  static const all = [cavernaDosGoblins, criptaDosEsqueletos];
+  static const all = [cavernaDosGoblins, criptaDosEsqueletos, covilDoSlime];
 
   static const _crypt = 'cripta-esqueletos.webp';
+  static const _mine = 'caverna-slimes.webp';
   static const _cave = 'caverna-goblins.webp';
 
   static const cavernaDosGoblins = Dungeon(
@@ -205,6 +209,70 @@ class Dungeon {
           Enemy.esqueletoArqueiro,
           Enemy.esqueletoSoldado,
           Enemy.necromante,
+        ],
+      ),
+    ],
+  );
+
+  static const covilDoSlime = Dungeon(
+    id: 'covil-slime',
+    name: 'Covil do Slime Gigante',
+    rank: 'C',
+    reveal: DungeonReveal.slime,
+    requires: criptaDosEsqueletos,
+    floors: [
+      DungeonFloor(
+        scene: _mine,
+        trioChance: 0.2,
+        enemies: [
+          Enemy.slime,
+          Enemy.slimeDuplo,
+          Enemy.slimeEspinhos,
+          Enemy.slime,
+        ],
+      ),
+      DungeonFloor(
+        scene: _mine,
+        trioChance: 0.25,
+        enemies: [
+          Enemy.slimeDuplo,
+          Enemy.slime,
+          Enemy.slimeEspinhos,
+          Enemy.slimeDuplo,
+          Enemy.slime,
+        ],
+      ),
+      DungeonFloor(
+        scene: _mine,
+        trioChance: 0.3,
+        enemies: [
+          Enemy.slimeEspinhos,
+          Enemy.slimeDuplo,
+          Enemy.slime,
+          Enemy.slimeEspinhos,
+          Enemy.slimeDuplo,
+        ],
+      ),
+      DungeonFloor(
+        scene: _mine,
+        trioChance: 0.35,
+        enemies: [
+          Enemy.slime,
+          Enemy.slimeEspinhos,
+          Enemy.slimeDuplo,
+          Enemy.slime,
+          Enemy.slimeEspinhos,
+          Enemy.slimeDuplo,
+        ],
+      ),
+      DungeonFloor(
+        scene: 'sala-slime-boss.webp',
+        trioChance: 0.4,
+        enemies: [
+          Enemy.slimeEspinhos,
+          Enemy.slimeDuplo,
+          Enemy.slime,
+          Enemy.slimeRei,
         ],
       ),
     ],

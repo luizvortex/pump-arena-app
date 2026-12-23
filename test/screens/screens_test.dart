@@ -342,6 +342,7 @@ void main() {
     await tester.tap(find.text('ABDOMINAL'));
     await tester.pumpAndSettle();
     await shot(tester, 'e5-treino-livre');
+    expect(find.text('AGACHAMENTO'), findsOneWidget);
     await tester.tap(find.text('ESTOU PRONTO'));
     await until(tester, find.textContaining('BOA AMPLITUDE'));
     await tester.tap(find.text('Encerrar treino'));
@@ -373,6 +374,67 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('Covil: portal, trio com agachamento e Slime Rei', (
+    tester,
+  ) async {
+    await setScreen(tester, portrait);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: const PortalsPage(demo: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await shot(tester, 'f1-portais');
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: const PositionGuidePage(dungeon: Dungeon.covilDoSlime),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('A uns 3 metros de distância'), findsOneWidget);
+    await shot(tester, 'f2-guia-agachamento');
+
+    await tester.pumpWidget(
+      dungeonPage(
+        scene: 'caverna-slimes.webp',
+        waves: const [
+          [Enemy.slimeEspinhos, Enemy.slimeDuplo, Enemy.slime],
+        ],
+      ),
+    );
+    await loadSprites(tester);
+    await until(tester, find.textContaining('COMBO x2'));
+    await advance(tester, 1200);
+    await shot(tester, 'f3-trio-slimes');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+
+    await tester.pumpWidget(
+      dungeonPage(
+        scene: 'sala-slime-boss.webp',
+        waves: const [
+          [Enemy.slimeRei],
+        ],
+        rolls: const [0],
+      ),
+    );
+    await loadSprites(tester);
+    await advance(tester, 1200);
+    await shot(tester, 'f4-chefe');
+    await until(tester, find.text('ABDOMINAL'), max: 60);
+    await advance(tester, 700);
+    await shot(tester, 'f5-troca');
+    await until(tester, find.text('FLEXÃO'), max: 60);
+    await until(tester, find.text('VITÓRIA!'), max: 60);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('agachamento'), findsOneWidget);
+    await shot(tester, 'f6-vitoria');
+  });
+
   testWidgets('Necromante pede flexão na metade da vida', (tester) async {
     await setScreen(tester, portrait);
     await tester.pumpWidget(
@@ -398,7 +460,7 @@ void main() {
     await shot(tester, 'e10-chefe-flexao');
     await until(tester, find.text('VITÓRIA!'), max: 90);
     await tester.pumpAndSettle();
-    expect(find.textContaining('  ·  9 abdominais'), findsOneWidget);
+    expect(find.textContaining('  ·  9\u00A0abdominais'), findsOneWidget);
     await shot(tester, 'e11-vitoria');
   });
 
@@ -502,6 +564,26 @@ void main() {
     for (var i = 0; find.text('Toque para pular').evaluate().isNotEmpty; i++) {
       await advance(tester, 100);
       await shot(tester, 'caveira/${'$i'.padLeft(3, '0')}');
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('ENTRAR NO ANDAR 1'), findsOneWidget);
+  }, skip: _outputDir.isEmpty);
+
+  testWidgets('quadros do slime', (tester) async {
+    await setScreen(tester, portrait);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = portrait;
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: const DungeonOpeningPage(dungeon: Dungeon.covilDoSlime),
+      ),
+    );
+    await loadSprites(tester);
+    for (var i = 0; find.text('Toque para pular').evaluate().isNotEmpty; i++) {
+      await advance(tester, 100);
+      await shot(tester, 'slime/${'$i'.padLeft(3, '0')}');
     }
     await tester.pumpAndSettle();
     expect(find.text('ENTRAR NO ANDAR 1'), findsOneWidget);

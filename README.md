@@ -11,12 +11,13 @@ base técnica em [docs/PUMP_ARENA_DOC_TECNICA.md](docs/PUMP_ARENA_DOC_TECNICA.md
 | 1 | Câmera, esqueleto e contagem de repetições | Código pronto; falta calibrar em aparelho real |
 | 2 | Combate: inimigo, HP, dano, combo e crítico | Pronto |
 | 3 | Supabase, login e dungeon 1 | Dungeon 1 pronta (5 andares, progresso salvo no aparelho); falta login |
-| 4 | Abdominal, agachamento, classes, dungeons 2 e 3 | Abdominal e dungeon 2 prontos |
+| 4 | Abdominal, agachamento, classes, dungeons 2 e 3 | Três exercícios e três dungeons prontos; faltam as classes |
 | 5 | Polimento, calibração e vídeo demo | A fazer |
 
 Cada repetição guarda uma amplitude de 0 a 100% (zona de poder do anel: de 90° a
-65° no cotovelo na flexão, de 80° a 50° no quadril no abdominal). Dela saem o
-dano (3 a 6 na flexão, 2 a 4 no abdominal) e a chance de crítico (5% a 40%, dano
+65° no cotovelo na flexão, de 80° a 50° no quadril no abdominal, de 100° a 70° no joelho no
+agachamento). Dela saem o
+dano (3 a 6 na flexão, 2 a 4 no abdominal, 4 a 8 no agachamento) e a chance de crítico (5% a 40%, dano
 em dobro). Combo: +10% por repetição seguida, até +50%; zera após 5 s parado.
 O chefe recupera 2 de vida por segundo depois de 5 s parado.
 Os valores ficam em `lib/features/pose/domain/exercise.dart` e `lib/features/combat/domain/combat_engine.dart`.

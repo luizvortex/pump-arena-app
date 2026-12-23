@@ -20,6 +20,15 @@ class RepThresholds {
       ((bent - angle) / (bent - full)).clamp(0.0, 1.0);
 }
 
+/// Como o corpo precisa estar para a contagem valer.
+enum Posture {
+  lying,
+
+  /// Deitado só na posição inicial; depois o tronco sobe.
+  lyingAtStart,
+  standing,
+}
+
 /// Exercícios que a câmera sabe contar. Os limiares são ponto de partida;
 /// calibrar com usuários reais.
 enum Exercise {
@@ -28,18 +37,13 @@ enum Exercise {
     plural: 'flexões',
     damage: 3,
     thresholds: RepThresholds(bent: 90, extended: 160, full: 65),
+    posture: Posture.lying,
     // Ângulo do cotovelo.
-    left: [
-      BodyPoint.leftShoulder,
-      BodyPoint.leftElbow,
-      BodyPoint.leftWrist,
-      BodyPoint.leftHip,
-    ],
+    left: [BodyPoint.leftShoulder, BodyPoint.leftElbow, BodyPoint.leftWrist],
     right: [
       BodyPoint.rightShoulder,
       BodyPoint.rightElbow,
       BodyPoint.rightWrist,
-      BodyPoint.rightHip,
     ],
     positionHint: 'Fique em posição de flexão',
     startHint: 'Estenda os braços',
@@ -56,25 +60,32 @@ enum Exercise {
     plural: 'abdominais',
     damage: 2,
     thresholds: RepThresholds(bent: 80, extended: 115, full: 50),
+    posture: Posture.lyingAtStart,
     // Ângulo do quadril.
-    left: [
-      BodyPoint.leftShoulder,
-      BodyPoint.leftHip,
-      BodyPoint.leftKnee,
-      BodyPoint.leftHip,
-    ],
-    right: [
-      BodyPoint.rightShoulder,
-      BodyPoint.rightHip,
-      BodyPoint.rightKnee,
-      BodyPoint.rightHip,
-    ],
+    left: [BodyPoint.leftShoulder, BodyPoint.leftHip, BodyPoint.leftKnee],
+    right: [BodyPoint.rightShoulder, BodyPoint.rightHip, BodyPoint.rightKnee],
     positionHint: 'Deite de costas, joelhos dobrados',
     startHint: 'Deite as costas no chão',
     bendHint: 'SUBA',
     extendHint: 'DESÇA',
     deeperHint: 'Suba mais para acender o fogo',
     cameraTip: 'É assim que ela enxerga o tronco subir.',
+  ),
+  squat(
+    singular: 'agachamento',
+    plural: 'agachamentos',
+    damage: 4,
+    thresholds: RepThresholds(bent: 100, extended: 160, full: 70),
+    posture: Posture.standing,
+    // Ângulo do joelho.
+    left: [BodyPoint.leftHip, BodyPoint.leftKnee, BodyPoint.leftAnkle],
+    right: [BodyPoint.rightHip, BodyPoint.rightKnee, BodyPoint.rightAnkle],
+    positionHint: 'Fique em pé, de lado',
+    startHint: 'Estenda as pernas',
+    bendHint: 'DESÇA',
+    extendHint: 'SUBA',
+    deeperHint: 'Desça mais para acender o fogo',
+    cameraTip: 'É assim que ela enxerga o joelho dobrar.',
   );
 
   const Exercise({
@@ -82,6 +93,7 @@ enum Exercise {
     required this.plural,
     required this.damage,
     required this.thresholds,
+    required this.posture,
     required this.left,
     required this.right,
     required this.positionHint,
@@ -99,7 +111,9 @@ enum Exercise {
   final double damage;
   final RepThresholds thresholds;
 
-  /// Os três pontos do ângulo medido (o vértice é o do meio) e o quadril.
+  final Posture posture;
+
+  /// Os três pontos do ângulo medido; o vértice é o do meio.
   final List<BodyPoint> left;
   final List<BodyPoint> right;
 
@@ -110,5 +124,6 @@ enum Exercise {
   final String deeperHint;
   final String cameraTip;
 
-  String count(int n) => '$n ${n == 1 ? singular : plural}';
+  /// Com espaço que não quebra linha.
+  String count(int n) => '$n\u00A0${n == 1 ? singular : plural}';
 }

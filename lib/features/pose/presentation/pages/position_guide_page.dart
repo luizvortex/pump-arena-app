@@ -92,7 +92,10 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
                         selectedForegroundColor: Colors.white,
                         selectedBackgroundColor: theme.colorScheme.primary,
                         minimumSize: const Size.fromHeight(48),
-                        textStyle: theme.textTheme.labelLarge,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        textStyle: theme.textTheme.labelLarge?.copyWith(
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -113,7 +116,7 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
                             painter: SkeletonPainter(
                               frame: exerciseFrame(
                                 _exercise,
-                                depth: _exercise == Exercise.sitUp ? 0.7 : 0,
+                                depth: _exercise == Exercise.pushUp ? 0 : 0.7,
                                 aspectRatio: 1.5,
                               ),
                               color: theme.colorScheme.secondary,
@@ -129,9 +132,11 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
                     title: 'Celular no chão, apoiado',
                     text: 'Encoste em algo firme, com a tela virada para você.',
                   ),
-                  const _Tip(
+                  _Tip(
                     icon: Icons.straighten,
-                    title: 'A uns 2 metros de distância',
+                    title: _exercise.posture == Posture.standing
+                        ? 'A uns 3 metros de distância'
+                        : 'A uns 2 metros de distância',
                     text: 'Você precisa aparecer inteiro, da cabeça aos pés.',
                   ),
                   _Tip(

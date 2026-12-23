@@ -168,7 +168,7 @@ apenas se ela estiver cumprindo.
 |---|---|---|---|
 | Caverna dos Goblins | E | Flexão | ✅ 5 andares, 27 inimigos e chefe |
 | Cripta dos Esqueletos | D | Abdominal; chefe com flexão | ✅ 5 andares, 25 inimigos e chefe de duas fases |
-| Covil do Slime Gigante | C | Agachamento; chefe com os três | Próxima |
+| Covil do Slime Gigante | C | Agachamento; chefe com os três | ✅ 5 andares, 24 inimigos e chefe de três fases |
 
 ## 5.0 Andares ✅ 🎯
 
@@ -192,7 +192,7 @@ A dungeon é uma torre que se sobe andar por andar. O mapa mostra só "Andar 1",
   estava em luta volta com a vida cheia.
 - O andar seguinte abre ao vencer o anterior, e os vencidos podem ser repetidos.
 
-Esta tabela substitui a da seção 6.2 do documento 1.0. O Covil seguirá o mesmo formato.
+Esta tabela substitui a da seção 6.2 do documento 1.0.
 
 ### Cripta dos Esqueletos ✅ 💡
 
@@ -213,6 +213,23 @@ Esta tabela substitui a da seção 6.2 do documento 1.0. O Covil seguirá o mesm
 - O portal abre ao conquistar a Caverna. Quando houver níveis (seção 3.1), passa a
   exigir também o rank D.
 
+### Covil do Slime Gigante ✅ 💡
+
+| Andar | Inimigos | Vida somada | Repetições, em média | Chance de trio |
+|---|---|---|---|---|
+| 1 | 4 | 198 | 21 | 20% |
+| 2 | 5 | 250 | 26 | 25% |
+| 3 | 5 | 276 | 29 | 30% |
+| 4 | 6 | 316 | 33 | 35% |
+| 5 | 4, com o Slime Rei | 338 | 41 | 40% |
+
+- Slime (40 de vida), Slime Duplo (52) e Slime de Espinhos (66). A vida é maior porque
+  o agachamento causa mais dano.
+- **O Slime Rei tem 180 de vida em três partes iguais:** agachamento, abdominal e
+  flexão, com 6 segundos em cada troca. Parado, recupera 3 por segundo.
+- Abertura própria: um slime cai do teto, salta na câmera e estoura em gosma.
+- O portal abre ao conquistar a Cripta. Depois, passa a exigir também o rank C.
+
 ### Pendente de arte 🎯
 
 Integrar os inimigos ao cenário: hoje parecem recortes flutuando sobre o fundo. Refazer
@@ -222,7 +239,7 @@ no Higgsfield, com chão, sombra e luz do próprio cenário, **depois da base pr
 
 ```
 dano = base × (1 + amplitude) × combo × (crítico ? 2 : 1)
-base = 3 na flexão, 2 no abdominal
+base = 4 no agachamento, 3 na flexão, 2 no abdominal
 crítico = 5% + 35% × amplitude
 combo = +10% por repetição seguida, até +50%; zera após 5 s parado
 ```

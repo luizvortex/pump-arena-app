@@ -85,6 +85,11 @@ PoseFrame exerciseFrame(
     aspectRatio: aspectRatio,
     timestamp: timestamp,
   ),
+  Exercise.squat => squatFrame(
+    depth: depth,
+    aspectRatio: aspectRatio,
+    timestamp: timestamp,
+  ),
 };
 
 /// Pose de flexão vista de lado. [depth]: 0 = braço estendido, 1 = embaixo.
@@ -153,6 +158,38 @@ PoseFrame sitUpFrame({
     BodyPoint.leftShoulder: shoulder,
     BodyPoint.leftElbow: shoulder + up * 0.03 + front * 0.11,
     BodyPoint.leftWrist: shoulder + up * 0.09 + front * 0.03,
+    BodyPoint.leftHip: hip,
+    BodyPoint.leftKnee: knee,
+    BodyPoint.leftAnkle: ankle,
+  });
+}
+
+/// Pose de agachamento com os braços à frente.
+/// [depth]: 0 = em pé, 1 = coxas paralelas ao chão ou abaixo.
+PoseFrame squatFrame({
+  required double depth,
+  double aspectRatio = 9 / 16,
+  Duration timestamp = Duration.zero,
+}) {
+  // Com o quadro deitado, quem limita é a altura.
+  final height = min(0.85, 0.66 / aspectRatio);
+  // Ângulo do joelho: ~172 em pé, ~78 com depth 1.
+  final bend = (8 + 93.6 * pow(max(0, depth), 1.225)) * pi / 180;
+  Point<double> tilted(double angle, double length) =>
+      Point(sin(angle), -cos(angle)) * (height * length);
+
+  final reach = 0.35 + 1.1 * depth.clamp(0, 1);
+  const ankle = Point(0.36, 0.0);
+  final knee = ankle + tilted(bend * 0.35, 0.25);
+  final hip = knee + tilted(-bend * 0.65, 0.25);
+  final shoulder = hip + tilted(bend * 0.42, 0.3);
+  final elbow = shoulder + tilted(pi - reach, 0.16);
+
+  return _sideView(aspectRatio, timestamp, {
+    BodyPoint.nose: shoulder + tilted(0.4, 0.13),
+    BodyPoint.leftShoulder: shoulder,
+    BodyPoint.leftElbow: elbow,
+    BodyPoint.leftWrist: elbow + tilted(pi - reach - 0.15, 0.15),
     BodyPoint.leftHip: hip,
     BodyPoint.leftKnee: knee,
     BodyPoint.leftAnkle: ankle,

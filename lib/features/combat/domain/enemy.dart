@@ -77,6 +77,32 @@ class Enemy {
     exercises: [Exercise.sitUp, Exercise.pushUp],
   );
 
+  static const slime = Enemy(
+    name: 'Slime',
+    sprite: 'slime-comum.webp',
+    hp: 40,
+    exercises: [Exercise.squat],
+  );
+  static const slimeDuplo = Enemy(
+    name: 'Slime Duplo',
+    sprite: 'slime-duplo.webp',
+    hp: 52,
+    exercises: [Exercise.squat],
+  );
+  static const slimeEspinhos = Enemy(
+    name: 'Slime de Espinhos',
+    sprite: 'slime-espinhos.webp',
+    hp: 66,
+    exercises: [Exercise.squat],
+  );
+  static const slimeRei = Enemy(
+    name: 'Slime Rei',
+    sprite: 'slime-rei.webp',
+    hp: 180,
+    idleRegen: 3,
+    exercises: [Exercise.squat, Exercise.sitUp, Exercise.pushUp],
+  );
+
   final String name;
 
   /// Arquivo em assets/game/enemies.

@@ -7,7 +7,9 @@ import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/painting.dart' show TextPainter, TextSpan, TextStyle;
 
 import '../features/dungeon/domain/dungeon.dart';
+import 'reveal.dart';
 import 'skull_reveal.dart';
+import 'slime_reveal.dart';
 
 /// Abertura da dungeon: uma fenda corta o escuro, vira portal e a câmera
 /// atravessa até a dungeon, que se apresenta conforme o [reveal].
@@ -27,8 +29,7 @@ class PortalGame extends FlameGame {
   static const _crossEnd = 3.4;
 
   /// Quando o cenário e o título aparecem de vez.
-  double get _titleStart =>
-      _skull == null ? 3.7 : _crossEnd + SkullReveal.diveEnd;
+  double get _titleStart => _crossEnd + (_reveal?.end ?? 0.3);
   double get _duration => _titleStart + 2.5;
 
   static const _white = Color(0xFFFFFFFF);
@@ -58,7 +59,9 @@ class PortalGame extends FlameGame {
   final _random = Random(7);
   final List<_Mote> _motes = [];
   Image? _image;
-  SkullReveal? _skull;
+
+  /// Nulo para os olhos, que são desenhados aqui mesmo.
+  Reveal? _reveal;
   double _time = 0;
   bool _done = false;
 
@@ -71,9 +74,11 @@ class PortalGame extends FlameGame {
 
   @override
   Future<void> onLoad() async {
-    if (reveal == DungeonReveal.skull) {
-      _skull = await SkullReveal.load(_scenes);
-    }
+    _reveal = switch (reveal) {
+      DungeonReveal.eyes => null,
+      DungeonReveal.skull => await SkullReveal.load(_scenes),
+      DungeonReveal.slime => await SlimeReveal.load(_scenes),
+    };
     _image = await _scenes.load(scene);
   }
 
@@ -137,11 +142,11 @@ class PortalGame extends FlameGame {
     }
     canvas.restore();
 
-    final skull = _skull;
-    if (skull == null) {
+    final reveal = _reveal;
+    if (reveal == null) {
       _renderEyes(canvas);
     } else {
-      skull.render(canvas, screen.size, _time - _crossEnd);
+      reveal.render(canvas, screen.size, _time - _crossEnd);
     }
     _renderFlash(canvas, screen);
     _renderTitle(canvas, screen);
@@ -322,7 +327,7 @@ class PortalGame extends FlameGame {
         screen.inflate(20),
         Paint()
           ..color = const Color(0xFF05090B).withValues(
-            alpha: dark * (_skull == null ? 0.82 - 0.24 * show : 0.5),
+            alpha: dark * (_reveal == null ? 0.82 - 0.24 * show : 0.5),
           ),
       );
   }

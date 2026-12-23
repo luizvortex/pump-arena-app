@@ -35,6 +35,7 @@ void main() {
   for (final (dungeon, boss) in [
     (Dungeon.cavernaDosGoblins, Enemy.chefeGoblin),
     (Dungeon.criptaDosEsqueletos, Enemy.necromante),
+    (Dungeon.covilDoSlime, Enemy.slimeRei),
   ]) {
     group(dungeon.name, () {
       test('andares ficam mais difíceis e só o último tem chefe', () {
@@ -222,5 +223,19 @@ void main() {
     }
     expect(run.state.battle.hp, greaterThan(40));
     expect(run.exercise, Exercise.pushUp);
+  });
+
+  test('Slime Rei passa pelos três exercícios em ordem', () {
+    run = DungeonRun(Dungeon.covilDoSlime, floorIndex: 4, startAt: 3);
+    ms = 0;
+    pass(DungeonRun.introTime);
+    pass(const Duration(milliseconds: 100));
+    final seen = <Exercise>[];
+    while (run.state.phase != RunPhase.cleared) {
+      if (seen.lastOrNull != run.exercise) seen.add(run.exercise);
+      run.attack(1);
+      pass(const Duration(seconds: 1));
+    }
+    expect(seen, Enemy.slimeRei.exercises);
   });
 }

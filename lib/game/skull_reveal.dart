@@ -4,9 +4,11 @@ import 'dart:ui';
 import 'package:flame/cache.dart';
 import 'package:flutter/animation.dart' show Curves;
 
+import 'reveal.dart';
+
 /// Revelação da Cripta: uma caveira surge do escuro, o fogo acende nas
 /// órbitas, ela abre a boca e a câmera mergulha em um dos olhos.
-class SkullReveal {
+class SkullReveal implements Reveal {
   SkullReveal._(this._cranium, this._jaw);
 
   static Future<SkullReveal> load(Images images) async => SkullReveal._(
@@ -20,7 +22,10 @@ class SkullReveal {
   static const _diveStart = 2.1;
 
   /// Fim do mergulho: a tela está tomada pelo fogo.
-  static const diveEnd = 2.9;
+  static const _diveEnd = 2.9;
+
+  @override
+  double get end => _diveEnd;
 
   // Medidas em pixels da arte.
   static const _middle = Offset(385, 480);
@@ -39,18 +44,18 @@ class SkullReveal {
   static double _between(double t, double from, double to) =>
       ((t - from) / (to - from)).clamp(0.0, 1.0);
 
-  /// [t] são os segundos desde a travessia.
+  @override
   void render(Canvas canvas, Size size, double t) {
-    if (t < 0 || t > diveEnd + 0.4) return;
+    if (t < 0 || t > _diveEnd + 0.4) return;
     final screen = Offset.zero & size;
-    if (t < diveEnd) {
+    if (t < _diveEnd) {
       canvas.drawRect(screen, Paint()..color = const Color(0xFF02050A));
       _renderSkull(canvas, size, t);
     }
     // O fogo toma a tela e se dissolve na dungeon.
     final fill =
-        _between(t, diveEnd - 0.12, diveEnd) *
-        (1 - _between(t, diveEnd, diveEnd + 0.4));
+        _between(t, _diveEnd - 0.12, _diveEnd) *
+        (1 - _between(t, _diveEnd, _diveEnd + 0.4));
     if (fill > 0) {
       canvas.drawRect(screen, Paint()..color = _pale.withValues(alpha: fill));
     }
@@ -62,7 +67,9 @@ class SkullReveal {
     final roar = Curves.easeOutBack.transform(
       _between(t, _roarAt, _roarAt + 0.25),
     );
-    final dive = Curves.easeInQuart.transform(_between(t, _diveStart, diveEnd));
+    final dive = Curves.easeInQuart.transform(
+      _between(t, _diveStart, _diveEnd),
+    );
 
     // O foco sai do meio do rosto e vai para dentro do olho.
     final fit = min(size.width * 0.82 / 760, size.height * 0.6 / 960);

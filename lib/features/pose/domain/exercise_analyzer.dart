@@ -28,14 +28,20 @@ class ExerciseAnalyzer {
 
   static const minLikelihood = 0.6;
 
-  /// Inclinação máxima ombro-quadril. Evita contar quem só dobra o
-  /// braço ou levanta o joelho em pé.
-  static const maxTorsoInclination = 45.0;
+  /// Inclinação máxima do tronco para contar como deitado. Evita contar quem
+  /// só dobra o braço ou levanta o joelho em pé.
+  static const maxLyingInclination = 45.0;
+
+  /// Mínima para contar como em pé, já que o tronco avança no agachamento.
+  static const minStandingInclination = 30.0;
 
   /// Falhas mais curtas que isso não cancelam a repetição em andamento.
   static const lostTolerance = Duration(milliseconds: 1000);
 
   static const _smoothingWindow = 3;
+
+  static const _leftTorso = [BodyPoint.leftShoulder, BodyPoint.leftHip];
+  static const _rightTorso = [BodyPoint.rightShoulder, BodyPoint.rightHip];
 
   final Exercise exercise;
   final RepCounter counter;
@@ -43,26 +49,34 @@ class ExerciseAnalyzer {
   Duration? _lastTracked;
 
   ExerciseReading analyze(PoseFrame frame) {
-    final left = _confidence(frame, exercise.left);
-    final right = _confidence(frame, exercise.right);
-    // De um dos lados o corpo fica encoberto: usa o mais visível.
-    final side = left >= right ? exercise.left : exercise.right;
-
+    final left = _confidence(frame, exercise.left, _leftTorso);
+    final right = _confidence(frame, exercise.right, _rightTorso);
     if (max(left, right) < minLikelihood) {
       return _lost(frame, PoseStatus.notVisible);
     }
 
-    final [shoulder, vertex, end, hip] = [
-      for (final p in side) frame.points[p]!,
-    ];
-    final raw = angleAt(shoulder, vertex, end, frame.aspectRatio);
-    // No abdominal o tronco sobe: só precisa estar deitado na posição inicial.
-    final mustLie =
-        exercise != Exercise.sitUp || raw > exercise.thresholds.extended;
-    if (mustLie &&
-        inclination(shoulder, hip, frame.aspectRatio) > maxTorsoInclination) {
-      return _lost(frame, PoseStatus.notInPosition);
+    // De um dos lados o corpo fica encoberto: usa o mais visível.
+    final useLeft = left >= right;
+    var raw = _angle(frame, useLeft ? exercise.left : exercise.right);
+    // Agachar dobra as duas pernas. Com ambas à vista vale a mais esticada,
+    // para não contar quem levanta só um joelho.
+    if (exercise == Exercise.squat && min(left, right) >= minLikelihood) {
+      raw = max(raw, _angle(frame, useLeft ? exercise.right : exercise.left));
     }
+
+    final [shoulder, hip] = useLeft ? _leftTorso : _rightTorso;
+    final torso = inclination(
+      frame.points[shoulder]!,
+      frame.points[hip]!,
+      frame.aspectRatio,
+    );
+    final inPosition = switch (exercise.posture) {
+      Posture.lying => torso <= maxLyingInclination,
+      Posture.lyingAtStart =>
+        torso <= maxLyingInclination || raw <= exercise.thresholds.extended,
+      Posture.standing => torso >= minStandingInclination,
+    };
+    if (!inPosition) return _lost(frame, PoseStatus.notInPosition);
 
     _lastTracked = frame.timestamp;
     _recentAngles.add(raw);
@@ -85,6 +99,17 @@ class ExerciseAnalyzer {
     return ExerciseReading(status);
   }
 
-  double _confidence(PoseFrame frame, List<BodyPoint> side) =>
-      side.map((p) => frame.points[p]?.likelihood ?? 0).reduce(min);
+  double _angle(PoseFrame frame, List<BodyPoint> joints) {
+    final [a, vertex, b] = [for (final p in joints) frame.points[p]!];
+    return angleAt(a, vertex, b, frame.aspectRatio);
+  }
+
+  double _confidence(
+    PoseFrame frame,
+    List<BodyPoint> joints,
+    List<BodyPoint> torso,
+  ) => [
+    ...joints,
+    ...torso,
+  ].map((p) => frame.points[p]?.likelihood ?? 0).reduce(min);
 }
