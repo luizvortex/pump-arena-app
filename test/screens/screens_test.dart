@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:pump_arena/core/camera/photo_camera.dart';
 import 'package:pump_arena/core/theme/app_theme.dart';
 import 'package:pump_arena/features/combat/domain/enemy.dart';
 import 'package:pump_arena/features/dungeon/data/dungeon_progress_store.dart';
@@ -17,10 +18,17 @@ import 'package:pump_arena/features/dungeon/presentation/pages/dungeon_page.dart
 import 'package:pump_arena/features/dungeon/presentation/pages/portals_page.dart';
 import 'package:pump_arena/features/face/domain/face_camera.dart';
 import 'package:pump_arena/features/face/presentation/pages/face_scan_page.dart';
+import 'package:pump_arena/features/food/domain/food.dart';
+import 'package:pump_arena/features/food/domain/food_camera.dart';
+import 'package:pump_arena/features/food/domain/meal.dart';
+import 'package:pump_arena/features/food/presentation/pages/food_page.dart';
+import 'package:pump_arena/features/food/presentation/pages/food_scan_page.dart';
+import 'package:pump_arena/features/food/presentation/pages/meal_page.dart';
 import 'package:pump_arena/features/hunter/data/hunter_store.dart';
 import 'package:pump_arena/features/hunter/domain/avatar.dart';
 import 'package:pump_arena/features/hunter/domain/hunter.dart';
 import 'package:pump_arena/features/hunter/domain/hunter_class.dart';
+import 'package:pump_arena/features/missions/domain/day_log.dart';
 import 'package:pump_arena/features/missions/domain/habit.dart';
 import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
@@ -30,6 +38,7 @@ import 'package:pump_arena/features/pose/presentation/pages/position_guide_page.
 import 'package:pump_arena/features/pose/presentation/pages/workout_page.dart';
 import 'package:pump_arena/features/progress/data/progress_store.dart';
 import 'package:pump_arena/features/progress/domain/attribute.dart';
+import 'package:pump_arena/features/progress/domain/progress.dart';
 import 'package:pump_arena/features/progress/domain/workout.dart';
 import 'package:pump_arena/main.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -87,16 +96,38 @@ class _Draw implements Random {
   bool nextBool() => throw UnimplementedError();
 }
 
+class _FakeFoodCamera implements FoodCamera {
+  _FakeFoodCamera(this.seen, {this.error});
+
+  final Set<Food> seen;
+  final CameraError? error;
+
+  @override
+  Future<void> start() async {
+    if (error case final e?) throw CameraFailure(e);
+  }
+
+  @override
+  Widget preview(BuildContext context) => const ColoredBox(
+    color: Color(0xFF3A4256),
+    child: Icon(Icons.dinner_dining, size: 220, color: Color(0xFF56607A)),
+  );
+  @override
+  Future<Set<Food>?> capture() async => seen;
+  @override
+  Future<void> dispose() async {}
+}
+
 class _FakeFaceCamera implements FaceCamera {
   _FakeFaceCamera({this.error});
 
-  final FaceCameraError? error;
+  final CameraError? error;
   Avatar? result;
   bool disposed = false;
 
   @override
   Future<void> start() async {
-    if (error case final e?) throw FaceCameraException(e);
+    if (error case final e?) throw CameraFailure(e);
   }
 
   @override
@@ -545,7 +576,12 @@ void main() {
 
     await store.log(
       DateTime.now(),
-      (day) => day.change(Habit.water, 8).change(Habit.protein, 3),
+      (day) => day
+          .change(Habit.water, 8)
+          .addMeal(
+            Meal(at: DateTime.now(), label: 'Frango', protein: 100),
+            100,
+          ),
     );
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byTooltip('Marcar Dormir no horário'));
@@ -575,6 +611,123 @@ void main() {
     await tester.tap(find.byTooltip('Apagar Ler 10 páginas'));
     await tester.pumpAndSettle();
     expect(find.text('Ler 10 páginas'), findsNothing);
+  });
+
+  testWidgets('alimentação: da foto à meta de proteína', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
+    await tester.pumpWidget(
+      PumpArenaApp(
+        openFoodCamera: () => _FakeFoodCamera({Food.chicken, Food.rice}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Missões'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'f1-missoes');
+    await tester.tap(find.text('Comer 100 g de proteína'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'f2-alimentacao');
+
+    await tester.tap(find.text('FOTOGRAFAR O PRATO'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'f3-foto');
+    await tester.tap(find.text('TIRAR FOTO'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Mais Frango grelhado'));
+    await tester.pumpAndSettle();
+    expect(find.text('1,5'), findsOneWidget);
+    await shot(tester, 'f4-conferir');
+    // 1,5 filé e uma colher de arroz.
+    await tester.tap(find.text('SALVAR · 49 G DE PROTEÍNA'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Faltam 51 g'), findsOneWidget);
+
+    // Agora pela lista, até bater a meta.
+    await tester.tap(find.text('Escolher na lista'));
+    await tester.pumpAndSettle();
+    expect(find.text('ESCOLHA UM ALIMENTO'), findsOneWidget);
+    await tester.tap(find.text('Carne bovina'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Mais Carne bovina'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('SALVAR'));
+    await tester.pumpAndSettle();
+    expect(find.text('META DE PROTEÍNA ATINGIDA'), findsOneWidget);
+    await shot(tester, 'f5-meta');
+    await tester.tap(find.text('CONTINUAR'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Missão cumprida'), findsOneWidget);
+    await shot(tester, 'f6-cumprida');
+
+    // Apagar desfaz.
+    await tester.tap(find.byTooltip('Apagar Carne bovina'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Faltam 51 g'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Menos meta'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Menos meta'));
+    await tester.pumpAndSettle();
+    expect((await ProgressStore().load()).routine.protein, 95);
+  });
+
+  testWidgets('alimentação: foto sem resposta e câmera bloqueada', (
+    tester,
+  ) async {
+    await setScreen(tester, portrait);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: const MealPage(seen: {}),
+      ),
+    );
+    expect(find.textContaining('Não reconheci'), findsOneWidget);
+    await shot(tester, 'f7-nao-reconheceu');
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: FoodScanPage(
+          camera: _FakeFoodCamera({}, error: CameraError.permissionDenied),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Voltar e escolher na lista'), findsOneWidget);
+  });
+
+  testWidgets('alimentação cabe em tela pequena com letra grande', (
+    tester,
+  ) async {
+    await setScreen(tester, const Size(320, 568));
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    for (final (name, page) in [
+      (
+        'f8-pequena-dia',
+        FoodPage(
+          hunter: const Hunter(name: 'Luiz'),
+          initial: const Progress().withDay(
+            DateTime.now(),
+            const DayLog().addMeal(
+              Meal(at: DateTime.now(), label: 'Frango, Arroz', protein: 40),
+              100,
+            ),
+          ),
+          openCamera: () => _FakeFoodCamera({}),
+          onLog: (_) {},
+          onRoutine: (_) {},
+        ),
+      ),
+      ('f9-pequena-refeicao', const MealPage(seen: {Food.groundBeef})),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(theme: AppTheme.darkTheme, home: page),
+      );
+      await tester.pumpAndSettle();
+      await shot(tester, name);
+      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('missões: dia de descanso e hora de dormir', (tester) async {
@@ -683,7 +836,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.darkTheme,
         home: FaceScanPage(
-          camera: _FakeFaceCamera(error: FaceCameraError.permissionDenied),
+          camera: _FakeFaceCamera(error: CameraError.permissionDenied),
         ),
       ),
     );

@@ -3,100 +3,36 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:camera/camera.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 
+import '../../../core/camera/device_photo_camera.dart';
 import '../../hunter/domain/avatar.dart';
-import '../domain/face_camera.dart';
 import '../domain/face_reading.dart';
 
 /// Câmera frontal + ML Kit, tudo no aparelho.
-class DeviceFaceCamera implements FaceCamera {
-  CameraController? _camera;
-  FaceDetector? _detector;
-  bool _disposed = false;
+class DeviceFaceCamera extends DevicePhotoCamera<Avatar> {
+  DeviceFaceCamera() : super(CameraLensDirection.front);
+
+  final _detector = FaceDetector(
+    options: FaceDetectorOptions(
+      enableContours: true,
+      performanceMode: FaceDetectorMode.accurate,
+    ),
+  );
 
   @override
-  Future<void> start() async {
-    CameraController? camera;
-    try {
-      final cameras = await availableCameras();
-      if (cameras.isEmpty) {
-        throw const FaceCameraException(FaceCameraError.noCamera);
-      }
-      camera = CameraController(
-        cameras.firstWhere(
-          (c) => c.lensDirection == CameraLensDirection.front,
-          orElse: () => cameras.first,
-        ),
-        ResolutionPreset.high,
-        enableAudio: false,
-      );
-      await camera.initialize();
-      if (_disposed) return await camera.dispose();
-      _camera = camera;
-      _detector = FaceDetector(
-        options: FaceDetectorOptions(
-          enableContours: true,
-          performanceMode: FaceDetectorMode.accurate,
-        ),
-      );
-    } on CameraException catch (e) {
-      await camera?.dispose();
-      throw FaceCameraException(
-        e.code.startsWith('CameraAccess')
-            ? FaceCameraError.permissionDenied
-            : FaceCameraError.unavailable,
-      );
-    }
-  }
-
-  @override
-  Widget preview(BuildContext context) {
-    final camera = _camera;
-    if (camera == null || !camera.value.isInitialized) {
-      return const SizedBox.expand();
-    }
-    // O tamanho vem deitado; a tela está em pé.
-    final size = camera.value.previewSize!;
-    return FittedBox(
-      fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox(
-        width: size.shortestSide,
-        height: size.longestSide,
-        child: CameraPreview(camera),
-      ),
+  Future<Avatar?> read(File file) async {
+    final faces = await _detector.processImage(InputImage.fromFile(file));
+    if (faces.isEmpty) return null;
+    // A pessoa mais perto da câmera.
+    final face = faces.reduce(
+      (a, b) => a.boundingBox.width >= b.boundingBox.width ? a : b,
     );
-  }
-
-  @override
-  Future<Avatar?> capture() async {
-    final camera = _camera;
-    final detector = _detector;
-    if (camera == null || detector == null) return null;
-    File? file;
-    try {
-      file = File((await camera.takePicture()).path);
-      final faces = await detector.processImage(InputImage.fromFile(file));
-      if (faces.isEmpty) return null;
-      // A pessoa mais perto da câmera.
-      final face = faces.reduce(
-        (a, b) => a.boundingBox.width >= b.boundingBox.width ? a : b,
-      );
-      final photo = await _open(file);
-      final geometry = _geometryOf(face);
-      return photo == null || geometry == null
-          ? null
-          : avatarFromFace(photo, geometry);
-    } on CameraException {
-      throw const FaceCameraException(FaceCameraError.unavailable);
-    } on PlatformException {
-      throw const FaceCameraException(FaceCameraError.unavailable);
-    } finally {
-      if (file != null && file.existsSync()) await file.delete();
-    }
+    final photo = await _open(file);
+    final geometry = _geometryOf(face);
+    return photo == null || geometry == null
+        ? null
+        : avatarFromFace(photo, geometry);
   }
 
   /// O decodificador já entrega a foto em pé, como o ML Kit a enxerga.
@@ -161,12 +97,7 @@ class DeviceFaceCamera implements FaceCamera {
 
   @override
   Future<void> dispose() async {
-    _disposed = true;
-    final camera = _camera;
-    final detector = _detector;
-    _camera = null;
-    _detector = null;
-    await camera?.dispose();
-    await detector?.close();
+    await super.dispose();
+    await _detector.close();
   }
 }

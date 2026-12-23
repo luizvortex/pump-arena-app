@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../../food/domain/protein_goal.dart';
 import '../../hunter/domain/hunter.dart';
 import '../../hunter/domain/hunter_class.dart';
 import '../../missions/domain/day_log.dart';
@@ -117,6 +118,9 @@ class Progress {
     final kept = trained.values.where((n) => n >= hunter.daysPerWeek).length;
     return min(maxWorkoutGoal, (base * pow(1.1, kept)).round());
   }
+
+  int proteinGoal(Hunter hunter) =>
+      routine.protein ?? ProteinGoal.suggested(hunter);
 
   /// Descansos que ainda dá para marcar nesta semana, contando hoje.
   int restsLeft(Hunter hunter, DateTime now) {

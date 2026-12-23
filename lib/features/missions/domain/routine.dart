@@ -1,8 +1,13 @@
+import '../../food/domain/protein_goal.dart';
 import 'day_log.dart';
 
 /// O que a pessoa escolheu para o seu dia a dia.
 class Routine {
-  const Routine({this.tasks = const [], this.bedtime = defaultBedtime});
+  const Routine({
+    this.tasks = const [],
+    this.bedtime = defaultBedtime,
+    this.protein,
+  });
 
   factory Routine.fromJson(Map<String, Object?> json) => Routine(
     tasks: [
@@ -12,6 +17,10 @@ class Routine {
     bedtime: switch (json['bedtime']) {
       final int minutes => minutes.clamp(0, 24 * 60 - 1),
       _ => defaultBedtime,
+    },
+    protein: switch (json['protein']) {
+      final int grams => ProteinGoal.clamp(grams),
+      _ => null,
     },
   );
 
@@ -24,6 +33,15 @@ class Routine {
   /// Hora de dormir, em minutos desde a meia-noite.
   final int bedtime;
 
+  /// Meta de proteína escolhida, em gramas; nula para seguir a sugerida.
+  final int? protein;
+
+  Routine _with({List<String>? tasks, int? bedtime, int? protein}) => Routine(
+    tasks: tasks ?? this.tasks,
+    bedtime: bedtime ?? this.bedtime,
+    protein: protein ?? this.protein,
+  );
+
   String get bedtimeLabel =>
       '${'${bedtime ~/ 60}'.padLeft(2, '0')}:'
       '${'${bedtime % 60}'.padLeft(2, '0')}';
@@ -34,18 +52,22 @@ class Routine {
   Routine addTask(String name) {
     final task = name.trim();
     if (task.isEmpty || isFull || tasks.contains(task)) return this;
-    return Routine(tasks: [...tasks, task], bedtime: bedtime);
+    return _with(tasks: [...tasks, task]);
   }
 
-  Routine removeTask(String task) => Routine(
+  Routine removeTask(String task) => _with(
     tasks: [
       for (final t in tasks)
         if (t != task) t,
     ],
-    bedtime: bedtime,
   );
 
-  Routine withBedtime(int minutes) => Routine(tasks: tasks, bedtime: minutes);
+  Routine withBedtime(int minutes) => _with(bedtime: minutes);
+  Routine withProtein(int grams) => _with(protein: grams);
 
-  Map<String, Object?> toJson() => {'tasks': tasks, 'bedtime': bedtime};
+  Map<String, Object?> toJson() => {
+    'tasks': tasks,
+    'bedtime': bedtime,
+    'protein': protein,
+  };
 }

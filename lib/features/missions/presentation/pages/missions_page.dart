@@ -26,6 +26,7 @@ class MissionsPage extends StatefulWidget {
     required this.onLog,
     required this.onRoutine,
     required this.onTrain,
+    required this.onFood,
   });
 
   final Hunter hunter;
@@ -33,6 +34,7 @@ class MissionsPage extends StatefulWidget {
   final ValueChanged<DayLog Function(DayLog day)> onLog;
   final ValueChanged<Routine> onRoutine;
   final VoidCallback onTrain;
+  final VoidCallback onFood;
 
   @override
   State<MissionsPage> createState() => _MissionsPageState();
@@ -113,7 +115,14 @@ class _MissionsPageState extends State<MissionsPage> {
         ),
       const SectionTitle('Rotina'),
       const SizedBox(height: 4),
-      for (final habit in Habit.routine) _habit(habit, day),
+      for (final habit in Habit.routine)
+        if (habit == Habit.protein)
+          _ProteinCard(
+            Mission.protein(_progress, widget.hunter, now),
+            onTap: widget.onFood,
+          )
+        else
+          _habit(habit, day),
       const SectionTitle('Pessoal'),
       const SizedBox(height: 4),
       for (final task in _routine.tasks)
@@ -226,6 +235,72 @@ class _MissionsPageState extends State<MissionsPage> {
     icon: const Icon(Icons.add),
     label: const Text('Nova tarefa'),
   );
+}
+
+/// Leva à alimentação, onde a proteína é somada.
+class _ProteinCard extends StatelessWidget {
+  const _ProteinCard(this.mission, {required this.onTap});
+
+  final Mission mission;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final color = mission.complete ? AppColors.good : AppColors.ice;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: SurfaceCard(
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            child: Row(
+              children: [
+                IconTile(mission.icon, color: color),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        mission.title,
+                        style: text.labelLarge?.copyWith(fontSize: 15),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${mission.done} de ${mission.goal} g · '
+                        '+${mission.xp} XP',
+                        style: text.bodyLarge?.copyWith(
+                          fontSize: 13,
+                          height: 1.3,
+                          color: mission.complete ? AppColors.good : null,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Meter(mission.done / mission.goal, color: color),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                SizedBox.square(
+                  dimension: 48,
+                  child: Icon(
+                    mission.complete
+                        ? Icons.check
+                        : Icons.photo_camera_outlined,
+                    color: color,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Chest extends StatelessWidget {

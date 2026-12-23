@@ -243,7 +243,7 @@ inimigos.
 |---|---|---|
 | Treinar *N* repetições | Câmera, em qualquer portal ou no treino livre | 40 XP |
 | Beber água | 8 copos, um toque por copo | 10 XP |
-| Comer proteína | 3 refeições | 10 XP |
+| Comer *N* g de proteína | Soma das refeições, por foto do prato ou pela lista | 20 XP |
 | Dormir no horário | Marca pela manhã; a hora é escolhida pela pessoa | 20 XP |
 | Baú do dia | As quatro acima | 20 XP e 50 de ouro |
 | Tarefa pessoal | Até 3, repetem todo dia | 10 XP cada |
@@ -297,8 +297,20 @@ apenas se ela estiver cumprindo.
 
 ## 4.4 Alimentação
 
-- Registro por refeição, com um toque: teve proteína? teve fruta ou verdura? foi no
-  horário?
+- **Meta de proteína** ✅: 1,4 g por kg, o começo da faixa indicada para quem treina, sem
+  contar peso acima do IMC 25. Vai de 40 a 220 g, e a pessoa pode mudar. Passar da meta não
+  rende mais.
+- **Foto do prato** ✅: o ML Kit, com o modelo de pratos do Google (AIY food_V1, licença
+  Apache 2.0, 21 MB), roda no aparelho e sugere os alimentos. A pessoa confere e diz a
+  quantidade em medidas de casa. A foto é apagada em seguida.
+- **Limites da foto:** o modelo reconhece o prato, não os gramas nem cada ingrediente, e foi
+  treinado mais com comida norte-americana. O próprio Google avisa que ele não serve para
+  calcular nutrição; por isso a conta vem da tabela e da quantidade informada.
+- **Tabela** (`food.dart`): 19 alimentos, com base na TACO. Falta conferir cada valor na
+  tabela oficial antes do lançamento. O que não está nela entra pelos gramas do rótulo.
+- **Depois 💡:** IA na nuvem para pratos misturados. Tem custo por foto e exige conta,
+  servidor e consentimento para a imagem sair do aparelho.
+- Fruta, verdura e horário das refeições: ainda não existem.
 - Premia **comer bem e regularmente**, nunca comer menos.
 - **Fora do app:** contagem de calorias, meta de peso, prêmio por emagrecer ou por jejum.
   Combinar jogo com restrição alimentar pode estimular transtornos.

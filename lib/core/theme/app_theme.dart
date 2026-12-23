@@ -80,6 +80,16 @@ abstract final class AppTheme {
           color: AppColors.text,
         ),
       ),
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.surface,
+        side: const BorderSide(color: AppColors.line, width: 1.5),
+        labelStyle: GoogleFonts.inter(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          color: AppColors.text,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
       timePickerTheme: const TimePickerThemeData(
         backgroundColor: AppColors.surface,
         dialBackgroundColor: AppColors.raised,

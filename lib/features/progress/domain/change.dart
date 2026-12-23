@@ -1,9 +1,11 @@
+import '../../missions/domain/habit.dart';
 import 'attribute.dart';
 import 'progress.dart';
 import 'workout.dart';
 
 enum Milestone {
   workout('Missão de treino cumprida'),
+  protein('Meta de proteína atingida'),
   dayChest('Baú do dia aberto'),
   weekFloors('Andares da semana vencidos'),
   weekNights('Noites da semana cumpridas'),
@@ -39,6 +41,7 @@ class Change {
     final week = progress.week(at);
     return {
       if (day.workoutDone) Milestone.workout,
+      if (day.isDone(Habit.protein)) Milestone.protein,
       if (day.chestOpen) Milestone.dayChest,
       if (week.floorsDone) Milestone.weekFloors,
       if (week.nightsDone) Milestone.weekNights,

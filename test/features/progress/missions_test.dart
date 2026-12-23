@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pump_arena/features/food/domain/meal.dart';
 import 'package:pump_arena/features/hunter/data/hunter_store.dart';
 import 'package:pump_arena/features/hunter/domain/hunter.dart';
 import 'package:pump_arena/features/missions/domain/day_log.dart';
@@ -22,8 +23,10 @@ const luiz = Hunter(name: 'Luiz');
 Workout workout(int reps, DateTime at, {bool cleared = false}) =>
     Workout(startedAt: at, reps: {Exercise.pushUp: reps}, cleared: cleared);
 
-DayLog routineDone(DayLog day) =>
-    day.change(Habit.water, 8).change(Habit.protein, 3).change(Habit.sleep, 1);
+DayLog routineDone(DayLog day) => day
+    .change(Habit.water, 8)
+    .addMeal(Meal(at: now, label: 'Frango', protein: 100), 100)
+    .change(Habit.sleep, 1);
 
 void main() {
   setUp(
@@ -31,10 +34,10 @@ void main() {
         InMemorySharedPreferencesAsync.empty(),
   );
 
-  test('dia completo rende 100 XP e o baú', () {
+  test('dia completo rende 110 XP e o baú', () {
     final day = routineDone(const DayLog(workoutDone: true));
     expect(day.chestOpen, isTrue);
-    expect(day.xp, 100);
+    expect(day.xp, 110);
     expect(day.gold, 50);
   });
 

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/camera/camera_problem.dart';
+import '../../../../core/camera/photo_camera.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/face_camera.dart';
 
@@ -23,7 +25,7 @@ class _FaceScanPageState extends State<FaceScanPage>
   );
   bool _ready = false;
   bool _reading = false;
-  FaceCameraError? _error;
+  CameraError? _error;
   String _hint = 'Encaixe o rosto no contorno, de frente e com boa luz.';
 
   @override
@@ -37,7 +39,7 @@ class _FaceScanPageState extends State<FaceScanPage>
     try {
       await widget.camera.start();
       if (mounted) setState(() => _ready = true);
-    } on FaceCameraException catch (e) {
+    } on CameraFailure catch (e) {
       if (mounted) setState(() => _error = e.error);
     }
   }
@@ -85,7 +87,14 @@ class _FaceScanPageState extends State<FaceScanPage>
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-          child: _error == null ? _camera(theme) : _failure(theme),
+          child: switch (_error) {
+            null => _camera(theme),
+            final error => CameraProblem(
+              error: error,
+              onRetry: _start,
+              skipLabel: 'Montar à mão',
+            ),
+          },
         ),
       ),
     );
@@ -127,37 +136,6 @@ class _FaceScanPageState extends State<FaceScanPage>
         child: const Text('TIRAR FOTO'),
       ),
     ],
-  );
-
-  Widget _failure(ThemeData theme) => Center(
-    child: SingleChildScrollView(
-      child: Column(
-        children: [
-          const Icon(Icons.no_photography_outlined, size: 48),
-          const SizedBox(height: 16),
-          Text(
-            switch (_error!) {
-              FaceCameraError.permissionDenied =>
-                'Libere a câmera nas configurações do celular para usar a foto.',
-              FaceCameraError.noCamera => 'Nenhuma câmera foi encontrada.',
-              FaceCameraError.unavailable => 'A câmera não respondeu.',
-            },
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: _start,
-            child: const Text('TENTAR DE NOVO'),
-          ),
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Montar à mão'),
-          ),
-        ],
-      ),
-    ),
   );
 }
 

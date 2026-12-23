@@ -31,7 +31,11 @@ class _ChangeDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              leveledUp ? Icons.keyboard_double_arrow_up : Icons.inventory_2,
+              switch (change.milestones.lastOrNull) {
+                _ when leveledUp => Icons.keyboard_double_arrow_up,
+                Milestone.protein => Icons.restaurant,
+                _ => Icons.inventory_2,
+              },
               size: 64,
               color: AppColors.gold,
             ),

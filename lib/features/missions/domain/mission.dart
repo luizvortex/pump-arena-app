@@ -40,6 +40,18 @@ class Mission {
     xp: habit.xp,
   );
 
+  factory Mission.protein(Progress progress, Hunter hunter, DateTime now) {
+    final goal = progress.proteinGoal(hunter);
+    final day = progress.day(now);
+    return Mission(
+      icon: Habit.protein.icon,
+      title: 'Comer $goal g de proteína',
+      done: day.isDone(Habit.protein) ? goal : day.protein.clamp(0, goal - 1),
+      goal: goal,
+      xp: Habit.protein.xp,
+    );
+  }
+
   /// As que contam para o baú do dia.
   static List<Mission> daily(Progress progress, Hunter hunter, DateTime now) {
     final day = progress.day(now);
@@ -48,7 +60,11 @@ class Mission {
         Mission.habit(Habit.stretch, day)
       else
         Mission.workout(progress, hunter, now),
-      for (final habit in Habit.routine) Mission.habit(habit, day),
+      for (final habit in Habit.routine)
+        if (habit == Habit.protein)
+          Mission.protein(progress, hunter, now)
+        else
+          Mission.habit(habit, day),
     ];
   }
 
