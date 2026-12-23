@@ -1,0 +1,38 @@
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+
+import '../../../../core/utils/format.dart';
+import '../../../../game/enemy_game.dart';
+import '../../domain/combat_engine.dart';
+
+/// Inimigo animado, que reage a cada golpe novo em [battle].
+class EnemyView extends StatefulWidget {
+  const EnemyView({super.key, required this.battle});
+
+  final BattleState battle;
+
+  @override
+  State<EnemyView> createState() => _EnemyViewState();
+}
+
+class _EnemyViewState extends State<EnemyView> {
+  late final _game = EnemyGame(sprite: widget.battle.enemy.sprite);
+
+  @override
+  void didUpdateWidget(EnemyView old) {
+    super.didUpdateWidget(old);
+    final battle = widget.battle;
+    if (battle.hits.length > old.battle.hits.length) {
+      final hit = battle.hits.last;
+      _game.hit(
+        formatDecimal(hit.damage),
+        critical: hit.critical,
+        lethal: battle.defeated,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      IgnorePointer(child: GameWidget(game: _game));
+}

@@ -8,14 +8,15 @@ Visão completa em [docs/PUMP_ARENA_DOC_TECNICA.md](docs/PUMP_ARENA_DOC_TECNICA.
 | Sprint | Entrega | Situação |
 |---|---|---|
 | 1 | Câmera, esqueleto e contagem de flexões | Código pronto; falta calibrar em aparelho real |
-| 2 | Combate: inimigo, HP, dano, combo e crítico | A fazer |
+| 2 | Combate: inimigo, HP, dano, combo e crítico | Pronto para o Goblin Batedor |
 | 3 | Supabase, login e dungeon 1 | A fazer (tela de login já desenhada) |
 | 4 | Abdominal, agachamento, classes, dungeons 2 e 3 | A fazer |
 | 5 | Polimento, calibração e vídeo demo | A fazer |
 
 Cada flexão guarda uma amplitude de 0 a 100% (zona de poder do anel, de 90° a
-65° no cotovelo). Decidido: mais amplitude = mais dano e mais chance de crítico.
-Os valores ainda serão definidos.
+65° no cotovelo). Dela saem o dano (3 a 6) e a chance de crítico (5% a 40%, dano
+em dobro). Combo: +10% por flexão seguida, até +50%; zera após 5 s parado.
+Os valores ficam em `lib/features/combat/domain/combat_engine.dart`.
 
 Em aberto: o documento dá HP ao jogador, mas não define como os inimigos atacam.
 
@@ -42,6 +43,11 @@ Para salvar as telas em imagem:
 ```bash
 flutter test --update-goldens --dart-define=SCREENSHOTS=/tmp/telas test/screens
 ```
+
+## APK
+
+O GitHub só gera o APK sob demanda: commit com `[apk]` na mensagem ou execução
+manual do workflow CI (esta exige o workflow na branch principal).
 
 ## Artes
 

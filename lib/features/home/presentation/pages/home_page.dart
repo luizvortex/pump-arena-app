@@ -1,14 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../combat/domain/enemy.dart';
 import '../../../pose/presentation/pages/position_guide_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  void _open(BuildContext context, {bool demo = false}) {
+  void _open(BuildContext context, {Enemy? enemy, bool demo = false}) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => PositionGuidePage(demo: demo)),
+      MaterialPageRoute<void>(
+        builder: (_) => PositionGuidePage(enemy: enemy, demo: demo),
+      ),
     );
   }
 
@@ -70,18 +73,31 @@ class HomePage extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'A câmera conta cada flexão para você.',
+                          'Cada flexão é um golpe. Quanto mais fundo, mais forte.',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyLarge,
                         ),
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 28),
                         ElevatedButton(
+                          onPressed: () =>
+                              _open(context, enemy: Enemy.goblinBatedor),
+                          child: const Text('ENFRENTAR O GOBLIN'),
+                        ),
+                        const SizedBox(height: 4),
+                        TextButton(
                           onPressed: () => _open(context),
-                          child: const Text('TREINAR FLEXÕES'),
+                          child: const Text(
+                            'Treino livre',
+                            style: TextStyle(color: Colors.white),
+                          ),
                         ),
                         if (kDebugMode && !kIsWeb)
                           TextButton(
-                            onPressed: () => _open(context, demo: true),
+                            onPressed: () => _open(
+                              context,
+                              enemy: Enemy.goblinBatedor,
+                              demo: true,
+                            ),
                             child: Text(
                               'Ver demonstração sem câmera',
                               style: TextStyle(

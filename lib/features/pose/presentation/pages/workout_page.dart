@@ -6,6 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/utils/keep_screen_on.dart';
+import '../../../combat/domain/combat_engine.dart';
+import '../../../combat/presentation/widgets/enemy_health_bar.dart';
+import '../../../combat/presentation/widgets/enemy_view.dart';
 import '../../data/camera_pose_source.dart';
 import '../../domain/heat_meter.dart';
 import '../../domain/pose_source.dart';
@@ -17,17 +20,27 @@ import '../widgets/skeleton_painter.dart';
 import 'workout_summary_page.dart';
 
 class WorkoutPage extends StatefulWidget {
-  const WorkoutPage({super.key, required this.source});
+  const WorkoutPage({super.key, required this.source, this.combat});
 
   /// A página assume o controle e libera a fonte ao fechar.
   final PoseSource source;
+
+  /// Nulo no treino livre.
+  final CombatEngine? combat;
 
   @override
   State<WorkoutPage> createState() => _WorkoutPageState();
 }
 
 class _WorkoutPageState extends State<WorkoutPage> {
-  late final WorkoutCubit _cubit = WorkoutCubit(widget.source);
+  /// Tempo para ver o inimigo cair antes do resultado.
+  static const _victoryDelay = Duration(milliseconds: 1900);
+
+  late final WorkoutCubit _cubit = WorkoutCubit(
+    widget.source,
+    combat: widget.combat,
+  );
+  Timer? _victory;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -44,20 +57,32 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   @override
   void dispose() {
+    _victory?.cancel();
     _lifecycle.dispose();
     unawaited(keepScreenOn(false));
     unawaited(_cubit.close());
     super.dispose();
   }
 
+  void _onRep(BuildContext context, WorkoutState state) {
+    unawaited(SystemSound.play(SystemSoundType.click));
+    if (state.battle?.defeated ?? false) {
+      _victory ??= Timer(_victoryDelay, _finish);
+    }
+  }
+
   void _finish() {
+    _victory?.cancel();
     final reps = _cubit.state.reps;
     if (reps.isEmpty) {
       Navigator.of(context).pop();
       return;
     }
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => WorkoutSummaryPage(reps: reps)),
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            WorkoutSummaryPage(reps: reps, battle: _cubit.state.battle),
+      ),
     );
   }
 
@@ -67,7 +92,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
       body: BlocConsumer<WorkoutCubit, WorkoutState>(
         bloc: _cubit,
         listenWhen: (a, b) => b.reps.length > a.reps.length,
-        listener: (_, _) => SystemSound.play(SystemSoundType.click),
+        listener: _onRep,
         builder: (context, state) {
           final error = state.error;
           if (error != null) {
@@ -82,6 +107,11 @@ class _WorkoutPageState extends State<WorkoutPage> {
                 source: widget.source,
                 state: state,
                 landscape: landscape,
+              ),
+              _TopOverlay(
+                state: state,
+                demo: widget.source is! CameraPoseSource,
+                rightInset: landscape ? 300 : 0,
               ),
               Align(
                 alignment: landscape
@@ -121,6 +151,18 @@ class _VideoArea extends StatelessWidget {
   final WorkoutState state;
   final bool landscape;
 
+  /// O inimigo fica ao fundo da cena, atrás do esqueleto do usuário.
+  Widget _placeEnemy(BuildContext context, Size frame, BattleState battle) {
+    final top = MediaQuery.paddingOf(context).top + (landscape ? 62 : 76);
+    return Positioned(
+      top: top,
+      height: frame.height * (landscape ? 0.62 : 0.66) - top,
+      left: landscape ? frame.width * 0.3 : 0,
+      right: 0,
+      child: EnemyView(battle: battle),
+    );
+  }
+
   Widget _framed(BuildContext context, double aspectRatio, Widget video) {
     final background = Theme.of(context).scaffoldBackgroundColor;
     final color = state.status == PoseStatus.tracking
@@ -157,6 +199,8 @@ class _VideoArea extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (state.battle case final battle?)
+                  _placeEnemy(context, size, battle),
                 CustomPaint(
                   painter: SkeletonPainter(frame: state.frame, color: color),
                 ),
@@ -192,29 +236,61 @@ class _VideoArea extends StatelessWidget {
     return _framed(
       context,
       state.frame?.aspectRatio ?? 2 / 3,
-      Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            'assets/game/scenes/caverna-goblins.webp',
-            fit: BoxFit.cover,
+      Image.asset('assets/game/scenes/caverna-goblins.webp', fit: BoxFit.cover),
+    );
+  }
+}
+
+/// Vida do inimigo e aviso de demonstração, no alto da tela.
+class _TopOverlay extends StatelessWidget {
+  const _TopOverlay({
+    required this.state,
+    required this.demo,
+    required this.rightInset,
+  });
+
+  final WorkoutState state;
+  final bool demo;
+  final double rightInset;
+
+  @override
+  Widget build(BuildContext context) {
+    final battle = state.battle;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xCC121212), Color(0x00121212)],
           ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  'DEMONSTRAÇÃO',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: Colors.white70,
-                    letterSpacing: 2,
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(24, 14, 24 + rightInset, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (battle != null) EnemyHealthBar(battle: battle),
+                if (demo)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      'DEMONSTRAÇÃO',
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Colors.white70,
+                        fontSize: 11,
+                        letterSpacing: 2,
+                      ),
+                    ),
                   ),
-                ),
-              ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -235,6 +311,7 @@ class _Panel extends StatelessWidget {
 
   String get _hint {
     if (state.loading) return 'Abrindo a câmera...';
+    if (state.battle?.defeated ?? false) return 'DERROTADO!';
     return switch (state.status) {
       PoseStatus.notVisible => 'Apareça inteiro, de lado',
       PoseStatus.notInPosition => 'Fique em posição de flexão',
@@ -256,7 +333,8 @@ class _Panel extends StatelessWidget {
       HeatLevel.warm => 'BOA AMPLITUDE',
       HeatLevel.cold => 'Desça mais para acender o fogo',
     };
-    return '$text  ·  $percent%';
+    final combo = state.battle?.combo ?? 0;
+    return [text, '$percent%', if (combo > 1) 'COMBO x$combo'].join('  ·  ');
   }
 
   @override

@@ -32,6 +32,9 @@ class _RepGaugeState extends State<RepGauge> {
   static const _fireSize = Size(360, 400);
   static const _ringSize = FireGame.ringRadius * 2;
 
+  /// Tamanho na tela; o desenho interno é feito em escala maior.
+  static const _displaySize = 164.0;
+
   final _fire = FireGame();
 
   @override
@@ -52,60 +55,65 @@ class _RepGaugeState extends State<RepGauge> {
         : theme.colorScheme.primary;
 
     return SizedBox.square(
-      dimension: _ringSize + 16,
-      child: Stack(
-        alignment: Alignment.center,
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: OverflowBox(
-              maxWidth: _fireSize.width,
-              maxHeight: _fireSize.height,
-              child: SizedBox.fromSize(
-                size: _fireSize,
-                child: IgnorePointer(child: GameWidget(game: _fire)),
-              ),
-            ),
-          ),
-          CustomPaint(
-            size: const Size.square(_ringSize),
-            painter: _RingPainter(
-              angle: widget.angle,
-              lastAmplitude: widget.reps.lastOrNull?.amplitude,
-              colors: theme.colorScheme,
-            ),
-          ),
-          SizedBox(
-            width: _ringSize - 48,
-            height: _ringSize - 48,
-            child: FittedBox(
-              child: TweenAnimationBuilder<double>(
-                key: ValueKey(count),
-                tween: Tween(begin: count == 0 ? 1 : 1.4, end: 1),
-                duration: const Duration(milliseconds: 400),
-                curve: Curves.easeOutBack,
-                builder: (_, scale, child) =>
-                    Transform.scale(scale: scale, child: child),
-                child: Text(
-                  '$count',
-                  semanticsLabel: '$count flexões',
-                  style: theme.textTheme.displayLarge?.copyWith(
-                    fontSize: 136,
-                    height: 1.15,
-                    letterSpacing: 0,
-                    shadows: [
-                      const Shadow(color: Colors.black, blurRadius: 12),
-                      Shadow(
-                        color: glow.withValues(alpha: widget.heat),
-                        blurRadius: 36,
-                      ),
-                    ],
+      dimension: _displaySize,
+      child: FittedBox(
+        child: SizedBox.square(
+          dimension: _ringSize + 16,
+          child: Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: OverflowBox(
+                  maxWidth: _fireSize.width,
+                  maxHeight: _fireSize.height,
+                  child: SizedBox.fromSize(
+                    size: _fireSize,
+                    child: IgnorePointer(child: GameWidget(game: _fire)),
                   ),
                 ),
               ),
-            ),
+              CustomPaint(
+                size: const Size.square(_ringSize),
+                painter: _RingPainter(
+                  angle: widget.angle,
+                  lastAmplitude: widget.reps.lastOrNull?.amplitude,
+                  colors: theme.colorScheme,
+                ),
+              ),
+              SizedBox(
+                width: _ringSize - 48,
+                height: _ringSize - 48,
+                child: FittedBox(
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey(count),
+                    tween: Tween(begin: count == 0 ? 1 : 1.4, end: 1),
+                    duration: const Duration(milliseconds: 400),
+                    curve: Curves.easeOutBack,
+                    builder: (_, scale, child) =>
+                        Transform.scale(scale: scale, child: child),
+                    child: Text(
+                      '$count',
+                      semanticsLabel: '$count flexões',
+                      style: theme.textTheme.displayLarge?.copyWith(
+                        fontSize: 136,
+                        height: 1.15,
+                        letterSpacing: 0,
+                        shadows: [
+                          const Shadow(color: Colors.black, blurRadius: 12),
+                          Shadow(
+                            color: glow.withValues(alpha: widget.heat),
+                            blurRadius: 36,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

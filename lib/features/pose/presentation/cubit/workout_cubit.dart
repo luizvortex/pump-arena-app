@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../combat/domain/combat_engine.dart';
 import '../../domain/heat_meter.dart';
 import '../../domain/pose_frame.dart';
 import '../../domain/pose_source.dart';
@@ -19,6 +20,7 @@ class WorkoutState {
     this.reps = const [],
     this.heat = 0,
     this.heatLevel = HeatLevel.cold,
+    this.battle,
   });
 
   final bool loading;
@@ -32,14 +34,19 @@ class WorkoutState {
   /// Intensidade do fogo, de 0 a 1.
   final double heat;
   final HeatLevel heatLevel;
+
+  /// Nulo no treino livre.
+  final BattleState? battle;
 }
 
 class WorkoutCubit extends Cubit<WorkoutState> {
-  WorkoutCubit(this.source) : super(const WorkoutState()) {
+  WorkoutCubit(this.source, {this.combat})
+    : super(WorkoutState(battle: combat?.stateAt(Duration.zero))) {
     _subscription = source.frames.listen(_onFrame);
   }
 
   final PoseSource source;
+  final CombatEngine? combat;
   final _analyzer = PushUpAnalyzer();
   final _heat = HeatMeter();
   late final StreamSubscription<PoseFrame> _subscription;
@@ -47,7 +54,7 @@ class WorkoutCubit extends Cubit<WorkoutState> {
 
   Future<void> start() => _enqueue(() async {
     if (isClosed) return;
-    emit(WorkoutState(reps: state.reps));
+    emit(WorkoutState(reps: state.reps, battle: state.battle));
     PoseSourceError? error;
     try {
       await source.start();
@@ -55,7 +62,14 @@ class WorkoutCubit extends Cubit<WorkoutState> {
       error = e.error;
     }
     if (isClosed) return;
-    emit(WorkoutState(loading: false, error: error, reps: state.reps));
+    emit(
+      WorkoutState(
+        loading: false,
+        error: error,
+        reps: state.reps,
+        battle: state.battle,
+      ),
+    );
   });
 
   Future<void> pause() => _enqueue(() async {
@@ -69,8 +83,12 @@ class WorkoutCubit extends Cubit<WorkoutState> {
 
   void _onFrame(PoseFrame frame) {
     final reading = _analyzer.analyze(frame);
-    final rep = reading.rep;
-    if (rep != null) _heat.register(rep, frame.timestamp);
+    // Depois que o inimigo cai, nada mais conta.
+    final rep = state.battle?.defeated ?? false ? null : reading.rep;
+    if (rep != null) {
+      _heat.register(rep, frame.timestamp);
+      combat?.attack(rep.amplitude, frame.timestamp);
+    }
     emit(
       WorkoutState(
         loading: false,
@@ -81,6 +99,7 @@ class WorkoutCubit extends Cubit<WorkoutState> {
         reps: rep == null ? state.reps : [...state.reps, rep],
         heat: _heat.intensityAt(frame.timestamp),
         heatLevel: _heat.levelAt(frame.timestamp),
+        battle: combat?.stateAt(frame.timestamp),
       ),
     );
   }

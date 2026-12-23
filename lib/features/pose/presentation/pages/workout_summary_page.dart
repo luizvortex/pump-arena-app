@@ -2,13 +2,18 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/utils/format.dart';
+import '../../../combat/domain/combat_engine.dart';
 import '../../domain/rep_counter.dart';
 
 class WorkoutSummaryPage extends StatelessWidget {
-  const WorkoutSummaryPage({super.key, required this.reps});
+  const WorkoutSummaryPage({super.key, required this.reps, this.battle});
 
   /// Nunca vazia.
   final List<RepEvent> reps;
+
+  /// Nulo no treino livre.
+  final BattleState? battle;
 
   @override
   Widget build(BuildContext context) {
@@ -16,8 +21,22 @@ class WorkoutSummaryPage extends StatelessWidget {
     final averageMs =
         reps.map((r) => r.duration.inMilliseconds).reduce((a, b) => a + b) /
         reps.length;
-    final average = (averageMs / 1000).toStringAsFixed(1).replaceAll('.', ',');
+    final average = formatDecimal(averageMs / 1000);
     final best = (reps.map((r) => r.amplitude).reduce(max) * 100).round();
+
+    final battle = this.battle;
+    final (title, subtitle) = switch (battle) {
+      null => ('TREINO CONCLUÍDO', null),
+      BattleState(defeated: true) => (
+        'VITÓRIA!',
+        '${battle.enemy.name} derrotado',
+      ),
+      _ => (
+        'A LUTA CONTINUA',
+        '${battle.enemy.name} escapou com ${formatDecimal(battle.hp)} de vida',
+      ),
+    };
+    final hits = battle?.hits ?? const <Hit>[];
 
     return Scaffold(
       body: Stack(
@@ -35,12 +54,23 @@ class WorkoutSummaryPage extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      'TREINO CONCLUÍDO',
+                      title,
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: theme.colorScheme.secondary,
+                      style: theme.textTheme.displayLarge?.copyWith(
+                        fontSize: battle == null ? 28 : 38,
+                        color: battle?.defeated ?? false
+                            ? const Color(0xFFFFD54A)
+                            : theme.colorScheme.secondary,
                       ),
                     ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        subtitle,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     Text(
                       '${reps.length}',
@@ -67,6 +97,24 @@ class WorkoutSummaryPage extends StatelessWidget {
                         _Stat(value: '$best%', label: 'Melhor amplitude'),
                       ],
                     ),
+                    if (hits.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          _Stat(
+                            value: formatDecimal(
+                              hits.map((h) => h.damage).reduce(max),
+                            ),
+                            label: 'Golpe mais forte',
+                          ),
+                          const SizedBox(width: 16),
+                          _Stat(
+                            value: '${hits.where((h) => h.critical).length}',
+                            label: 'Críticos',
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 40),
                     ElevatedButton(
                       onPressed: () => Navigator.of(context).pop(),

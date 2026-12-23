@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pump_arena/core/theme/app_theme.dart';
+import 'package:pump_arena/features/combat/domain/combat_engine.dart';
+import 'package:pump_arena/features/combat/domain/enemy.dart';
 import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
 import 'package:pump_arena/features/pose/domain/pose_frame.dart';
 import 'package:pump_arena/features/pose/domain/pose_source.dart';
@@ -33,6 +36,21 @@ class _FailingSource implements PoseSource {
   Future<void> stop() async => stops++;
   @override
   Future<void> dispose() async {}
+}
+
+/// Sorteios combinados, para o teste escolher quando sai crítico.
+class _Rolls implements Random {
+  _Rolls(this._values);
+
+  final List<double> _values;
+  int _next = 0;
+
+  @override
+  double nextDouble() => _values[_next++ % _values.length];
+  @override
+  bool nextBool() => throw UnimplementedError();
+  @override
+  int nextInt(int max) => throw UnimplementedError();
 }
 
 void main() {
@@ -77,7 +95,25 @@ void main() {
 
   const portrait = Size(411, 891);
 
-  testWidgets('do início ao resumo do treino', (tester) async {
+  /// Deixa o Flame carregar a imagem do inimigo, que usa tempo real.
+  Future<void> loadSprites(WidgetTester tester) async {
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump();
+  }
+
+  Widget battlePage(Random random, {double aspectRatio = 2 / 3}) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.darkTheme,
+    home: WorkoutPage(
+      source: SimulatedPoseSource(aspectRatio: aspectRatio),
+      combat: CombatEngine(Enemy.goblinBatedor, random: random),
+    ),
+  );
+
+  testWidgets('do início à vitória', (tester) async {
     await setScreen(tester, portrait);
     await tester.pumpWidget(const PumpArenaApp());
     await shot(tester, '1-inicio');
@@ -87,19 +123,61 @@ void main() {
     await shot(tester, '2-posicionamento');
 
     await tester.tap(find.text('ESTOU PRONTO'));
-    await advance(tester, 8400);
-    expect(find.text('3'), findsOneWidget);
-    await shot(tester, '3-treino');
-
-    await tester.tap(find.text('Encerrar treino'));
+    await advance(tester, 10500);
     await tester.pumpAndSettle();
-    expect(find.text('TREINO CONCLUÍDO'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
-    await shot(tester, '4-resumo');
+    expect(find.text('VITÓRIA!'), findsOneWidget);
+    await shot(tester, '4-vitoria');
 
     await tester.tap(find.text('CONTINUAR'));
     await tester.pumpAndSettle();
-    expect(find.text('TREINAR FLEXÕES'), findsOneWidget);
+    expect(find.text('ENFRENTAR O GOBLIN'), findsOneWidget);
+  });
+
+  testWidgets('luta: dano, crítico e queda do goblin', (tester) async {
+    await setScreen(tester, portrait);
+    // Só o primeiro golpe é crítico.
+    await tester.pumpWidget(battlePage(_Rolls([0, 0.9])));
+    await loadSprites(tester);
+    await advance(tester, 1200);
+    expect(find.text('12 / 12'), findsOneWidget);
+    await shot(tester, 'b1-inicio');
+
+    await advance(tester, 1200);
+    expect(find.text('4,6 / 12'), findsOneWidget);
+    await shot(tester, 'b2-critico');
+
+    await advance(tester, 2350);
+    expect(find.text('0 / 12'), findsOneWidget);
+    expect(find.text('DERROTADO!'), findsOneWidget);
+    expect(find.textContaining('COMBO x2'), findsOneWidget);
+    await shot(tester, 'b3-golpe-final');
+
+    await advance(tester, 600);
+    await shot(tester, 'b4-queda');
+
+    await advance(tester, 2500);
+    await tester.pumpAndSettle();
+    expect(find.text('VITÓRIA!'), findsOneWidget);
+  });
+
+  testWidgets('encerrar antes de vencer', (tester) async {
+    await setScreen(tester, portrait);
+    await tester.pumpWidget(battlePage(_Rolls([0.9])));
+    await advance(tester, 3000);
+    await tester.tap(find.text('Encerrar treino'));
+    await tester.pumpAndSettle();
+    expect(find.text('A LUTA CONTINUA'), findsOneWidget);
+    expect(find.textContaining('escapou com 8,3 de vida'), findsOneWidget);
+  });
+
+  testWidgets('luta com o celular deitado', (tester) async {
+    await setScreen(tester, portrait.flipped);
+    await tester.pumpWidget(battlePage(_Rolls([0.9]), aspectRatio: 3 / 2));
+    await loadSprites(tester);
+    await advance(tester, 2450);
+    await shot(tester, 'b5-deitado');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
   });
 
   testWidgets('fogo cresce com boa amplitude', (tester) async {
@@ -130,22 +208,17 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('quadros da animação do treino', (tester) async {
+  testWidgets('quadros da animação da luta', (tester) async {
     await setScreen(tester, portrait);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = portrait;
-    await tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme,
-        home: WorkoutPage(source: SimulatedPoseSource()),
-      ),
-    );
-    await advance(tester, 1000);
-    for (var i = 0; i < 170; i++) {
+    await tester.pumpWidget(battlePage(_Rolls([0, 0.9])));
+    await loadSprites(tester);
+    for (var i = 0; i < 72; i++) {
       await advance(tester, 100);
       await shot(tester, 'quadros/${'$i'.padLeft(3, '0')}');
     }
+    await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
   }, skip: _outputDir.isEmpty);
