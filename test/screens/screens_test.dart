@@ -112,16 +112,19 @@ void main() {
       ),
     );
     await advance(tester, 3600);
-    expect(find.text('Desça mais para acender o fogo'), findsOneWidget);
+    expect(
+      find.textContaining('Desça mais para acender o fogo'),
+      findsOneWidget,
+    );
     await shot(tester, '3a-frio');
     await advance(tester, 2400);
-    expect(find.text('BOA AMPLITUDE'), findsOneWidget);
+    expect(find.textContaining('BOA AMPLITUDE'), findsOneWidget);
     await shot(tester, '3b-boa-amplitude');
     await advance(tester, 4800);
-    expect(find.text('EM CHAMAS!'), findsOneWidget);
+    expect(find.textContaining('EM CHAMAS!'), findsOneWidget);
     await shot(tester, '3c-em-chamas');
     await advance(tester, 7200);
-    expect(find.text('FÚRIA!'), findsOneWidget);
+    expect(find.textContaining('FÚRIA!'), findsOneWidget);
     await shot(tester, '3d-furia');
     await tester.pumpWidget(const SizedBox());
     await tester.pump();

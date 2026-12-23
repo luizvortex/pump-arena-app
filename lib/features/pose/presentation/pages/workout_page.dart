@@ -247,14 +247,17 @@ class _Panel extends StatelessWidget {
   }
 
   /// Retorno sobre a amplitude das últimas flexões.
-  String get _praise => switch (state.heatLevel) {
-    HeatLevel.fury => 'FÚRIA!',
-    HeatLevel.burning => 'EM CHAMAS!',
-    HeatLevel.warm => 'BOA AMPLITUDE',
-    HeatLevel.cold when state.reps.isNotEmpty =>
-      'Desça mais para acender o fogo',
-    HeatLevel.cold => '',
-  };
+  String get _praise {
+    if (state.reps.isEmpty) return '';
+    final percent = (state.reps.last.amplitude * 100).round();
+    final text = switch (state.heatLevel) {
+      HeatLevel.fury => 'FÚRIA!',
+      HeatLevel.burning => 'EM CHAMAS!',
+      HeatLevel.warm => 'BOA AMPLITUDE',
+      HeatLevel.cold => 'Desça mais para acender o fogo',
+    };
+    return '$text  ·  $percent%';
+  }
 
   @override
   Widget build(BuildContext context) {

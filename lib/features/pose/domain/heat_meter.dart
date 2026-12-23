@@ -7,8 +7,8 @@ enum HeatLevel { cold, warm, burning, fury }
 /// O "fogo" do treino: cresce com flexões fundas seguidas, cai pela metade
 /// numa flexão rasa e apaga quando o usuário para.
 class HeatMeter {
-  /// Cotovelo até aqui conta como boa amplitude (a flexão válida exige 90).
-  static const deepAngle = 80.0;
+  /// Amplitude mínima para alimentar o fogo.
+  static const goodAmplitude = 0.4;
 
   static const holdTime = Duration(seconds: 4);
   static const fadeTime = Duration(seconds: 3);
@@ -20,7 +20,7 @@ class HeatMeter {
   double _peak = 0;
   Duration _lastRep = Duration.zero;
 
-  static bool isDeep(RepEvent rep) => rep.minAngle <= deepAngle;
+  static bool isDeep(RepEvent rep) => rep.amplitude >= goodAmplitude;
 
   void register(RepEvent rep, Duration timestamp) {
     final current = intensityAt(timestamp);

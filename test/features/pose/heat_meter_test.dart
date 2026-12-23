@@ -11,12 +11,13 @@ void main() {
     now = Duration.zero;
   });
 
-  void rep(double minAngle, {int afterSeconds = 2}) {
+  void rep(double amplitude, {int afterSeconds = 2}) {
     now += Duration(seconds: afterSeconds);
     heat.register(
       RepEvent(
         number: 1,
-        minAngle: minAngle,
+        minAngle: 80,
+        amplitude: amplitude,
         duration: const Duration(seconds: 2),
       ),
       now,
@@ -25,7 +26,7 @@ void main() {
 
   test('começa apagado e flexão rasa não acende', () {
     expect(heat.intensityAt(now), 0);
-    rep(88);
+    rep(0.1);
     expect(heat.levelAt(now), HeatLevel.cold);
     expect(heat.intensityAt(now), 0);
   });
@@ -34,7 +35,7 @@ void main() {
     final levels = <HeatLevel>[];
     var last = 0.0;
     for (var i = 0; i < 6; i++) {
-      rep(75);
+      rep(0.6);
       expect(heat.intensityAt(now), greaterThan(last));
       last = heat.intensityAt(now);
       levels.add(heat.levelAt(now));
@@ -52,20 +53,20 @@ void main() {
 
   test('flexão rasa corta o fogo pela metade', () {
     for (var i = 0; i < 6; i++) {
-      rep(75);
+      rep(0.6);
     }
-    rep(88);
+    rep(0.1);
     expect(heat.intensityAt(now), 0.5);
     expect(heat.levelAt(now), HeatLevel.cold);
   });
 
   test('parar apaga, e a sequência recomeça do zero', () {
     for (var i = 0; i < 6; i++) {
-      rep(75);
+      rep(0.6);
     }
     now += HeatMeter.holdTime + HeatMeter.fadeTime;
     expect(heat.intensityAt(now), 0);
-    rep(75, afterSeconds: 1);
+    rep(0.6, afterSeconds: 1);
     expect(heat.levelAt(now), HeatLevel.warm);
   });
 }

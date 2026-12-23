@@ -13,6 +13,10 @@ Visão completa em [docs/PUMP_ARENA_DOC_TECNICA.md](docs/PUMP_ARENA_DOC_TECNICA.
 | 4 | Abdominal, agachamento, classes, dungeons 2 e 3 | A fazer |
 | 5 | Polimento, calibração e vídeo demo | A fazer |
 
+Cada flexão guarda uma amplitude de 0 a 100% (zona de poder do anel, de 90° a
+65° no cotovelo). Decidido: mais amplitude = mais dano e mais chance de crítico.
+Os valores ainda serão definidos.
+
 Em aberto: o documento dá HP ao jogador, mas não define como os inimigos atacam.
 
 ## Rodar

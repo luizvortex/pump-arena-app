@@ -1,12 +1,24 @@
 /// Limiares, em graus, que definem uma repetição.
 class RepThresholds {
-  const RepThresholds({required this.bent, required this.extended});
+  const RepThresholds({
+    required this.bent,
+    required this.extended,
+    required this.full,
+  });
 
   /// Ponto de partida do documento técnico; calibrar com usuários reais.
-  static const pushUp = RepThresholds(bent: 90, extended: 160);
+  static const pushUp = RepThresholds(bent: 90, extended: 160, full: 65);
 
   final double bent;
   final double extended;
+
+  /// Ângulo da amplitude máxima.
+  final double full;
+
+  /// Quanto a descida entrou na zona de poder: 0 = só o bastante para valer,
+  /// 1 = amplitude máxima. É a base para as regras de dano e crítico.
+  double amplitude(double angle) =>
+      ((bent - angle) / (bent - full)).clamp(0.0, 1.0);
 }
 
 enum RepPhase {
@@ -21,6 +33,7 @@ class RepEvent {
   const RepEvent({
     required this.number,
     required this.minAngle,
+    required this.amplitude,
     required this.duration,
   });
 
@@ -28,6 +41,9 @@ class RepEvent {
 
   /// Menor ângulo atingido: quanto menor, mais funda a repetição.
   final double minAngle;
+
+  /// De 0 a 1; veja [RepThresholds.amplitude].
+  final double amplitude;
   final Duration duration;
 }
 
@@ -75,6 +91,7 @@ class RepCounter {
           return RepEvent(
             number: ++_reps,
             minAngle: _minAngle,
+            amplitude: thresholds.amplitude(_minAngle),
             duration: duration,
           );
         }

@@ -71,6 +71,7 @@ class _RepGaugeState extends State<RepGauge> {
             size: const Size.square(_ringSize),
             painter: _RingPainter(
               angle: widget.angle,
+              lastAmplitude: widget.reps.lastOrNull?.amplitude,
               colors: theme.colorScheme,
             ),
           ),
@@ -111,63 +112,127 @@ class _RepGaugeState extends State<RepGauge> {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.angle, required this.colors});
+  const _RingPainter({
+    required this.angle,
+    required this.lastAmplitude,
+    required this.colors,
+  });
 
-  // Arco aberto embaixo; a marca mostra até onde descer para a flexão valer.
+  static const _thresholds = RepThresholds.pushUp;
+
+  // Arco aberto embaixo. O terço final é a zona de poder: ela começa onde a
+  // flexão passa a valer e termina na amplitude máxima.
   static const _start = pi * 0.75;
   static const _sweep = pi * 1.5;
-  static const _top = 170.0;
-  static const _bottom = 65.0;
+  static const _zoneStart = _start + _sweep * 0.66;
+  static const _zoneSweep = _sweep * 0.34;
+  static const _segments = 6;
+  static const _gap = 0.035;
+
+  static const _zoneColors = [
+    Color(0xFFFFD54A),
+    Color(0xFFFF9A1F),
+    Color(0xFFFF3D1F),
+  ];
 
   final double? angle;
+
+  /// Marca da última flexão, para o usuário tentar superar.
+  final double? lastAmplitude;
   final ColorScheme colors;
 
-  static double _fill(double angle) =>
-      ((_top - angle) / (_top - _bottom)).clamp(0.0, 1.0);
+  static Color _zoneColor(double t) => t < 0.5
+      ? Color.lerp(_zoneColors[0], _zoneColors[1], t * 2)!
+      : Color.lerp(_zoneColors[1], _zoneColors[2], t * 2 - 1)!;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
-    final radius = size.width / 2 - 6;
+    final radius = size.width / 2 - 8;
     final rect = Rect.fromCircle(center: center, radius: radius);
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 12;
+    final angle = this.angle;
 
     // Miolo escuro: o número continua legível sobre o fogo e o vídeo.
-    canvas
-      ..drawCircle(center, radius, Paint()..color = const Color(0xF2121212))
-      ..drawArc(rect, _start, _sweep, false, stroke..color = Colors.white24);
+    canvas.drawCircle(
+      center,
+      size.width / 2,
+      Paint()..color = const Color(0xF2121212),
+    );
 
-    final angle = this.angle;
-    if (angle != null) {
-      final color = angle <= HeatMeter.deepAngle
-          ? const Color(0xFFFFC53D)
-          : angle < RepThresholds.pushUp.bent
-          ? colors.primary
-          : colors.secondary;
-      canvas.drawArc(
-        rect,
-        _start,
-        max(0.01, _sweep * _fill(angle)),
-        false,
-        stroke..color = color,
+    _paintApproach(canvas, rect, angle);
+    _paintZone(canvas, rect, angle == null ? 0 : _thresholds.amplitude(angle));
+
+    final last = lastAmplitude;
+    if (last != null) {
+      final direction = Offset.fromDirection(_zoneStart + _zoneSweep * last);
+      canvas.drawLine(
+        center + direction * (radius - 15),
+        center + direction * (radius + 15),
+        Paint()
+          ..color = Colors.white
+          ..strokeWidth = 4
+          ..strokeCap = StrokeCap.round,
       );
     }
+  }
 
-    final mark = _start + _sweep * _fill(RepThresholds.pushUp.bent);
-    final direction = Offset(cos(mark), sin(mark));
-    canvas.drawLine(
-      center + direction * (radius - 11),
-      center + direction * (radius + 11),
-      Paint()
-        ..color = Colors.white
-        ..strokeWidth = 4
-        ..strokeCap = StrokeCap.round,
+  /// Trecho até a flexão valer.
+  void _paintApproach(Canvas canvas, Rect rect, double? angle) {
+    const sweep = _zoneStart - _start - _gap * 2;
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 10;
+    canvas.drawArc(rect, _start, sweep, false, stroke..color = Colors.white24);
+    if (angle == null) return;
+
+    final top = _thresholds.extended + 10;
+    final fill = ((top - angle) / (top - _thresholds.bent)).clamp(0.0, 1.0);
+    canvas.drawArc(
+      rect,
+      _start,
+      sweep * fill,
+      false,
+      stroke..color = colors.secondary,
     );
   }
 
+  /// Gomos que engrossam e esquentam até a amplitude máxima.
+  void _paintZone(Canvas canvas, Rect rect, double amplitude) {
+    const slot = _zoneSweep / _segments;
+    for (var i = 0; i < _segments; i++) {
+      final start = _zoneStart + slot * i;
+      final color = _zoneColor(i / (_segments - 1));
+      final stroke = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 14 + 10 * i / (_segments - 1);
+      canvas.drawArc(
+        rect,
+        start,
+        slot - _gap,
+        false,
+        stroke..color = Color.lerp(color, const Color(0xFF121212), 0.68)!,
+      );
+
+      final fill = (amplitude * _segments - i).clamp(0.0, 1.0);
+      if (fill == 0) continue;
+      final lit = (slot - _gap) * fill;
+      canvas
+        ..drawArc(
+          rect,
+          start,
+          lit,
+          false,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = stroke.strokeWidth + 6
+            ..color = color.withValues(alpha: 0.6)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+        )
+        ..drawArc(rect, start, lit, false, stroke..color = color);
+    }
+  }
+
   @override
-  bool shouldRepaint(_RingPainter old) => old.angle != angle;
+  bool shouldRepaint(_RingPainter old) =>
+      old.angle != angle || old.lastAmplitude != lastAmplitude;
 }

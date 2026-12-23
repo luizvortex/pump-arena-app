@@ -12,8 +12,8 @@ class SimulatedPoseSource implements PoseSource {
   static const _interval = Duration(milliseconds: 50);
   static const _repSeconds = 2.4;
 
-  /// A primeira flexão é rasa, para mostrar o fogo acendendo depois.
-  static const _firstDepth = 0.88;
+  /// Começa rasa e vai aprofundando, para mostrar a zona de poder e o fogo.
+  static const _depths = [0.88, 0.95, 0.98, 1.0, 1.03, 1.06];
 
   final double aspectRatio;
   final _controller = StreamController<PoseFrame>.broadcast();
@@ -28,7 +28,8 @@ class SimulatedPoseSource implements PoseSource {
     _timer ??= Timer.periodic(_interval, (_) {
       final t = _interval * _tick++;
       final seconds = t.inMilliseconds / 1000;
-      final maxDepth = seconds < _repSeconds ? _firstDepth : 1.0;
+      final rep = seconds ~/ _repSeconds;
+      final maxDepth = _depths[min(rep, _depths.length - 1)];
       final depth = maxDepth * (1 - cos(2 * pi * seconds / _repSeconds)) / 2;
       _controller.add(
         pushUpFrame(depth: depth, aspectRatio: aspectRatio, timestamp: t),

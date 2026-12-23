@@ -17,7 +17,7 @@ class WorkoutSummaryPage extends StatelessWidget {
         reps.map((r) => r.duration.inMilliseconds).reduce((a, b) => a + b) /
         reps.length;
     final average = (averageMs / 1000).toStringAsFixed(1).replaceAll('.', ',');
-    final deepest = reps.map((r) => r.minAngle).reduce(min).round();
+    final best = (reps.map((r) => r.amplitude).reduce(max) * 100).round();
 
     return Scaffold(
       body: Stack(
@@ -64,7 +64,7 @@ class WorkoutSummaryPage extends StatelessWidget {
                       children: [
                         _Stat(value: '$average s', label: 'Tempo por flexão'),
                         const SizedBox(width: 16),
-                        _Stat(value: '$deepest°', label: 'Cotovelo mais fundo'),
+                        _Stat(value: '$best%', label: 'Melhor amplitude'),
                       ],
                     ),
                     const SizedBox(height: 40),

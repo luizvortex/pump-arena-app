@@ -22,6 +22,16 @@ void main() {
     expect(events.single.duration, const Duration(milliseconds: 1200));
   });
 
+  test('amplitude vai de 0 no limite a 1 na descida máxima', () {
+    const limits = RepThresholds.pushUp;
+    expect(limits.amplitude(120), 0);
+    expect(limits.amplitude(90), 0);
+    expect(limits.amplitude(77.5), 0.5);
+    expect(limits.amplitude(65), 1);
+    expect(limits.amplitude(50), 1);
+    expect(feed([170, 77.5, 170]).single.amplitude, 0.5);
+  });
+
   test('não conta descida incompleta', () {
     expect(feed([170, 120, 95, 120, 170]), isEmpty);
   });
