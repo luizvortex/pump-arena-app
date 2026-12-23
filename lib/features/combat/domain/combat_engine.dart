@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../../pose/domain/exercise.dart';
+import 'battle_rule.dart';
 import 'enemy.dart';
 import 'hunter_power.dart';
 
@@ -50,9 +51,13 @@ class BattleState {
 
 /// Converte repetições em dano. Os valores de equilíbrio ficam todos aqui.
 class CombatEngine {
-  CombatEngine(this.enemy, {this.power = const HunterPower(), Random? random})
-    : _random = random ?? Random(),
-      _hp = enemy.hp;
+  CombatEngine(
+    this.enemy, {
+    this.power = const HunterPower(),
+    this.rule,
+    Random? random,
+  }) : _random = random ?? Random(),
+       _hp = enemy.hp;
 
   /// Amplitude máxima dobra o dano base.
   static const amplitudeBonus = 1.0;
@@ -70,6 +75,9 @@ class CombatEngine {
 
   final Enemy enemy;
   final HunterPower power;
+
+  /// Nulo na luta comum.
+  final BattleRule? rule;
   final Random _random;
   final List<Hit> _hits = [];
   double _hp;
@@ -82,7 +90,7 @@ class CombatEngine {
       baseCritChance + amplitudeCritChance * amplitude + bonus;
 
   /// Tempo parado que o Caçador aguenta sem consequência.
-  Duration get window => comboWindow + power.comboBonus;
+  Duration get window => (rule?.window ?? comboWindow) + power.comboBonus;
 
   static double damage({
     required Exercise exercise,
@@ -90,12 +98,13 @@ class CombatEngine {
     required int combo,
     required bool critical,
     double bonus = 0,
+    double multiplier = critMultiplier,
   }) {
     final raw =
         exercise.damage *
         (1 + amplitudeBonus * amplitude) *
         (1 + min(maxComboBonus, comboStep * (combo - 1))) *
-        (critical ? critMultiplier : 1) *
+        (critical ? multiplier : 1) *
         (1 + bonus);
     return _round(raw);
   }
@@ -103,8 +112,10 @@ class CombatEngine {
   /// Aplica uma repetição de [amplitude] (0 a 1).
   void attack(double amplitude, Duration timestamp) {
     if (_hp <= 0) return;
-    _combo = _comboAt(timestamp) + 1;
+    _combo = _comboAt(timestamp);
     _lastRep = timestamp;
+    if (amplitude < (rule?.minAmplitude ?? 0)) return;
+    _combo++;
     final critical =
         _random.nextDouble() < critChance(amplitude, bonus: power.critBonus);
     final exercise = enemy.exercises[_stage];
@@ -115,6 +126,7 @@ class CombatEngine {
         combo: _combo,
         critical: critical,
         bonus: power.damageBonusIn(exercise),
+        multiplier: rule?.critMultiplier ?? critMultiplier,
       ),
       critical: critical,
       combo: _combo,

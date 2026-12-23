@@ -51,6 +51,9 @@ class WorkoutSummaryPage extends StatelessWidget {
     final run = dungeon;
     final (title, subtitle) = switch (run) {
       null => ('TREINO CONCLUÍDO', null),
+      DungeonState(:final dungeon, :final defeated, :final floor)
+          when dungeon.isDaily && defeated == floor.enemies.length =>
+        ('PORTAL FECHADO!', 'Outro se abre amanhã, com outra regra.'),
       DungeonState(completed: true, isLastFloor: true) => (
         'VITÓRIA!',
         '${run.dungeon.name} conquistada',
@@ -62,7 +65,9 @@ class WorkoutSummaryPage extends StatelessWidget {
       DungeonState(lost: true, :final defeated, :final floor) => (
         'VOCÊ CAIU',
         '$defeated de ${floor.enemies.length} inimigos derrotados, e isso '
-            'fica salvo. Respire e volte quando quiser, com a vida cheia.',
+            'fica salvo. Respire e volte '
+            '${run.dungeon.isDaily ? 'ainda hoje' : 'quando quiser'}, '
+            'com a vida cheia.',
       ),
       // Saiu durante a queda do último: o andar já contou.
       DungeonState(:final defeated, :final floor, :final floorIndex)
@@ -71,7 +76,7 @@ class WorkoutSummaryPage extends StatelessWidget {
       DungeonState(:final defeated, :final floor) => (
         'PROGRESSO SALVO',
         '$defeated de ${floor.enemies.length} inimigos derrotados. '
-            'Continue daqui quando quiser.',
+            '${run.dungeon.isDaily ? 'Continue daqui até a meia-noite.' : 'Continue daqui quando quiser.'}',
       ),
     };
     final hits = run?.allHits ?? const <Hit>[];

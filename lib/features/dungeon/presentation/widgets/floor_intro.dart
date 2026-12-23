@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/dungeon_run.dart';
 
 /// Apresentação em tela cheia do andar ou do chefe. O andar não revela o que
@@ -27,7 +28,8 @@ class _Floor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final glow = theme.colorScheme.secondary;
+    final rule = run.dungeon.rule;
+    final glow = rule == null ? theme.colorScheme.secondary : AppColors.danger;
     return ColoredBox(
       color: const Color(0x99121212),
       child: Center(
@@ -55,11 +57,12 @@ class _Floor extends StatelessWidget {
                 Opacity(
                   opacity: t,
                   child: Text(
-                    'ANDAR ${run.floorIndex + 1}',
+                    rule?.title.toUpperCase() ?? 'ANDAR ${run.floorIndex + 1}',
+                    textAlign: TextAlign.center,
                     style: theme.textTheme.displayLarge?.copyWith(
-                      fontSize: 58,
+                      fontSize: rule == null ? 58 : 44,
                       height: 1.2,
-                      letterSpacing: 4 + 10 * (1 - t),
+                      letterSpacing: (rule == null ? 4 : 1) + 10 * (1 - t),
                       shadows: [Shadow(color: glow, blurRadius: 28)],
                     ),
                   ),
@@ -67,6 +70,23 @@ class _Floor extends StatelessWidget {
                 const SizedBox(height: 20),
                 line,
                 const SizedBox(height: 28),
+                if (rule != null) ...[
+                  Opacity(
+                    opacity: t,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Text(
+                        rule.description,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontSize: 20,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
                 Opacity(
                   opacity: t,
                   child: Text(

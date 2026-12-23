@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../../combat/domain/battle_rule.dart';
 import '../../combat/domain/enemy.dart';
 import '../../pose/domain/exercise.dart';
 
@@ -75,6 +76,8 @@ class Dungeon {
     required this.reveal,
     required this.floors,
     this.requires,
+    this.rule,
+    this.day,
   });
 
   static const all = [cavernaDosGoblins, criptaDosEsqueletos, covilDoSlime];
@@ -287,4 +290,12 @@ class Dungeon {
 
   /// Precisa ser conquistada antes; nulo se já começa aberta.
   final Dungeon? requires;
+
+  /// Regra diferente; nulo nas dungeons comuns.
+  final BattleRule? rule;
+
+  /// Dia do portal; nulo nas dungeons comuns.
+  final DateTime? day;
+
+  bool get isDaily => day != null;
 }

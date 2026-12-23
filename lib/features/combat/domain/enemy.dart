@@ -138,4 +138,13 @@ class Enemy {
   final List<Exercise> exercises;
 
   bool get isBoss => idleRegen > 0;
+
+  Enemy withHp(double hp) => Enemy(
+    name: name,
+    sprite: sprite,
+    hp: hp,
+    attack: attack,
+    idleRegen: idleRegen,
+    exercises: exercises,
+  );
 }

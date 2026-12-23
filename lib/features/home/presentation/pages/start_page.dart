@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../dungeon/presentation/pages/portals_page.dart';
+import '../../../dungeon/presentation/widgets/daily_portal_card.dart';
 import '../../../hunter/domain/hunter.dart';
 import '../../../hunter/presentation/widgets/avatar_view.dart';
 import '../../../missions/domain/mission.dart';
@@ -35,6 +36,8 @@ class StartPage extends StatelessWidget {
       _header(context),
       const SizedBox(height: 18),
       const CurrentPortal(),
+      const SizedBox(height: 14),
+      const DailyPortalCard(),
       if (progress.rank == null) ...[
         const SizedBox(height: 14),
         FirstMissionsCard(progress, onOpen: () => onOpen(MainTab.missions)),

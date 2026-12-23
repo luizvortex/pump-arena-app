@@ -90,6 +90,7 @@ class DungeonRun {
     _engine = CombatEngine(
       _enemies[_enemyIndex],
       power: power,
+      rule: dungeon.rule,
       random: _random,
     );
     var end = startAt;
@@ -240,6 +241,7 @@ class DungeonRun {
     _engine = CombatEngine(
       _enemies[_enemyIndex],
       power: power,
+      rule: dungeon.rule,
       random: _random,
     );
     if (_enemies[_enemyIndex].isBoss) {

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/keep_screen_on.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
 import '../../../dungeon/presentation/widgets/enemy_pips.dart';
@@ -112,6 +113,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
         Workout(
           startedAt: _startedAt,
           reps: counts,
+          portal: dungeon?.dungeon.day,
           cleared:
               dungeon != null &&
               dungeon.defeated == dungeon.floor.enemies.length,
@@ -437,7 +439,10 @@ class _TopOverlay extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        demo ? 'DEMONSTRAÇÃO' : '',
+                        [
+                          if (demo) 'DEMONSTRAÇÃO',
+                          ?run?.dungeon.rule?.title.toUpperCase(),
+                        ].join('  ·  '),
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: Colors.white70,
                           fontSize: 11,
@@ -495,10 +500,19 @@ class _Panel extends StatelessWidget {
     return run != null && (run.battle.healing || (run.attackIn ?? 9) <= 2);
   }
 
+  double get _minAmplitude => state.dungeon?.dungeon.rule?.minAmplitude ?? 0;
+
+  /// A última repetição foi rasa demais para a regra do portal.
+  bool get _missed =>
+      state.reps.isNotEmpty && state.reps.last.amplitude < _minAmplitude;
+
   /// Retorno sobre a amplitude das últimas repetições.
   String get _praise {
     if (state.reps.isEmpty) return '';
     final percent = (state.reps.last.amplitude * 100).round();
+    if (_missed) {
+      return 'SEM DANO  ·  $percent% de ${(_minAmplitude * 100).round()}%';
+    }
     final text = switch (state.heatLevel) {
       HeatLevel.fury => 'FÚRIA!',
       HeatLevel.burning => 'EM CHAMAS!',
@@ -549,6 +563,7 @@ class _Panel extends StatelessWidget {
                     _praise,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: switch (state.heatLevel) {
+                        _ when _missed => AppColors.danger,
                         HeatLevel.cold => Colors.white60,
                         HeatLevel.fury => colors.secondary,
                         _ => const Color(0xFFFFA31A),

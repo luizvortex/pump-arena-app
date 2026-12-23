@@ -21,6 +21,7 @@ import '../../../hunter/presentation/widgets/plan_charts.dart';
 import '../../../progress/data/progress_store.dart';
 import '../../../rank/domain/rank.dart';
 import '../widgets/care_list.dart';
+import '../widgets/class_choice.dart';
 import '../widgets/class_draw.dart';
 import '../widgets/ruler_picker.dart';
 import '../widgets/strike_demo.dart';
@@ -33,7 +34,7 @@ enum _Step {
   rhythm('Seu ritmo', 'Dá para mudar quando quiser.'),
   plan('Seu caminho', 'O que a constância pode fazer por você.'),
   avatar('Seu rosto do outro lado', 'Use uma foto ou monte à mão.'),
-  hunterClass('O Sistema escolhe', 'Sua classe é um chamado, não uma opção.'),
+  hunterClass('O Sistema escolhe', 'Todo Caçador desperta com um chamado.'),
   rules('Cada repetição é um golpe', 'A câmera conta por você.'),
   care('Antes de entrar', 'Quatro coisas para lutar com segurança.'),
   card('Você despertou', 'Esta é a sua carta de Caçador.');
@@ -187,11 +188,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 
   Future<void> _redrawClass() async {
-    if (_redraws >= HunterClass.freeRedraws) {
-      // A compra entra com a conta da loja; até lá, ninguém é cobrado.
-      _tell('A compra ainda não está disponível. Nada foi cobrado.');
-      return;
-    }
     if (_drawing) return;
     _drawing = true;
     try {
@@ -210,6 +206,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
     } finally {
       _drawing = false;
     }
+  }
+
+  Future<void> _buyClass() async {
+    final chosen = await chooseClass(context, _class!);
+    if (chosen == null || !mounted) return;
+    // A compra entra com a conta da loja; até lá, ninguém é cobrado.
+    _tell('A compra ainda não está disponível. Nada foi cobrado.');
   }
 
   void _tell(String message) => ScaffoldMessenger.of(context)
@@ -544,6 +547,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       for (final c in HunterClass.values)
         if (c != _class) c,
     ];
+    final free = _redraws < HunterClass.freeRedraws;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -555,17 +559,19 @@ class _OnboardingPageState extends State<OnboardingPage> {
         if (_classShown) ...[
           const SizedBox(height: 12),
           OutlinedButton(
-            onPressed: _redrawClass,
+            onPressed: free ? _redrawClass : _buyClass,
             child: Text(
-              _redraws < HunterClass.freeRedraws
+              free
                   ? 'Sortear de novo · Grátis'
-                  : 'Sortear de novo · ${HunterClass.redrawPrice}',
+                  : 'Escolher minha classe · ${HunterClass.choicePrice}',
               textAlign: TextAlign.center,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            '${others.first.label} ou ${others.last.label}: 50% de chance cada',
+            free
+                ? '${others.first.label} ou ${others.last.label}: 50% de chance cada'
+                : 'Você escolhe qual quer ser, sem sorteio.',
             textAlign: TextAlign.center,
             style: text.bodyLarge?.copyWith(fontSize: 14),
           ),

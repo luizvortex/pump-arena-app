@@ -7,6 +7,7 @@ import '../../data/dungeon_progress_store.dart';
 import '../../domain/dungeon.dart';
 import '../../domain/dungeon_progress.dart';
 import '../../../pose/presentation/pages/position_guide_page.dart';
+import '../widgets/daily_portal_card.dart';
 import '../widgets/portal_frame.dart';
 import 'dungeon_opening_page.dart';
 
@@ -78,6 +79,8 @@ class _PortalsPageState extends State<PortalsPage> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
                     children: [
+                      DailyPortalCard(demo: widget.demo),
+                      const SizedBox(height: 8),
                       for (final (i, dungeon) in Dungeon.all.indexed)
                         _Portal(
                           dungeon: dungeon,

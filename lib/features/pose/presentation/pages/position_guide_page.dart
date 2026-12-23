@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/surface_card.dart';
+import '../../../combat/domain/combat_engine.dart';
 import '../../../combat/domain/hunter_power.dart';
 import '../../../dungeon/domain/dungeon.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
@@ -195,12 +196,14 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
                     title: 'Capriche na luz',
                     text: 'Ambiente escuro atrapalha a contagem.',
                   ),
-                  if (widget.dungeon != null)
-                    const _Tip(
+                  if (widget.dungeon case final dungeon?)
+                    _Tip(
                       icon: Icons.favorite_border,
                       title: 'Parado, você apanha',
                       text:
-                          'O inimigo ataca a cada 5 segundos sem repetição. '
+                          'O inimigo ataca a cada '
+                          '${(dungeon.rule?.window ?? CombatEngine.comboWindow).inSeconds} '
+                          'segundos sem repetição. '
                           'Para descansar, saia: o que você derrotou fica salvo.',
                     ),
                 ],

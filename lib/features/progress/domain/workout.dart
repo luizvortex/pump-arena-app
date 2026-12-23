@@ -11,6 +11,7 @@ class Workout {
     this.floorCredited = false,
     this.credited = const {},
     this.xp = 0,
+    this.portal,
   });
 
   /// Nulo se o que está guardado não dá para ler.
@@ -24,6 +25,10 @@ class Workout {
       credited: _counts(json['credited']),
       cleared: json['cleared'] == true,
       floorCredited: json['floor'] == true,
+      portal: switch (json['portal']) {
+        final int at => DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
+        _ => null,
+      },
       xp: switch (json['xp']) {
         final int xp => max(0, xp),
         _ => 0,
@@ -51,6 +56,9 @@ class Workout {
   final Map<Exercise, int> credited;
   final int xp;
 
+  /// Dia do portal do dia enfrentado; nulo nos outros treinos.
+  final DateTime? portal;
+
   /// O aparelho guarda só até os milissegundos.
   bool isSame(Workout other) =>
       startedAt.millisecondsSinceEpoch ==
@@ -76,5 +84,6 @@ class Workout {
     'cleared': cleared,
     'floor': floorCredited,
     'xp': xp,
+    'portal': ?portal?.millisecondsSinceEpoch,
   };
 }

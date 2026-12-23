@@ -29,12 +29,14 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
 | Rank, de E a S, revelado pelas missões iniciais | ✅ Pronto |
 | Conta e nuvem | Não existe: apagar o app ou trocar de celular perde tudo |
 | Efeito da classe na luta | ✅ Pronto: +5% de dano no exercício dela |
-| Cobrança da troca de classe | Não existe; o botão mostra o preço |
+| Portal do dia, com regra diferente a cada dia | ✅ Pronto |
+| Cobrança da escolha de classe | Não existe; o botão mostra o preço |
 
 ## 0.1 Problemas encontrados na revisão
 
-1. **O conteúdo acaba rápido.** As três dungeons somam cerca de 340 repetições. Quem usa o
-   limite de 3 andares por dia vence os 15 em 5 dias de treino. Depois, só resta repetir.
+1. **O conteúdo acaba rápido.** As três dungeons somam cerca de 340 repetições, 5 dias de
+   treino no limite de 3 andares. O portal do dia (seção 5.4) dá um motivo para voltar
+   depois disso, mas ainda faltam dungeons novas.
 2. ~~Dá para subir sem treinar.~~ Resolvido: a rotina sozinha para no nível 10 (seção 3.1).
 3. ~~A luta não tem risco.~~ Resolvido: os inimigos atacam (seção 5.3).
 4. ~~A classe não faz diferença.~~ Resolvido: bônus pequeno no exercício dela (seção 3.3).
@@ -151,7 +153,7 @@ Como a história conversa com o jogo:
 **Outras regras**
 
 - O registro fica no aparelho até existir conta. Dá para refazê-lo na aba Caçador, mas a
-  classe só muda por um novo sorteio (seção 3.3).
+  classe só muda pelo sorteio grátis ou pela escolha paga (seção 3.3).
 - A idade começa em 18 anos, de forma provisória (decisão 2 da seção 12).
 - Entram depois: login e o teste inicial que define a meta das missões (seção 4.2).
 
@@ -266,26 +268,27 @@ efeito = máximo × pontos ÷ (pontos + 150)
   em Força e em Foco, 70 com 150 em cada. A vida dos inimigos não precisou mudar.
 - Repetição com 80% de amplitude sempre bate mais que uma de 40% com Força no máximo.
 - O valor inicial da classe **não** conta, só o que foi conquistado. Assim nenhuma classe
-  sai na frente, e o sorteio pago não compra força.
+  sai na frente, e trocar de classe não compra força.
 
 ## 3.3 Classes
 
 As três classes do documento 1.0 continuam. A classe é **sorteada no primeiro acesso** 🎯,
-com a mesma chance para todas, e pode ser trocada por novo sorteio:
+com a mesma chance para todas, e pode ser trocada:
 
-| Sorteio | Custo | Situação |
+| Troca | Custo | Situação |
 |---|---|---|
-| Primeiro | Grátis | ✅ |
-| Uma troca | Grátis 🎯 | ✅ |
-| Trocas seguintes | R$ 4,99 cada 🎯 | O botão e o preço aparecem; a cobrança ainda não existe |
+| Primeiro sorteio | Grátis | ✅ |
+| Mais um sorteio | Grátis 🎯 | ✅ |
+| **Escolher** a classe, sem sorteio | R$ 9,99 🎯 | A tela e o preço aparecem; a cobrança ainda não existe |
 
-A troca sempre traz uma classe diferente da atual, com 50% de chance para cada uma das
-outras duas, e a tela mostra essa chance. Anúncio no lugar do pagamento fica para depois.
+O sorteio grátis sempre traz uma classe diferente da atual, com 50% de chance para cada uma
+das outras duas, e a tela mostra essa chance.
 
-**Decidido** 🎯: os R$ 4,99 pagam um novo sorteio, não a escolha da classe.
+**Decidido** 🎯: sorteio não se vende. Quem paga escolhe a classe e recebe exatamente a que
+escolheu; assim não há resultado aleatório pago. Substitui a ideia anterior, de R$ 4,99 por
+um novo sorteio, que podia ser tratada como caixa de recompensa.
 
-⚖️ **Antes de ligar a cobrança:** confirmar com advogado, porque sorteio pago pode ser
-tratado como caixa de recompensa (seção 7.3), e manter as chances visíveis na tela.
+⚖️ A venda ainda passa pelas regras de compra das lojas (seção 7.3).
 
 | Classe | Especialidade | Pontos fortes |
 |---|---|---|
@@ -305,7 +308,7 @@ Repetições para vencer cada dungeon, em média, a 60% de amplitude e sem atrib
 | Cripta dos Esqueletos | 96 | 96 | **95** | 96 |
 | Covil do Slime Gigante | 139 | 138 | 139 | **133** |
 
-O bônus aparece no sorteio, na aba Caçador e antes do andar que pede aquele exercício.
+O bônus aparece no sorteio, na escolha paga, na aba Caçador e antes do andar que pede aquele exercício.
 
 ---
 
@@ -551,10 +554,30 @@ Chance de vencer o último andar, simulada com uma repetição a cada 3 s e 60% 
 
 Falta conferir em celular, com gente de verdade cansada.
 
-## 5.4 Portais 💡
+## 5.4 Portal do dia ✅ 🎯
 
-Um portal por dia, com inimigos sorteados e uma regra diferente ("só amplitude acima de
-60% causa dano"). Muda todo dia e reaproveita a arte pronta.
+Um portal por dia, o mesmo para todos, com inimigos sorteados pela data e uma regra
+diferente. Reaproveita a arte pronta e fecha à meia-noite.
+
+| Regra 💡 | O que muda |
+|---|---|
+| Só golpe fundo | Repetição com menos de 60% de amplitude não causa dano, mas mantém o ritmo |
+| Sem trégua | O inimigo ataca a cada 4 segundos parado, em vez de 5 |
+| Crítico triplo | O crítico causa o triplo do dano, em vez do dobro |
+| Horda | Mais inimigos, em trios, com metade da vida |
+
+- **O exercício muda todo dia**: flexão, abdominal e agachamento se alternam. Com as quatro
+  regras, a combinação só se repete depois de 12 dias.
+- **Tamanho:** cerca de 25 repetições, sem chefe. É igual para todos os níveis por enquanto.
+- **Prêmio:** 60 XP e 25 de ouro ao fechar, uma vez por portal e fora do limite de três
+  andares por dia. As repetições rendem XP dentro do limite normal de 100.
+- **Vale para todo mundo desde o primeiro dia**, sem precisar conquistar uma dungeon. Também
+  conta para os andares da semana e para a missão inicial de vencer um andar.
+- Sair no meio guarda o progresso até a meia-noite. Fechado, ele não abre de novo.
+- A tela mostra a regra, o exercício e quantos são, mas não quais inimigos.
+- A data é a do celular: mudar o relógio abre outro portal. Só a conta resolve (seção 8).
+
+Os valores ficam em `battle_rule.dart`, `daily_portal.dart` e `progress.dart`.
 
 ---
 
@@ -665,8 +688,8 @@ não parecer: falta confirmar com advogado.
 
 1. Só **itens visuais**, sem nenhum efeito no combate nem nas chances. Isso reduz o
    risco com a regra do Google e mantém o princípio de que dinheiro não compra força.
-2. O app nunca vende caixa, chave, tentativa ou sorteio de **itens**. A troca de classe
-   paga (seção 3.3) é uma exceção pedida por você, ainda sem parecer jurídico.
+2. O app nunca vende caixa, chave, tentativa ou sorteio de **nada**. Na troca de classe
+   paga (seção 3.3), a pessoa escolhe o que leva.
 3. Só maiores de 18 anos com identidade confirmada, rank C e 60 dias de conta.
 4. Pagamento por empresa autorizada, que recebe e divide o valor. O app **não guarda
    dinheiro de ninguém**.
@@ -794,7 +817,7 @@ Cada etapa termina com algo que dá para usar e com imagens para você validar.
 | **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Só as telas; precisa da conta |
 | **5. Forja e classes** | Forja e melhoria | Depois da etapa 4 |
 | **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Depois das etapas 4 e 5 |
-| **7. Comunidade** | Portais diários, guildas, temporadas | Depois da etapa 6 |
+| **7. Comunidade** | Guildas, temporadas (o portal do dia já está pronto) | Depois da etapa 6 |
 | **8. Dinheiro real** ⚖️ | Site, identidade, pagamento | Sinal verde da seção 7.3 |
 
 **Primeira versão para publicar:** etapas 1 a 4. Já entrega a promessa (rotina que vira
@@ -820,7 +843,6 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 | 4 | O rank deve liberar alguma coisa, como portais ou o mercado? | Por enquanto não: ele é reconhecimento, e o conteúdo ainda é pouco |
 | 5 | O que acontece ao falhar no dia? | Perde metade do bônus da sequência |
 | 6 | O repositório continua público? | Tornar privado: hoje qualquer pessoa lê este plano |
-| 8 | O que fazer depois dos 15 andares? | Portal do dia (seção 5.4), que reaproveita a arte pronta |
 
 ---
 

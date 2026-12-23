@@ -39,6 +39,10 @@ class Progress {
   static const habitsPerAttribute = 10;
   static const goldPerFloor = 10;
 
+  /// O portal do dia rende uma vez, fora do limite de andares.
+  static const xpPerPortal = 60;
+  static const goldPerPortal = 25;
+
   /// A meta de treino sobe 10% a cada semana cumprida, até aqui.
   static const maxWorkoutGoal = 40;
   static const pointsPerLevel = 3;
@@ -95,7 +99,12 @@ class Progress {
   int get _routineLimit => _freeRoutineXp + routinePerTraining * _trainingXp;
 
   int get gold =>
-      workouts.where((w) => w.floorCredited).length * goldPerFloor +
+      workouts
+          .where((w) => w.floorCredited)
+          .fold<int>(
+            0,
+            (sum, w) => sum + (w.portal == null ? goldPerFloor : goldPerPortal),
+          ) +
       days.values.fold<int>(0, (sum, d) => sum + d.gold) +
       _weeks.fold<int>(0, (sum, w) => sum + w.gold);
 
@@ -296,16 +305,25 @@ class Progress {
       left -= n;
     }
     final floorCounts =
-        workout.cleared && sameDay.where((w) => w.cleared).length < dailyFloors;
+        workout.cleared &&
+        (workout.portal == null
+            ? sameDay.where((w) => w.cleared && w.portal == null).length <
+                  dailyFloors
+            : !others.any((w) => w.cleared && w.portal == workout.portal));
     final result = Workout(
       startedAt: workout.startedAt,
       reps: workout.reps,
       cleared: workout.cleared,
+      portal: workout.portal,
       floorCredited: floorCounts,
       credited: credited,
       xp:
           credited.values.fold<int>(0, (sum, n) => sum + n) * xpPerRep +
-          (floorCounts ? xpPerFloor : 0),
+          (!floorCounts
+              ? 0
+              : workout.portal == null
+              ? xpPerFloor
+              : xpPerPortal),
     );
     return _with(
       workouts: [...others, result]

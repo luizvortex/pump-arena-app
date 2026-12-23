@@ -8,14 +8,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pump_arena/core/camera/photo_camera.dart';
 import 'package:pump_arena/core/theme/app_theme.dart';
+import 'package:pump_arena/features/combat/domain/battle_rule.dart';
 import 'package:pump_arena/features/combat/domain/enemy.dart';
+import 'package:pump_arena/features/dungeon/data/daily_portal_store.dart';
 import 'package:pump_arena/features/dungeon/data/dungeon_progress_store.dart';
+import 'package:pump_arena/features/dungeon/domain/daily_portal.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon_progress.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon_run.dart';
+import 'package:pump_arena/features/dungeon/presentation/pages/daily_portal_page.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/dungeon_opening_page.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/dungeon_page.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/portals_page.dart';
+import 'package:pump_arena/features/dungeon/presentation/widgets/daily_portal_card.dart';
 import 'package:pump_arena/features/face/domain/face_camera.dart';
 import 'package:pump_arena/features/face/presentation/pages/face_scan_page.dart';
 import 'package:pump_arena/features/food/domain/food.dart';
@@ -384,9 +389,15 @@ void main() {
     await advance(tester, 4500);
     expect(find.text('GUERREIRO'), findsOneWidget);
     await shot(tester, 'o12c-trocada');
-    final paid = find.text('Sortear de novo · R\$ 4,99');
+    final paid = find.text('Escolher minha classe · R\$ 9,99');
     await tester.ensureVisible(paid);
     await tester.tap(paid);
+    await advance(tester, 600);
+    await tester.tap(find.text('Monge'));
+    await advance(tester, 400);
+    await shot(tester, 'o12e-escolha');
+    await tester.ensureVisible(find.text('SER MONGE · R\$ 9,99'));
+    await tester.tap(find.text('SER MONGE · R\$ 9,99'));
     await advance(tester, 600);
     expect(find.textContaining('Nada foi cobrado'), findsOneWidget);
     expect(find.text('GUERREIRO'), findsOneWidget);
@@ -1238,6 +1249,89 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('o tronco subir'), findsOneWidget);
     await shot(tester, 'e4-guia-abdominal');
+  });
+
+  testWidgets('portal do dia: regra, luta e portal fechado', (tester) async {
+    await setScreen(tester, portrait);
+    // 23/12/2026: agachamento. A regra sai da data.
+    DateTime clock() => DateTime(2026, 12, 23, 14, 20);
+    final portal = DailyPortal.of(clock());
+    Future<void> open() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.darkTheme,
+          home: Scaffold(
+            body: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: DailyPortalCard(clock: clock),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await open();
+    expect(find.textContaining('Fecha em 9 h'), findsOneWidget);
+    for (final enemy in portal.dungeon.floors.single.enemies) {
+      expect(find.textContaining(enemy.name), findsNothing);
+    }
+    await tester.tap(find.byType(DailyPortalCard));
+    await tester.pumpAndSettle();
+    expect(find.text(portal.rule.description), findsOneWidget);
+    await shot(tester, 'p1-portal-do-dia');
+
+    // Sair no meio guarda o que caiu.
+    await DailyPortalStore().save(portal, 2);
+    await open();
+    expect(find.text('2 de ${portal.enemies} derrotados'), findsOneWidget);
+    await DailyPortalStore().save(portal, portal.enemies);
+    await tester.pumpAndSettle();
+    expect(find.text('FECHADO'), findsOneWidget);
+    await tester.tap(find.byType(DailyPortalCard));
+    await tester.pumpAndSettle();
+    expect(find.byType(DailyPortalPage), findsNothing);
+    await shot(tester, 'p2-fechado');
+  });
+
+  testWidgets('só golpe fundo: a repetição rasa avisa que não deu dano', (
+    tester,
+  ) async {
+    await setScreen(tester, portrait);
+    // O dia mais próximo com essa regra.
+    var day = DateTime(2026, 12, 23);
+    while (DailyPortal.of(day).rule != BattleRule.depth) {
+      day = day.add(const Duration(days: 1));
+    }
+    final portal = DailyPortal.of(day);
+    final run = DungeonRun(portal.dungeon, random: Random(1));
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: WorkoutPage(
+          source: SimulatedPoseSource(exercise: () => run.exercise),
+          run: run,
+          record: false,
+        ),
+      ),
+    );
+    await loadSprites(tester);
+    await advance(tester, 1500);
+    expect(find.text('SÓ GOLPE FUNDO'), findsOneWidget);
+    await shot(tester, 'p3-apresentacao');
+    await until(tester, find.textContaining('SEM DANO'));
+    await advance(tester, 200);
+    await shot(tester, 'p4-sem-dano');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
   });
 
   testWidgets('treino livre deixa escolher o exercício', (tester) async {
