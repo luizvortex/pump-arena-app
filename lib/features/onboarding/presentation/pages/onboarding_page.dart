@@ -77,6 +77,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
   late Avatar _avatar = _start?.avatar ?? const Avatar();
   HunterClass? _class;
   bool _classShown = false;
+  int _redraws = 0;
+  bool _drawing = false;
 
   bool _inStory = true;
   _Step _step = _Step.name;
@@ -154,15 +156,49 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   Future<void> _drawClass() async {
     final random = widget.random ?? Random();
-    HunterClass drawn;
+    ClassDrawn drawn;
     try {
       drawn = await HunterStore().drawClass(random);
     } on Object catch (error) {
       debugPrint('Classe não guardada: $error');
-      drawn = HunterClass.draw(random);
+      drawn = (hunterClass: HunterClass.draw(random), redraws: 0);
     }
-    if (mounted) setState(() => _class = drawn);
+    if (!mounted) return;
+    setState(() {
+      _class = drawn.hunterClass;
+      _redraws = drawn.redraws;
+    });
   }
+
+  Future<void> _redrawClass() async {
+    if (_redraws >= HunterClass.freeRedraws) {
+      // A compra entra com a conta da loja; até lá, ninguém é cobrado.
+      _tell('A compra ainda não está disponível. Nada foi cobrado.');
+      return;
+    }
+    if (_drawing) return;
+    _drawing = true;
+    try {
+      final drawn = await HunterStore().redrawForFree(
+        widget.random ?? Random(),
+      );
+      if (drawn == null || !mounted) return;
+      setState(() {
+        _class = drawn.hunterClass;
+        _redraws = drawn.redraws;
+        _classShown = false;
+      });
+    } on Object catch (error) {
+      debugPrint('Troca de classe não guardada: $error');
+      if (mounted) _tell('Não deu para sortear agora. Tente de novo.');
+    } finally {
+      _drawing = false;
+    }
+  }
+
+  void _tell(String message) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _scanFace() async {
     final avatar = await Navigator.of(context).push(
@@ -180,10 +216,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (_inStory) {
-      return StoryView(onDone: () => setState(() => _inStory = false));
-    }
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    // A luz do portal se apaga já no registro.
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 450),
+    child: _inStory
+        ? StoryView(onDone: () => setState(() => _inStory = false))
+        : _form(context),
+  );
+
+  Widget _form(BuildContext context) {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (popped, _) {
@@ -277,11 +320,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             _Step.rhythm => _rhythm(text),
             _Step.plan => PlanCharts(hunter: _hunter),
             _Step.avatar => _avatarForm(),
-            _Step.hunterClass => ClassDraw(
-              result: _class,
-              revealed: _classShown,
-              onRevealed: () => setState(() => _classShown = true),
-            ),
+            _Step.hunterClass => _classForm(text),
             _Step.rules => _rules(text),
             _Step.care => const CareList(),
             _Step.card => Center(child: HunterCard(hunter: _hunter)),
@@ -312,7 +351,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
     return ElevatedButton(
       onPressed: _canContinue ? _next : null,
       child: Text(switch (_step) {
-        _Step.hunterClass when !_classShown => 'REVELAR MINHA CLASSE',
+        _Step.hunterClass when _class == null => 'REVELAR MINHA CLASSE',
+        _Step.hunterClass when !_classShown => 'SORTEANDO…',
         _Step.care => 'ENTENDI',
         _ => 'CONTINUAR',
       }),
@@ -480,6 +520,41 @@ class _OnboardingPageState extends State<OnboardingPage> {
       ),
     ],
   );
+
+  Widget _classForm(TextTheme text) {
+    final others = [
+      for (final c in HunterClass.values)
+        if (c != _class) c,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClassDraw(
+          result: _class,
+          revealed: _classShown,
+          onRevealed: () => setState(() => _classShown = true),
+        ),
+        if (_classShown) ...[
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: _redrawClass,
+            child: Text(
+              _redraws < HunterClass.freeRedraws
+                  ? 'Sortear de novo · Grátis'
+                  : 'Sortear de novo · ${HunterClass.redrawPrice}',
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${others.first.label} ou ${others.last.label}: 50% de chance cada',
+            textAlign: TextAlign.center,
+            style: text.bodyLarge?.copyWith(fontSize: 14),
+          ),
+        ],
+      ],
+    );
+  }
 
   Widget _rules(TextTheme text) => Column(
     children: [

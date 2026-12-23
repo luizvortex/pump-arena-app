@@ -8,7 +8,20 @@ import '../../../../core/widgets/app_logo.dart';
 
 /// Selo que se aceita segurando o dedo até o anel fechar.
 class HoldSeal extends StatefulWidget {
-  const HoldSeal({super.key, required this.label, required this.onAccepted});
+  const HoldSeal({
+    super.key,
+    required this.hold,
+    required this.label,
+    required this.onAccepted,
+    this.ringKey,
+  });
+
+  /// Quanto o selo já foi segurado. É de quem usa o selo, para que o resto da
+  /// tela acompanhe.
+  final AnimationController hold;
+
+  /// Marca a posição do anel na tela.
+  final GlobalKey? ringKey;
 
   final String label;
   final VoidCallback onAccepted;
@@ -17,17 +30,19 @@ class HoldSeal extends StatefulWidget {
   State<HoldSeal> createState() => _HoldSealState();
 }
 
-class _HoldSealState extends State<HoldSeal>
-    with SingleTickerProviderStateMixin {
-  late final _hold =
-      AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 1500),
-        reverseDuration: const Duration(milliseconds: 300),
-      )..addStatusListener((status) {
-        if (status.isCompleted) _accept();
-      });
+class _HoldSealState extends State<HoldSeal> {
+  late final AnimationController _hold = widget.hold;
   bool _accepted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _hold.addStatusListener(_onStatus);
+  }
+
+  void _onStatus(AnimationStatus status) {
+    if (status.isCompleted) _accept();
+  }
 
   void _accept() {
     if (_accepted) return;
@@ -47,7 +62,7 @@ class _HoldSealState extends State<HoldSeal>
 
   @override
   void dispose() {
-    _hold.dispose();
+    _hold.removeStatusListener(_onStatus);
     super.dispose();
   }
 
@@ -72,6 +87,7 @@ class _HoldSealState extends State<HoldSeal>
             AnimatedBuilder(
               animation: _hold,
               builder: (_, child) => CustomPaint(
+                key: widget.ringKey,
                 painter: _RingPainter(_hold.value),
                 child: Transform.scale(
                   scale: 1 - 0.08 * _hold.value,

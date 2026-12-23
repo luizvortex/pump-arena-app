@@ -60,7 +60,7 @@ Como a história conversa com o jogo:
 | Portal | Aba Masmorras |
 | Torre do outro mundo | Os andares de cada dungeon |
 | Só volta quem conclui a torre | Sair no meio é **descansar no andar** 💡: o Caçador continua lá dentro e retoma de onde parou |
-| O Sistema dá a classe | Sorteio no primeiro acesso, uma vez só |
+| O Sistema dá a classe | Sorteio no primeiro acesso (seção 3.3) |
 | O Sistema mostra o rank | Revelado mais adiante; quando e como ainda é decisão sua |
 
 ## 1.3 Princípios
@@ -121,7 +121,7 @@ Como a história conversa com o jogo:
 **Outras regras**
 
 - O registro fica no aparelho até existir conta. Dá para refazê-lo na aba Perfil, mas a
-  classe sorteada não muda.
+  classe só muda por um novo sorteio (seção 3.3).
 - A idade começa em 18 anos, de forma provisória (decisão 2 da seção 12).
 - Entram depois: login e o teste inicial que define a meta das missões (seção 4.2).
 
@@ -164,7 +164,20 @@ A cada nível o jogador ganha ainda 3 pontos para distribuir como quiser.
 ## 3.3 Classes
 
 As três classes do documento 1.0 continuam. A classe é **sorteada no primeiro acesso** 🎯,
-com a mesma chance para todas, e não pode ser sorteada de novo ✅.
+com a mesma chance para todas, e pode ser trocada por novo sorteio:
+
+| Sorteio | Custo | Situação |
+|---|---|---|
+| Primeiro | Grátis | ✅ |
+| Uma troca | Grátis 🎯 | ✅ |
+| Trocas seguintes | R$ 4,99 cada 🎯 | O botão e o preço aparecem; a cobrança ainda não existe |
+
+A troca sempre traz uma classe diferente da atual, com 50% de chance para cada uma das
+outras duas, e a tela mostra essa chance. Anúncio no lugar do pagamento fica para depois.
+
+⚖️ **Antes de ligar a cobrança:** sorteio pago pode ser tratado como caixa de recompensa
+(seção 7.3). A alternativa mais segura 💡 é cobrar os mesmos R$ 4,99 para **escolher** a
+classe, sem sorteio.
 
 | Classe | Especialidade | Pontos fortes |
 |---|---|---|
@@ -435,7 +448,8 @@ forja consumindo ao menos metade do que é gerado. Acompanhamos toda semana.
 
 1. Só **itens visuais**, sem nenhum efeito no combate nem nas chances. Isso reduz o
    risco com a regra do Google e mantém o princípio de que dinheiro não compra força.
-2. O app nunca vende caixa, chave, tentativa ou sorteio.
+2. O app nunca vende caixa, chave, tentativa ou sorteio de **itens**. A troca de classe
+   paga (seção 3.3) é uma exceção pedida por você, ainda sem parecer jurídico.
 3. Só maiores de 18 anos com identidade confirmada, rank C e 60 dias de conta.
 4. Pagamento por empresa autorizada, que recebe e divide o valor. O app **não guarda
    dinheiro de ninguém**.
@@ -529,8 +543,12 @@ Estilo de anime e manhwa, limpo, para combinar com os monstros.
 
 As cores ficam em `lib/core/theme/app_theme.dart`.
 
-**Artes provisórias:** quatro quadros da história estão em baixa resolução, e a torre é
-desenhada por código. As versões finais entram com o gerador de imagens.
+**Artes provisórias:** as quatro cenas da história (em baixa resolução), a torre e o
+avatar (desenhados por código) serão refeitos com o gerador de imagens, **no mesmo estilo
+dos monstros** 🎯.
+
+**Entrar no portal:** ao segurar o selo, uma luz azul translúcida nasce nele e cobre a
+tela; soltar antes da hora faz a luz recuar 🎯 ✅.
 
 ---
 
@@ -573,6 +591,7 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 | 4 | Quando o rank é revelado, e como? | Após o primeiro treino, conforme o resultado |
 | 5 | O que acontece ao falhar no dia? | Perde metade do bônus da sequência |
 | 6 | O repositório continua público? | Tornar privado: hoje qualquer pessoa lê este plano |
+| 7 | Troca de classe por R$ 4,99: sorteio ou escolha? | Escolha: evita a regra de caixa de recompensa |
 
 ---
 

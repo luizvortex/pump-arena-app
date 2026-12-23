@@ -6,6 +6,7 @@ import 'package:pump_arena/features/hunter/domain/avatar.dart';
 import 'package:pump_arena/features/hunter/domain/body_plan.dart';
 import 'package:pump_arena/features/hunter/domain/hunter.dart';
 import 'package:pump_arena/features/hunter/domain/hunter_class.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -45,11 +46,43 @@ void main() {
     expect(hunter.avatar.skin, 0);
   });
 
-  test('a classe é sorteada uma vez só', () async {
+  test('o primeiro sorteio não se repete ao reabrir o app', () async {
     final first = await HunterStore().drawClass(Random(1));
     for (var seed = 2; seed < 30; seed++) {
       expect(await HunterStore().drawClass(Random(seed)), first);
     }
+  });
+
+  test('há uma troca grátis, sempre por outra classe', () async {
+    final store = HunterStore();
+    expect(await store.redrawForFree(Random(1)), isNull);
+    final first = await store.drawClass(Random(1));
+    await store.save(Hunter(name: 'Luiz', hunterClass: first.hunterClass));
+
+    final second = (await store.redrawForFree(Random(2)))!;
+    expect(second.hunterClass, isNot(first.hunterClass));
+    expect(second.redraws, 1);
+    expect((await store.load())!.hunterClass, second.hunterClass);
+
+    expect(await HunterStore().redrawForFree(Random(3)), isNull);
+    expect(await HunterStore().drawClass(Random(4)), second);
+  });
+
+  test('quem sorteou antes da troca existir também ganha a sua', () async {
+    await SharedPreferencesAsync().setString('classe', 'monk');
+    final drawn = (await HunterStore().redrawForFree(Random(1)))!;
+    expect(drawn.hunterClass, isNot(HunterClass.monk));
+  });
+
+  test('a troca tem 50% de chance para cada uma das outras', () {
+    final random = Random(7);
+    var warriors = 0;
+    for (var i = 0; i < 9000; i++) {
+      final c = HunterClass.draw(random, except: HunterClass.monk);
+      expect(c, isNot(HunterClass.monk));
+      if (c == HunterClass.warrior) warriors++;
+    }
+    expect(warriors, closeTo(4500, 250));
   });
 
   test('as classes têm a mesma chance', () {

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_logo.dart';
 import '../widgets/hold_seal.dart';
+import '../widgets/portal_flood.dart';
 import '../widgets/motes_background.dart';
 import '../widgets/tower_scene.dart';
 
@@ -84,6 +85,14 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
     duration: const Duration(seconds: 9),
   );
 
+  /// Enquanto o selo é segurado, a luz do portal toma a tela.
+  late final _hold = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+    reverseDuration: const Duration(milliseconds: 350),
+  );
+  final _sealKey = GlobalKey();
+
   /// -1 é a tela do logo.
   int _index = -1;
 
@@ -93,6 +102,7 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
     // Criados já: quem sai pelo logo os descarta sem tê-los usado.
     _scene;
     _drift;
+    _hold;
   }
 
   bool get _still => MediaQuery.disableAnimationsOf(context);
@@ -112,6 +122,7 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
 
   void _show(int index) {
     setState(() => _index = index);
+    _hold.value = 0;
     if (_still) {
       _scene.value = 1;
       _drift.value = 0;
@@ -134,6 +145,7 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
   void dispose() {
     _scene.dispose();
     _drift.dispose();
+    _hold.dispose();
     super.dispose();
   }
 
@@ -225,6 +237,8 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
             ),
           ),
         ),
+        if (_index == _panels.length - 1)
+          PortalFlood(progress: _hold, source: _sealKey),
       ],
     ),
   );
@@ -320,6 +334,8 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
                       Padding(
                         padding: const EdgeInsets.only(top: 14),
                         child: HoldSeal(
+                          hold: _hold,
+                          ringKey: _sealKey,
                           label: 'Segure para entrar',
                           onAccepted: widget.onDone,
                         ),

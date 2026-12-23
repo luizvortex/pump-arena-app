@@ -51,7 +51,19 @@ enum HunterClass {
   final Color color;
   final Attributes attributes;
 
-  /// Todas têm a mesma chance.
-  static HunterClass draw(Random random) =>
-      values[random.nextInt(values.length)];
+  /// Trocas de classe sem custo, além do primeiro sorteio.
+  static const freeRedraws = 1;
+
+  /// Preço previsto de cada troca seguinte. Com a loja ligada, o preço
+  /// mostrado passa a ser o que ela informar.
+  static const redrawPrice = 'R\$ 4,99';
+
+  /// Todas têm a mesma chance. A troca deixa de fora a classe atual.
+  static HunterClass draw(Random random, {HunterClass? except}) {
+    final options = [
+      for (final c in values)
+        if (c != except) c,
+    ];
+    return options[random.nextInt(options.length)];
+  }
 }

@@ -49,10 +49,16 @@ class _ClassDrawState extends State<ClassDraw> with TickerProviderStateMixin {
     value: widget.revealed ? 1 : 0,
   );
 
+  /// Classe que está sendo trocada: a roda parte dela.
+  HunterClass? _previous;
+
   @override
   void didUpdateWidget(ClassDraw old) {
     super.didUpdateWidget(old);
-    if (widget.result == null || old.result != null) return;
+    if (widget.result == null || widget.result == old.result) return;
+    _previous = old.result;
+    _reveal.value = 0;
+    _spin.value = 0;
     if (MediaQuery.disableAnimationsOf(context)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _spin.forward(from: 1);
@@ -86,8 +92,10 @@ class _ClassDrawState extends State<ClassDraw> with TickerProviderStateMixin {
             Padding(
               padding: const EdgeInsets.only(top: 24),
               child: Text(
-                'Guerreiro, Monge ou Bárbaro. A chance é igual, e o Sistema '
-                'só escolhe uma vez.',
+                _previous == null
+                    ? 'Guerreiro, Monge ou Bárbaro. A chance é igual para '
+                          'as três.'
+                    : 'O Sistema procura outro chamado para você.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
@@ -101,7 +109,9 @@ class _ClassDrawState extends State<ClassDraw> with TickerProviderStateMixin {
     const classes = HunterClass.values;
     // Termina com o resultado no centro, depois de cinco voltas.
     final end = classes.length * 5 + (widget.result?.index ?? 0);
-    final position = Curves.easeOutQuart.transform(_spin.value) * end;
+    final start = _previous?.index ?? 0;
+    final position =
+        start + Curves.easeOutQuart.transform(_spin.value) * (end - start);
     final flash = _reveal.isAnimating ? 1 - _reveal.value : 0.0;
     return Stack(
       alignment: Alignment.center,

@@ -75,7 +75,7 @@ class _Draw implements Random {
   final int value;
 
   @override
-  int nextInt(int max) => value;
+  int nextInt(int max) => value % max;
   @override
   double nextDouble() => throw UnimplementedError();
   @override
@@ -224,9 +224,15 @@ void main() {
     final press = await tester.startGesture(
       tester.getCenter(find.text('Segure para entrar')),
     );
-    await advance(tester, 1700);
+    await advance(tester, 500);
+    await shot(tester, 'o02-portal-1');
+    await advance(tester, 600);
+    await shot(tester, 'o02-portal-2');
+    await advance(tester, 300);
+    await shot(tester, 'o02-portal-3');
+    await advance(tester, 300);
     await press.up();
-    await advance(tester, 400);
+    await advance(tester, 600);
   }
 
   testWidgets('apresentação: da história ao primeiro portal', (tester) async {
@@ -329,6 +335,24 @@ void main() {
     expect(find.text('BÁRBARO'), findsOneWidget);
     await shot(tester, 'o12-classe');
 
+    // Uma troca grátis; a seguinte mostra o preço e não cobra nada.
+    await tester.ensureVisible(find.text('Sortear de novo · Grátis'));
+    await tester.tap(find.text('Sortear de novo · Grátis'));
+    await advance(tester, 700);
+    expect(canContinue(), isFalse);
+    await shot(tester, 'o12b-trocando');
+    await advance(tester, 4500);
+    expect(find.text('GUERREIRO'), findsOneWidget);
+    await shot(tester, 'o12c-trocada');
+    final paid = find.text('Sortear de novo · R\$ 4,99');
+    await tester.ensureVisible(paid);
+    await tester.tap(paid);
+    await advance(tester, 600);
+    expect(find.textContaining('Nada foi cobrado'), findsOneWidget);
+    expect(find.text('GUERREIRO'), findsOneWidget);
+    await shot(tester, 'o12d-paga');
+    await advance(tester, 5000);
+
     await next('CONTINUAR');
     await loadSprites(tester);
     await advance(tester, 2500);
@@ -340,7 +364,7 @@ void main() {
     await advance(tester, 600);
     await tester.binding.handlePopRoute();
     await advance(tester, 600);
-    expect(find.text('BÁRBARO'), findsOneWidget);
+    expect(find.text('GUERREIRO'), findsOneWidget);
     await next('CONTINUAR');
     await next('CONTINUAR');
     await next('ENTENDI');
@@ -362,7 +386,7 @@ void main() {
     );
     expect(saved.experience, Experience.returning);
     expect(saved.daysPerWeek, 4);
-    expect(saved.hunterClass, HunterClass.barbarian);
+    expect(saved.hunterClass, HunterClass.warrior);
     expect(saved.avatar.hair, HairStyle.long);
     expect(saved.avatar.extra, Extra.earring);
 
@@ -476,6 +500,7 @@ void main() {
     );
     await film(12);
     await press.up();
+    await film(4);
     await tester.enterText(find.byType(TextField), 'Luiz');
     await tester.pump();
     for (final choice in ['', '', 'Criar rotina', 'Já treino', '', '']) {
@@ -486,7 +511,11 @@ void main() {
     }
     await film(4);
     await tester.tap(find.text('REVELAR MINHA CLASSE'));
-    await film(30);
+    await film(28);
+    await tester.ensureVisible(find.text('Sortear de novo · Grátis'));
+    await film(5);
+    await tester.tap(find.text('Sortear de novo · Grátis'));
+    await film(28);
   }, skip: _outputDir.isEmpty);
 
   testWidgets('abertura, primeiro andar, sair e continuar', (tester) async {
