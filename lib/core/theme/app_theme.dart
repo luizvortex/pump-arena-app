@@ -24,10 +24,7 @@ class AppTheme {
           fontWeight: FontWeight.bold,
           color: Colors.white,
         ),
-        bodyLarge: GoogleFonts.inter(
-          fontSize: 16,
-          color: Colors.white70,
-        ),
+        bodyLarge: GoogleFonts.inter(fontSize: 16, color: Colors.white70),
         labelLarge: GoogleFonts.inter(
           fontSize: 16,
           fontWeight: FontWeight.bold,
@@ -65,7 +62,10 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFE55A00), width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
         labelStyle: GoogleFonts.inter(color: Colors.white54),
       ),
     );

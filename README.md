@@ -1,17 +1,44 @@
-# pump_arena
+# Pump Arena
 
-A new Flutter project.
+RPG fitness em Flutter: a câmera conta suas repetições e cada uma vira dano.
+Visão completa em [docs/PUMP_ARENA_DOC_TECNICA.md](docs/PUMP_ARENA_DOC_TECNICA.md).
 
-## Getting Started
+## Estado
 
-This project is a starting point for a Flutter application.
+| Sprint | Entrega | Situação |
+|---|---|---|
+| 1 | Câmera, esqueleto e contagem de flexões | Código pronto; falta calibrar em aparelho real |
+| 2 | Combate: inimigo, HP, dano, combo e crítico | A fazer |
+| 3 | Supabase, login e dungeon 1 | A fazer (tela de login já desenhada) |
+| 4 | Abdominal, agachamento, classes, dungeons 2 e 3 | A fazer |
+| 5 | Polimento, calibração e vídeo demo | A fazer |
 
-A few resources to get you started if this is your first Flutter project:
+Em aberto: o documento dá HP ao jogador, mas não define como os inimigos atacam.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Rodar
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Flutter 3.41.4.
+
+```bash
+flutter pub get
+flutter run
+```
+
+Sem câmera (navegador ou emulador), use "Ver demonstração sem câmera".
+
+## Testes
+
+```bash
+flutter analyze
+flutter test
+```
+
+Para salvar as telas em imagem:
+
+```bash
+flutter test --update-goldens --dart-define=SCREENSHOTS=/tmp/telas test/screens
+```
+
+## Artes
+
+O app usa só `assets/game/`, gerada dos originais por `tool/prepare_assets.py`.

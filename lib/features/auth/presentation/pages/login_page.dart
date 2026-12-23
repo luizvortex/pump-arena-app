@@ -39,7 +39,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
           ),
-          
+
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -55,7 +55,9 @@ class _LoginPageState extends State<LoginPage> {
                       style: theme.textTheme.displayLarge?.copyWith(
                         shadows: [
                           Shadow(
-                            color: theme.colorScheme.primary.withOpacity(0.8),
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.8,
+                            ),
                             blurRadius: 20,
                           ),
                         ],
@@ -80,7 +82,10 @@ class _LoginPageState extends State<LoginPage> {
                       style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         labelText: 'Email do Aventureiro',
-                        prefixIcon: Icon(Icons.email_outlined, color: Colors.white54),
+                        prefixIcon: Icon(
+                          Icons.email_outlined,
+                          color: Colors.white54,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -90,11 +95,14 @@ class _LoginPageState extends State<LoginPage> {
                       style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         labelText: 'Senha Secreta',
-                        prefixIcon: Icon(Icons.lock_outline, color: Colors.white54),
+                        prefixIcon: Icon(
+                          Icons.lock_outline,
+                          color: Colors.white54,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
-                    
+
                     // Esqueceu a senha
                     Align(
                       alignment: Alignment.centerRight,

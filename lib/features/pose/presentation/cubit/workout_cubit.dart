@@ -1,0 +1,83 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/pose_frame.dart';
+import '../../domain/pose_source.dart';
+import '../../domain/push_up_analyzer.dart';
+import '../../domain/rep_counter.dart';
+
+class WorkoutState {
+  const WorkoutState({
+    this.loading = true,
+    this.error,
+    this.frame,
+    this.status = PoseStatus.notVisible,
+    this.phase = RepPhase.waiting,
+    this.elbowAngle,
+    this.reps = const [],
+  });
+
+  final bool loading;
+  final PoseSourceError? error;
+  final PoseFrame? frame;
+  final PoseStatus status;
+  final RepPhase phase;
+  final double? elbowAngle;
+  final List<RepEvent> reps;
+}
+
+class WorkoutCubit extends Cubit<WorkoutState> {
+  WorkoutCubit(this.source) : super(const WorkoutState()) {
+    _subscription = source.frames.listen(_onFrame);
+  }
+
+  final PoseSource source;
+  final _analyzer = PushUpAnalyzer();
+  late final StreamSubscription<PoseFrame> _subscription;
+  Future<void> _pending = Future.value();
+
+  Future<void> start() => _enqueue(() async {
+    if (isClosed) return;
+    emit(WorkoutState(reps: state.reps));
+    PoseSourceError? error;
+    try {
+      await source.start();
+    } on PoseSourceException catch (e) {
+      error = e.error;
+    }
+    if (isClosed) return;
+    emit(WorkoutState(loading: false, error: error, reps: state.reps));
+  });
+
+  Future<void> pause() => _enqueue(() async {
+    _analyzer.counter.interrupt();
+    await source.stop();
+  });
+
+  /// Uma operação por vez: abrir e fechar a câmera ao mesmo tempo falha.
+  Future<void> _enqueue(Future<void> Function() action) =>
+      _pending = _pending.then((_) => action());
+
+  void _onFrame(PoseFrame frame) {
+    final reading = _analyzer.analyze(frame);
+    final rep = reading.rep;
+    emit(
+      WorkoutState(
+        loading: false,
+        frame: frame,
+        status: reading.status,
+        phase: _analyzer.counter.phase,
+        elbowAngle: reading.elbowAngle,
+        reps: rep == null ? state.reps : [...state.reps, rep],
+      ),
+    );
+  }
+
+  @override
+  Future<void> close() async {
+    unawaited(_subscription.cancel());
+    await _enqueue(source.dispose);
+    return super.close();
+  }
+}
