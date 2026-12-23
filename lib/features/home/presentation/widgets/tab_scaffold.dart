@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/sample/sample_data.dart';
 import '../../../../core/theme/app_theme.dart';
 
 /// Corpo rolável das abas, com folga para o menu.
@@ -35,9 +34,10 @@ class TabBody extends StatelessWidget {
 
 /// Nome da aba e o ouro do jogador.
 class TabTitle extends StatelessWidget {
-  const TabTitle(this.title, {super.key});
+  const TabTitle(this.title, {super.key, required this.gold});
 
   final String title;
+  final int gold;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -50,17 +50,19 @@ class TabTitle extends StatelessWidget {
           ).textTheme.displayLarge?.copyWith(fontSize: 32),
         ),
       ),
-      const GoldChip(),
+      GoldChip(gold),
     ],
   );
 }
 
 class GoldChip extends StatelessWidget {
-  const GoldChip({super.key});
+  const GoldChip(this.gold, {super.key});
+
+  final int gold;
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '${Sample.gold} de ouro',
+    label: '$gold de ouro',
     excludeSemantics: true,
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
@@ -81,7 +83,7 @@ class GoldChip extends StatelessWidget {
           ),
           const SizedBox(width: 7),
           Text(
-            '${Sample.gold}',
+            '$gold',
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
               fontSize: 14,
               color: AppColors.gold,

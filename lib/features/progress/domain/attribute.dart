@@ -1,7 +1,7 @@
 import '../../hunter/domain/hunter_class.dart';
 import '../../pose/domain/exercise.dart';
 
-/// Vitalidade e foco crescem com a rotina, que ainda não existe.
+/// Vitalidade cresce com os hábitos; foco, com as tarefas e o baú do dia.
 enum Attribute {
   strength('Força', Exercise.pushUp),
   agility('Agilidade', Exercise.squat),
@@ -13,7 +13,7 @@ enum Attribute {
 
   final String label;
 
-  /// O exercício que faz este atributo crescer.
+  /// O exercício que faz este atributo crescer; nulo se é a rotina.
   final Exercise? exercise;
 
   /// Valor inicial, conforme o perfil da classe.

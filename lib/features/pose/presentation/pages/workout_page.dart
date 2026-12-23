@@ -14,7 +14,7 @@ import '../../../combat/domain/combat_engine.dart';
 import '../../../combat/presentation/widgets/enemy_health_bar.dart';
 import '../../../combat/presentation/widgets/enemy_view.dart';
 import '../../../progress/data/progress_store.dart';
-import '../../../progress/domain/progress.dart';
+import '../../../progress/domain/change.dart';
 import '../../../progress/domain/workout.dart';
 import '../../data/camera_pose_source.dart';
 import '../../domain/exercise.dart';

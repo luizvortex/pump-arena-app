@@ -1,80 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../features/hunter/domain/hunter_class.dart';
 import '../../features/items/domain/item.dart';
-import '../../features/missions/domain/mission.dart';
 import '../theme/app_theme.dart';
 
 /// Números de exemplo das telas que ainda não têm função. Cada parte sai
 /// daqui quando a função de verdade entra; no fim, este arquivo some.
 abstract final class Sample {
-  static const gold = 240;
-
-  static Mission workout(HunterClass hunterClass) => Mission(
-    icon: Icons.fitness_center,
-    title: '20 ${hunterClass.specialty.plural}',
-    done: 12,
-    goal: 20,
-    xp: 40,
-    color: AppColors.fire,
-  );
-
-  static const routine = [
-    Mission(
-      icon: Icons.water_drop_outlined,
-      title: 'Beber água',
-      done: 5,
-      goal: 8,
-      unit: 'copos',
-      xp: 10,
-      countable: true,
-    ),
-    Mission(
-      icon: Icons.restaurant,
-      title: 'Comer proteína',
-      done: 3,
-      goal: 3,
-      unit: 'refeições',
-      xp: 10,
-    ),
-    Mission(
-      icon: Icons.bedtime_outlined,
-      title: 'Dormir no horário',
-      done: 0,
-      goal: 1,
-      note: 'Hoje às 22:30',
-      xp: 20,
-    ),
-  ];
-
-  static const personal = [
-    Mission(
-      icon: Icons.menu_book,
-      title: 'Estudar 30 minutos',
-      done: 0,
-      goal: 1,
-      xp: 10,
-    ),
-  ];
-
-  static const week = [
-    Mission(
-      icon: Icons.stairs_outlined,
-      title: 'Vencer 3 andares',
-      done: 2,
-      goal: 3,
-      xp: 150,
-      color: AppColors.fire,
-    ),
-    Mission(
-      icon: Icons.bedtime_outlined,
-      title: '5 noites no horário',
-      done: 3,
-      goal: 5,
-      xp: 150,
-    ),
-  ];
-
   static const equipped = <ItemSlot, Item>{
     ItemSlot.weapon: drop,
     ItemSlot.gloves: Item('Luvas gastas', ItemSlot.gloves, Rarity.common),
@@ -93,7 +24,6 @@ abstract final class Sample {
   ];
   static const bagSize = 30;
 
-  static const rewardGold = 30;
   static const drop = Item('Lâmina do Goblin', ItemSlot.weapon, Rarity.rare);
 }
 

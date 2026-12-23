@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/sample/sample_data.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../hunter/domain/hunter.dart';
 import '../../../hunter/presentation/widgets/avatar_view.dart';
+import '../../../missions/domain/mission.dart';
 import '../../../missions/presentation/widgets/mission_row.dart';
 import '../../../progress/domain/progress.dart';
 import '../widgets/current_portal.dart';
@@ -43,15 +43,9 @@ class StartPage extends StatelessWidget {
           ),
         ),
       ),
-      for (final mission in [
-        Sample.workout(hunter.hunterClass),
-        ...Sample.routine.take(2),
-      ])
-        MissionRow(mission),
+      for (final mission in _next(DateTime.now())) MissionRow(mission),
       const SizedBox(height: 22),
       _Week(goal: hunter.daysPerWeek, progress: progress),
-      const SizedBox(height: 16),
-      const SampleNotice(text: 'Missões e ouro ainda são de exemplo'),
       if (kDebugMode && !kIsWeb)
         TextButton(
           onPressed: () => Navigator.of(context).push(
@@ -66,6 +60,15 @@ class StartPage extends StatelessWidget {
         ),
     ],
   );
+
+  /// Três missões, com as que faltam na frente.
+  Iterable<Mission> _next(DateTime now) {
+    final missions = Mission.daily(progress, hunter, now);
+    return [
+      ...missions.where((m) => !m.complete),
+      ...missions.where((m) => m.complete),
+    ].take(3);
+  }
 
   Widget _header(BuildContext context) {
     final level = progress.level;
@@ -107,7 +110,7 @@ class StartPage extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        const GoldChip(),
+        GoldChip(progress.gold),
       ],
     );
   }

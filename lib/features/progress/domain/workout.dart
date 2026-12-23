@@ -8,6 +8,7 @@ class Workout {
     required this.startedAt,
     required this.reps,
     this.cleared = false,
+    this.floorCredited = false,
     this.credited = const {},
     this.xp = 0,
   });
@@ -22,6 +23,7 @@ class Workout {
       reps: _counts(json['reps']),
       credited: _counts(json['credited']),
       cleared: json['cleared'] == true,
+      floorCredited: json['floor'] == true,
       xp: switch (json['xp']) {
         final int xp => max(0, xp),
         _ => 0,
@@ -41,6 +43,9 @@ class Workout {
 
   /// O andar foi vencido neste treino.
   final bool cleared;
+
+  /// O andar vencido ainda estava no limite do dia e rendeu prêmio.
+  final bool floorCredited;
 
   /// Repetições que renderam XP e atributo; veja [Progress.dailyReps].
   final Map<Exercise, int> credited;
@@ -69,6 +74,7 @@ class Workout {
       for (final MapEntry(:key, :value) in credited.entries) key.name: value,
     },
     'cleared': cleared,
+    'floor': floorCredited,
     'xp': xp,
   };
 }

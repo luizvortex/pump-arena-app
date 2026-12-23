@@ -21,6 +21,7 @@ import 'package:pump_arena/features/hunter/data/hunter_store.dart';
 import 'package:pump_arena/features/hunter/domain/avatar.dart';
 import 'package:pump_arena/features/hunter/domain/hunter.dart';
 import 'package:pump_arena/features/hunter/domain/hunter_class.dart';
+import 'package:pump_arena/features/missions/domain/habit.dart';
 import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
 import 'package:pump_arena/features/pose/domain/pose_frame.dart';
@@ -438,16 +439,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Baú do dia'), findsOneWidget);
     await shot(tester, 'h2-missoes');
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-    expect(find.textContaining('Ainda é um modelo'), findsOneWidget);
-    await advance(tester, 5000);
-    await tester.tap(find.text('Semana'));
-    await tester.pumpAndSettle();
-    await shot(tester, 'h2b-semana');
-    await tester.tap(find.text('Minhas'));
-    await tester.pumpAndSettle();
-    await shot(tester, 'h2c-minhas');
 
     await tester.tap(find.text('Portais'));
     await tester.pumpAndSettle();
@@ -506,6 +497,110 @@ void main() {
     await tester.tap(find.text('CONTINUAR'));
     await tester.pumpAndSettle();
     expect(find.text('CONTINUAR NO ANDAR 3'), findsOneWidget);
+  });
+
+  testWidgets('missões: cumprir o dia abre o baú', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
+    final store = ProgressStore();
+    await store.record(
+      Workout(
+        startedAt: DateTime.now(),
+        reps: const {Exercise.pushUp: 14},
+        cleared: true,
+      ),
+    );
+    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Missões'));
+    await tester.pumpAndSettle();
+    expect(find.text('10 de 10'), findsOneWidget);
+
+    // A água não passa de 8 e dá para corrigir um toque a mais.
+    final water = find.byTooltip('Somar em Beber água');
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(water);
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byTooltip('Tirar de Beber água'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 de 8 copos'), findsOneWidget);
+    await shot(tester, 'm1-hoje');
+
+    // Tarefa pessoal.
+    await tester.ensureVisible(find.text('Nova tarefa'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nova tarefa'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '  Ler 10 páginas ');
+    await tester.pumpAndSettle();
+    await shot(tester, 'm2-nova-tarefa');
+    await tester.tap(find.text('Criar'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byTooltip('Marcar Ler 10 páginas'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Marcar Ler 10 páginas'));
+    await tester.pumpAndSettle();
+    expect((await store.load()).day(DateTime.now()).tasks, {'Ler 10 páginas'});
+
+    await store.log(
+      DateTime.now(),
+      (day) => day.change(Habit.water, 8).change(Habit.protein, 3),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byTooltip('Marcar Dormir no horário'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Marcar Dormir no horário'));
+    await tester.pumpAndSettle();
+    expect(find.text('CONTINUAR'), findsOneWidget);
+    expect(find.text('+50 de ouro'), findsOneWidget);
+    await shot(tester, 'm3-bau');
+    await tester.tap(find.text('CONTINUAR'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('MISSÕES'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aberto'), findsOneWidget);
+    // Um andar e o baú.
+    expect(find.text('60'), findsOneWidget);
+    await shot(tester, 'm4-completo');
+
+    await tester.tap(find.text('Semana'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 de 3'), findsOneWidget);
+    expect(find.text('1 de 5'), findsOneWidget);
+    await shot(tester, 'm5-semana');
+    await tester.tap(find.text('Minhas'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'm6-minhas');
+    await tester.tap(find.byTooltip('Apagar Ler 10 páginas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ler 10 páginas'), findsNothing);
+  });
+
+  testWidgets('missões: dia de descanso e hora de dormir', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz', daysPerWeek: 4));
+    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Missões'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Descansar hoje (3 na semana)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dia de descanso'), findsOneWidget);
+    // Sem câmera não há ouro.
+    expect(find.textContaining('de ouro'), findsNothing);
+    await shot(tester, 'm7-descanso');
+    await tester.tap(find.byTooltip('Mudar a hora de dormir'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'm8-hora');
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('até 22:30'), findsOneWidget);
+    await tester.tap(find.text('Prefiro treinar hoje'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ir para os portais'));
+    await tester.pumpAndSettle();
+    expect(find.text('PORTAIS'), findsOneWidget);
   });
 
   testWidgets('telas do menu cabem em tela pequena com letra grande', (

@@ -32,6 +32,8 @@ abstract final class AppTheme {
 
     return ThemeData(
       brightness: Brightness.dark,
+      // Para os textos que os componentes prontos escolhem sozinhos.
+      fontFamily: GoogleFonts.inter().fontFamily,
       scaffoldBackgroundColor: AppColors.ink,
       primaryColor: AppColors.ice,
       colorScheme: const ColorScheme.dark(
@@ -69,6 +71,21 @@ abstract final class AppTheme {
           fontWeight: FontWeight.bold,
           color: AppColors.text,
         ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.surface,
+        titleTextStyle: GoogleFonts.inter(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          color: AppColors.text,
+        ),
+      ),
+      timePickerTheme: const TimePickerThemeData(
+        backgroundColor: AppColors.surface,
+        dialBackgroundColor: AppColors.raised,
+        hourMinuteColor: AppColors.raised,
+        hourMinuteTextColor: AppColors.text,
+        dialTextColor: AppColors.text,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

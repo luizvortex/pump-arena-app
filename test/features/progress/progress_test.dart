@@ -50,7 +50,8 @@ void main() {
     final day = after([
       for (var i = 0; i < 5; i++) workout(30, minute: i, cleared: true),
     ]);
-    expect(day.xp, 100 * 2 + 3 * 30);
+    // Mais a missão da semana: vencer 3 andares.
+    expect(day.xp, 100 * 2 + 3 * 30 + 150);
     expect(day.totalReps, 150);
     expect(day.trained(Attribute.strength), 5);
     // No dia seguinte volta a render.

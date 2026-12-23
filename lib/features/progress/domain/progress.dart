@@ -1,6 +1,11 @@
 import 'dart:math';
 
+import '../../hunter/domain/hunter.dart';
 import '../../hunter/domain/hunter_class.dart';
+import '../../missions/domain/day_log.dart';
+import '../../missions/domain/habit.dart';
+import '../../missions/domain/routine.dart';
+import '../../missions/domain/week.dart';
 import '../../pose/domain/exercise.dart';
 import 'attribute.dart';
 import 'workout.dart';
@@ -8,10 +13,16 @@ import 'workout.dart';
 /// Nível e quanto falta para o próximo.
 typedef Level = ({int number, int xp, int needed});
 
-/// Tudo o que o Caçador evoluiu, calculado a partir dos treinos guardados.
+/// Tudo o que o Caçador evoluiu, calculado a partir dos treinos e dos
+/// dias guardados.
 /// Os valores de equilíbrio ficam todos aqui.
 class Progress {
-  const Progress({this.workouts = const [], this.spent = const {}});
+  const Progress({
+    this.workouts = const [],
+    this.spent = const {},
+    this.days = const {},
+    this.routine = const Routine(),
+  });
 
   static const xpPerRep = 2;
   static const xpPerFloor = 30;
@@ -21,6 +32,11 @@ class Progress {
   static const dailyFloors = 3;
 
   static const repsPerAttribute = 20;
+  static const habitsPerAttribute = 10;
+  static const goldPerFloor = 10;
+
+  /// A meta de treino sobe 10% a cada semana cumprida, até aqui.
+  static const maxWorkoutGoal = 40;
   static const pointsPerLevel = 3;
 
   /// Do mais antigo ao mais novo.
@@ -29,7 +45,111 @@ class Progress {
   /// Pontos já distribuídos.
   final Map<Attribute, int> spent;
 
-  int get xp => workouts.fold(0, (sum, w) => sum + w.xp);
+  /// Missões de cada dia, por data sem hora.
+  final Map<DateTime, DayLog> days;
+  final Routine routine;
+
+  Progress _with({
+    List<Workout>? workouts,
+    Map<Attribute, int>? spent,
+    Map<DateTime, DayLog>? days,
+  }) => Progress(
+    workouts: workouts ?? this.workouts,
+    spent: spent ?? this.spent,
+    days: days ?? this.days,
+    routine: routine,
+  );
+
+  int get xp =>
+      workouts.fold<int>(0, (sum, w) => sum + w.xp) +
+      days.values.fold<int>(0, (sum, d) => sum + d.xp) +
+      _weeks.fold<int>(0, (sum, w) => sum + w.xp);
+
+  int get gold =>
+      workouts.where((w) => w.floorCredited).length * goldPerFloor +
+      days.values.fold<int>(0, (sum, d) => sum + d.gold) +
+      _weeks.fold<int>(0, (sum, w) => sum + w.gold);
+
+  DayLog day(DateTime at) => days[Workout.dayOf(at)] ?? const DayLog();
+  Progress withDay(DateTime at, DayLog log) =>
+      _with(days: {...days, Workout.dayOf(at): log});
+
+  Week week(DateTime at) => _weekFrom(Week.startOf(Workout.dayOf(at)));
+
+  Week _weekFrom(DateTime monday) {
+    bool inside(DateTime day) => Week.startOf(day) == monday;
+    return Week(
+      floors: workouts.where((w) => w.cleared && inside(w.day)).length,
+      nights: days.entries
+          .where((e) => inside(e.key) && e.value.isDone(Habit.sleep))
+          .length,
+    );
+  }
+
+  Iterable<Week> get _weeks => {
+    for (final w in workouts) Week.startOf(w.day),
+    for (final day in days.keys) Week.startOf(day),
+  }.map(_weekFrom);
+
+  int repsOn(DateTime at) {
+    final day = Workout.dayOf(at);
+    return workouts
+        .where((w) => w.day == day)
+        .fold<int>(0, (sum, w) => sum + w.total);
+  }
+
+  /// Repetições da missão do dia. Parte da experiência e sobe só com as
+  /// semanas passadas em que a pessoa treinou os dias que prometeu.
+  int workoutGoal(Hunter hunter, DateTime now) {
+    final base = switch (hunter.experience) {
+      Experience.beginner => 10,
+      Experience.returning => 15,
+      Experience.regular => 20,
+    };
+    final current = Week.startOf(Workout.dayOf(now));
+    final trained = <DateTime, int>{};
+    for (final day in {for (final w in workouts) w.day}) {
+      final monday = Week.startOf(day);
+      if (monday.isBefore(current)) {
+        trained[monday] = (trained[monday] ?? 0) + 1;
+      }
+    }
+    final kept = trained.values.where((n) => n >= hunter.daysPerWeek).length;
+    return min(maxWorkoutGoal, (base * pow(1.1, kept)).round());
+  }
+
+  /// Descansos que ainda dá para marcar nesta semana, contando hoje.
+  int restsLeft(Hunter hunter, DateTime now) {
+    final today = Workout.dayOf(now);
+    final used = days.entries.where(
+      (e) =>
+          e.key != today &&
+          Week.startOf(e.key) == Week.startOf(today) &&
+          e.value.resting &&
+          !e.value.workoutDone,
+    );
+    return max(0, 7 - hunter.daysPerWeek - used.length);
+  }
+
+  /// Cumpre a missão de treino do dia se a meta foi atingida.
+  Progress checkWorkout(Hunter? hunter, DateTime at) =>
+      hunter == null || repsOn(at) < workoutGoal(hunter, at)
+      ? this
+      : withDay(at, day(at).copyWith(workoutDone: true));
+
+  /// Como estava antes de [workout].
+  Progress without(Workout workout, Hunter? hunter) {
+    final others = [
+      for (final w in workouts)
+        if (!w.isSame(workout)) w,
+    ];
+    if (others.length == workouts.length) return this;
+    final at = workout.startedAt;
+    return _with(workouts: others)
+        .withDay(at, day(at).copyWith(workoutDone: false))
+        .checkWorkout(hunter, at);
+  }
+
   Level get level => levelAt(xp);
 
   /// XP para passar do nível [n] ao próximo.
@@ -49,36 +169,45 @@ class Progress {
   int get points => max(
     0,
     (level.number - 1) * pointsPerLevel -
-        spent.values.fold(0, (sum, n) => sum + n),
+        spent.values.fold<int>(0, (sum, n) => sum + n),
   );
 
-  /// Quanto o atributo cresceu só com repetições.
+  /// Quanto o atributo cresceu com treino e rotina, sem os pontos.
   int trained(Attribute attribute) {
     final exercise = attribute.exercise;
-    if (exercise == null) return 0;
-    final reps = workouts.fold(
+    if (exercise == null) {
+      final done = days.values.fold<int>(
+        0,
+        (sum, d) =>
+            sum +
+            (attribute == Attribute.vitality
+                ? d.habits.keys.where(d.isDone).length
+                : d.tasksDone + (d.chestOpen ? 1 : 0)),
+      );
+      return done ~/ habitsPerAttribute;
+    }
+    final reps = workouts.fold<int>(
       0,
       (sum, w) => sum + (w.credited[exercise] ?? 0),
     );
     return reps ~/ repsPerAttribute;
   }
 
-  /// O que foi conquistado: repetições e pontos, sem o valor da classe.
+  /// O que foi conquistado: treino, rotina e pontos, sem o valor da classe.
   int earned(Attribute attribute) =>
       trained(attribute) + (spent[attribute] ?? 0);
 
   int valueOf(Attribute attribute, HunterClass hunterClass) =>
       attribute.base(hunterClass) + earned(attribute);
 
-  int get totalReps => workouts.fold(0, (sum, w) => sum + w.total);
+  int get totalReps => workouts.fold<int>(0, (sum, w) => sum + w.total);
 
   /// Mais repetições em um só treino.
-  int get record => workouts.fold(0, (best, w) => max(best, w.total));
+  int get record => workouts.fold<int>(0, (best, w) => max(best, w.total));
 
   /// Dias treinados na semana de [now]; 0 é segunda.
   Set<int> trainedThisWeek(DateTime now) {
-    final today = Workout.dayOf(now);
-    final monday = today.subtract(Duration(days: today.weekday - 1));
+    final monday = Week.startOf(Workout.dayOf(now));
     return {
       for (final w in workouts)
         if (w.day.difference(monday).inDays case final d when d >= 0 && d < 7)
@@ -126,54 +255,27 @@ class Progress {
       startedAt: workout.startedAt,
       reps: workout.reps,
       cleared: workout.cleared,
+      floorCredited: floorCounts,
       credited: credited,
       xp:
-          credited.values.fold(0, (sum, n) => sum + n) * xpPerRep +
+          credited.values.fold<int>(0, (sum, n) => sum + n) * xpPerRep +
           (floorCounts ? xpPerFloor : 0),
     );
-    return Progress(
+    return _with(
       workouts: [...others, result]
         ..sort((a, b) => a.startedAt.compareTo(b.startedAt)),
-      spent: spent,
     );
   }
 
   /// Distribui pontos. Não faz nada se eles não bastam.
   Progress spend(Map<Attribute, int> choice) {
-    final total = choice.values.fold(0, (sum, n) => sum + n);
+    final total = choice.values.fold<int>(0, (sum, n) => sum + n);
     if (total > points || choice.values.any((n) => n < 0)) return this;
-    return Progress(
-      workouts: workouts,
+    return _with(
       spent: {
         for (final a in Attribute.values)
           if ((spent[a] ?? 0) + (choice[a] ?? 0) case final n when n > 0) a: n,
       },
     );
   }
-}
-
-/// O que um treino mudou.
-class Gain {
-  const Gain({
-    required this.before,
-    required this.after,
-    required this.workout,
-  });
-
-  final Progress before;
-  final Progress after;
-
-  /// Já com o XP calculado.
-  final Workout workout;
-
-  int get levels => after.level.number - before.level.number;
-  int get points => levels * Progress.pointsPerLevel;
-
-  /// Uma parte do treino passou do limite do dia.
-  bool get overLimit => workout.totalCredited < workout.total;
-
-  Map<Attribute, int> get attributes => {
-    for (final a in Attribute.values)
-      if (after.trained(a) - before.trained(a) case final n when n > 0) a: n,
-  };
 }

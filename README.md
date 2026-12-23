@@ -13,7 +13,8 @@ base técnica em [docs/PUMP_ARENA_DOC_TECNICA.md](docs/PUMP_ARENA_DOC_TECNICA.md
 | 3 | Supabase, login e dungeon 1 | Dungeon 1 pronta (5 andares, progresso salvo no aparelho); falta login |
 | 4 | Abdominal, agachamento, classes, dungeons 2 e 3 | Três exercícios e três dungeons prontos; a classe é sorteada, mas ainda não muda o dano |
 | – | História, onboarding com gráficos, avatar por foto e sorteio de classe | Pronto, salvo no aparelho; a leitura do rosto falta testar em aparelho real |
-| – | Menu e telas de Início, Missões, Portais, Itens e Perfil | Navegáveis; missões, ouro e itens ainda são de exemplo |
+| – | Menu e telas de Início, Missões, Portais, Itens e Perfil | Navegáveis; só os itens ainda são de exemplo |
+| – | Missões do dia e da semana, rotina, tarefas pessoais, baús e ouro | Pronto; faltam lembretes, e o ouro ainda não compra nada |
 | – | Evolução: treinos guardados, XP, nível, atributos e sequência | Pronto; Força, Foco e Agilidade ajudam pouco na luta, de propósito |
 | 5 | Polimento, calibração e vídeo demo | A fazer |
 

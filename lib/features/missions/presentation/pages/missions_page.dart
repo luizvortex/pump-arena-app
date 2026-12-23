@@ -1,19 +1,38 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
-import '../../../../core/sample/sample_data.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/segments.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../../hunter/domain/hunter.dart';
+import '../../../progress/domain/progress.dart';
+import '../../domain/day_log.dart';
+import '../../domain/habit.dart';
+import '../../domain/mission.dart';
+import '../../domain/routine.dart';
+import '../../domain/week.dart';
 import '../widgets/mission_row.dart';
+import '../widgets/new_task_dialog.dart';
 
 /// Treino, rotina e tarefas pessoais.
 class MissionsPage extends StatefulWidget {
-  const MissionsPage({super.key, required this.hunter});
+  const MissionsPage({
+    super.key,
+    required this.hunter,
+    required this.progress,
+    required this.onLog,
+    required this.onRoutine,
+    required this.onTrain,
+  });
 
   final Hunter hunter;
+  final Progress progress;
+  final ValueChanged<DayLog Function(DayLog day)> onLog;
+  final ValueChanged<Routine> onRoutine;
+  final VoidCallback onTrain;
 
   @override
   State<MissionsPage> createState() => _MissionsPageState();
@@ -22,72 +41,191 @@ class MissionsPage extends StatefulWidget {
 class _MissionsPageState extends State<MissionsPage> {
   int _part = 0;
 
-  @override
-  Widget build(BuildContext context) => TabBody(
-    children: [
-      const TabTitle('MISSÕES'),
-      const SizedBox(height: 14),
-      Segments(
-        labels: const ['Hoje', 'Semana', 'Minhas'],
-        selected: _part,
-        onChanged: (part) => setState(() => _part = part),
-      ),
-      const SizedBox(height: 14),
-      ...switch (_part) {
-        0 => _today(),
-        1 => _week(),
-        _ => _mine(),
-      },
-      const SizedBox(height: 24),
-      const SampleNotice(),
-    ],
-  );
+  Progress get _progress => widget.progress;
+  Routine get _routine => _progress.routine;
 
-  List<Widget> _today() {
-    final workout = Sample.workout(widget.hunter.hunterClass);
-    final daily = [workout, ...Sample.routine];
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    return TabBody(
+      children: [
+        TabTitle('MISSÕES', gold: _progress.gold),
+        const SizedBox(height: 14),
+        Segments(
+          labels: const ['Hoje', 'Semana', 'Minhas'],
+          selected: _part,
+          onChanged: (part) => setState(() => _part = part),
+        ),
+        const SizedBox(height: 14),
+        ...switch (_part) {
+          0 => _today(now),
+          1 => _week(_progress.week(now)),
+          _ => _mine(),
+        },
+      ],
+    );
+  }
+
+  List<Widget> _today(DateTime now) {
+    final day = _progress.day(now);
+    final resting = day.resting && !day.workoutDone;
+    final restsLeft = _progress.restsLeft(widget.hunter, now);
     return [
       _Chest(
         title: 'Baú do dia',
-        detail: 'Complete as ${daily.length} missões para abrir',
-        done: daily.where((m) => m.complete).length,
-        goal: daily.length,
+        detail: [
+          '+${DayLog.chestXp} XP',
+          // No descanso não há prova da câmera, então não há ouro.
+          if (!resting) '+${DayLog.chestGold} de ouro',
+        ].join(' e '),
+        done: day.chestCount,
+        goal: DayLog.chestGoal,
       ),
-      const SectionTitle('Treino'),
-      MissionRow(workout),
+      SectionTitle(resting ? 'Dia de descanso' : 'Treino'),
+      if (resting) ...[
+        const SizedBox(height: 4),
+        _habit(Habit.stretch, day),
+      ] else
+        MissionRow(Mission.workout(_progress, widget.hunter, now)),
+      if (!day.workoutDone)
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          children: [
+            if (!resting)
+              TextButton(
+                onPressed: widget.onTrain,
+                child: const Text('Ir para os portais', style: _link),
+              ),
+            if (resting)
+              TextButton(
+                onPressed: () => widget.onLog((day) => day.rest(false)),
+                child: const Text('Prefiro treinar hoje', style: _link),
+              )
+            else if (restsLeft > 0)
+              TextButton(
+                onPressed: () => widget.onLog((day) => day.rest(true)),
+                child: Text(
+                  'Descansar hoje ($restsLeft na semana)',
+                  style: _link.copyWith(color: AppColors.muted),
+                ),
+              ),
+          ],
+        ),
       const SectionTitle('Rotina'),
       const SizedBox(height: 4),
-      for (final habit in Sample.routine)
-        HabitCard(habit, onMark: () => SampleNotice.tell(context)),
+      for (final habit in Habit.routine) _habit(habit, day),
       const SectionTitle('Pessoal'),
-      for (final mission in Sample.personal) MissionRow(mission),
+      const SizedBox(height: 4),
+      for (final task in _routine.tasks)
+        CheckCard(
+          icon: Icons.star_outline,
+          title: task,
+          detail: '+${DayLog.taskXp} XP',
+          done: day.tasks.contains(task) ? 1 : 0,
+          goal: 1,
+          onChange: (_) => widget.onLog((day) => day.toggleTask(task)),
+        ),
+      if (_routine.tasks.isEmpty) ...[const SizedBox(height: 10), _newTask()],
     ];
   }
 
-  List<Widget> _week() => [
+  static const _link = TextStyle(fontSize: 14, color: AppColors.ice);
+
+  Widget _habit(Habit habit, DayLog day) => CheckCard(
+    icon: habit.icon,
+    title: habit.label,
+    detail: [
+      if (habit == Habit.sleep)
+        'Ontem, até ${_routine.bedtimeLabel}'
+      else if (habit.unit case final unit?)
+        '${day.count(habit)} de ${habit.goal} $unit',
+      '+${habit.xp} XP',
+    ].join(' · '),
+    done: day.count(habit),
+    goal: habit.goal,
+    onChange: (by) => widget.onLog((day) => day.change(habit, by)),
+    onEdit: habit == Habit.sleep ? () => unawaited(_pickBedtime()) : null,
+    editTooltip: 'Mudar a hora de dormir',
+  );
+
+  Future<void> _pickBedtime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: _routine.bedtime ~/ 60,
+        minute: _routine.bedtime % 60,
+      ),
+      initialEntryMode: TimePickerEntryMode.dialOnly,
+      helpText: 'Hora de dormir',
+      cancelText: 'Cancelar',
+      confirmText: 'Salvar',
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    );
+    if (picked == null || !mounted) return;
+    widget.onRoutine(_routine.withBedtime(picked.hour * 60 + picked.minute));
+  }
+
+  List<Widget> _week(Week week) => [
     _Chest(
       title: 'Baú da semana',
-      detail: 'Item incomum ou melhor',
-      done: Sample.week.where((m) => m.complete).length,
-      goal: Sample.week.length,
+      detail: '+${Week.chestGold} de ouro',
+      done: week.chestCount,
+      goal: Week.chestGoal,
     ),
     const SizedBox(height: 10),
-    for (final mission in Sample.week) MissionRow(mission),
+    for (final mission in Mission.weekly(week)) MissionRow(mission),
+    const SizedBox(height: 18),
+    Text(
+      'Recomeça toda segunda-feira.',
+      style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 14),
+    ),
   ];
 
   List<Widget> _mine() => [
     Text(
-      'Crie até 3 tarefas suas por dia.',
+      'Até ${DayLog.maxTasks} tarefas suas, que se repetem todo dia.',
       style: Theme.of(context).textTheme.bodyLarge,
     ),
-    for (final mission in Sample.personal) MissionRow(mission),
-    const SizedBox(height: 22),
-    OutlinedButton.icon(
-      onPressed: () => SampleNotice.tell(context),
-      icon: const Icon(Icons.add),
-      label: const Text('Nova tarefa'),
-    ),
+    const SizedBox(height: 6),
+    for (final task in _routine.tasks)
+      Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: SurfaceCard(
+          padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  task,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(fontSize: 15),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Apagar $task',
+                onPressed: () => widget.onRoutine(_routine.removeTask(task)),
+                icon: const Icon(Icons.delete_outline),
+                color: AppColors.muted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    if (!_routine.isFull) ...[const SizedBox(height: 16), _newTask()],
   ];
+
+  Widget _newTask() => OutlinedButton.icon(
+    onPressed: () async {
+      final name = await showNewTask(context);
+      if (name != null && mounted) widget.onRoutine(_routine.addTask(name));
+    },
+    icon: const Icon(Icons.add),
+    label: const Text('Nova tarefa'),
+  );
 }
 
 class _Chest extends StatelessWidget {
@@ -106,12 +244,13 @@ class _Chest extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final open = done >= goal;
     return SurfaceCard(
-      border: AppColors.gold.withValues(alpha: 0.45),
+      border: open ? AppColors.gold : AppColors.gold.withValues(alpha: 0.45),
       child: Row(
         children: [
-          const IconTile(
-            Icons.inventory_2_outlined,
+          IconTile(
+            open ? Icons.inventory_2 : Icons.inventory_2_outlined,
             color: AppColors.gold,
             size: 56,
           ),
@@ -124,7 +263,7 @@ class _Chest extends StatelessWidget {
                   children: [
                     Expanded(child: Text(title, style: text.labelLarge)),
                     Text(
-                      '$done de $goal',
+                      open ? 'Aberto' : '$done de $goal',
                       style: text.labelLarge?.copyWith(
                         fontSize: 14,
                         color: AppColors.gold,

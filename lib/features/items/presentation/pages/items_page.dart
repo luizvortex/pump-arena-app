@@ -12,9 +12,10 @@ import '../widgets/item_tile.dart';
 
 /// Equipamento, forja e mercado.
 class ItemsPage extends StatefulWidget {
-  const ItemsPage({super.key, required this.hunter});
+  const ItemsPage({super.key, required this.hunter, required this.gold});
 
   final Hunter hunter;
+  final int gold;
 
   @override
   State<ItemsPage> createState() => _ItemsPageState();
@@ -26,7 +27,7 @@ class _ItemsPageState extends State<ItemsPage> {
   @override
   Widget build(BuildContext context) => TabBody(
     children: [
-      const TabTitle('ITENS'),
+      TabTitle('ITENS', gold: widget.gold),
       const SizedBox(height: 14),
       Segments(
         labels: const ['Equipamento', 'Forja', 'Mercado'],
@@ -163,7 +164,7 @@ class _ItemsPageState extends State<ItemsPage> {
         ],
       ),
       const SizedBox(height: 22),
-      const SampleNotice(),
+      const SampleNotice(text: 'Os itens ainda são de exemplo'),
     ];
   }
 }

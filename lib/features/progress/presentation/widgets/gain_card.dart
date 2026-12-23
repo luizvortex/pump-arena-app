@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../domain/change.dart';
 import '../../domain/progress.dart';
 
 /// O que o treino rendeu, com a barra de XP enchendo.
@@ -59,7 +60,7 @@ class GainCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '+${gain.workout.xp} XP',
+                        '+${gain.xp} XP',
                         style: text.labelLarge?.copyWith(color: AppColors.ice),
                       ),
                     ],
@@ -76,6 +77,29 @@ class GainCard extends StatelessWidget {
               );
             },
           ),
+          if (gain.gold > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              '+${gain.gold} de ouro',
+              style: text.labelLarge?.copyWith(color: AppColors.gold),
+            ),
+          ],
+          for (final milestone in gain.milestones)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.check, size: 20, color: AppColors.good),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      milestone.label,
+                      style: text.labelLarge?.copyWith(fontSize: 15),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           for (final MapEntry(:key, :value) in gain.attributes.entries)
             Padding(
               padding: const EdgeInsets.only(top: 8),

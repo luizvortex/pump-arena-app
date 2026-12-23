@@ -6,7 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/format.dart';
 import '../../../combat/domain/combat_engine.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
-import '../../../progress/domain/progress.dart';
+import '../../../progress/domain/change.dart';
 import '../../../progress/presentation/widgets/gain_card.dart';
 import '../../domain/exercise.dart';
 import '../../domain/rep_counter.dart';

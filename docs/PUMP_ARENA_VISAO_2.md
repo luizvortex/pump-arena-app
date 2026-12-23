@@ -181,8 +181,8 @@ Cada atributo cresce com o que você faz de verdade:
 | Vitalidade | Sono, água, alimentação | Vida máxima |
 | Foco | Tarefas do dia, horários cumpridos | Chance de crítico |
 
-A cada nível o jogador ganha ainda 3 pontos para distribuir como quiser ✅ 🎯. Hoje crescem
-sozinhos os três primeiros, pelos exercícios; vitalidade e foco esperam a rotina.
+A cada nível o jogador ganha ainda 3 pontos para distribuir como quiser ✅ 🎯. Os três
+primeiros crescem com os exercícios; Vitalidade e Foco, com a rotina (seção 4.0).
 
 **Efeito na luta** ✅ 🎯. O que vence é a repetição; o atributo só tempera. Cada ponto vale
 um pouco menos que o anterior, e o máximo nunca é alcançado:
@@ -236,6 +236,32 @@ inimigos.
 ---
 
 # 4. Missões, tarefas e hábitos
+
+## 4.0 O que já funciona ✅
+
+| Missão | Como cumpre | Prêmio 💡 |
+|---|---|---|
+| Treinar *N* repetições | Câmera, em qualquer portal ou no treino livre | 40 XP |
+| Beber água | 8 copos, um toque por copo | 10 XP |
+| Comer proteína | 3 refeições | 10 XP |
+| Dormir no horário | Marca pela manhã; a hora é escolhida pela pessoa | 20 XP |
+| Baú do dia | As quatro acima | 20 XP e 50 de ouro |
+| Tarefa pessoal | Até 3, repetem todo dia | 10 XP cada |
+| Vencer 3 andares na semana | Câmera | 150 XP |
+| 5 noites no horário na semana | Marcação | 150 XP |
+| Baú da semana | As duas da semana | 100 de ouro |
+| Andar vencido | Câmera, até 3 por dia | 10 de ouro, além do XP |
+
+- **Meta de treino:** começa em 10, 15 ou 20 repetições, conforme a experiência, e sobe 10%
+  a cada semana em que a pessoa treinou os dias que prometeu. Para em 40.
+- **Descanso:** dá para trocar o treino por 5 minutos de alongamento (20 XP). A semana tem
+  tantos descansos quantos a pessoa deixou livres no registro. O baú desse dia não dá ouro,
+  porque sem a câmera não há prova.
+- **Engano:** tudo o que se marca pode ser desmarcado; o prêmio volta atrás junto.
+- **Atributos:** +1 em Vitalidade a cada 10 hábitos cumpridos; +1 em Foco a cada 10 tarefas
+  ou baús do dia.
+- **Falta:** lembretes, missões surpresa e de história, item no baú da semana e o bônus de
+  XP da sequência (seção 4.5). O ouro ainda não compra nada.
 
 ## 4.1 Níveis de prova 💡
 
@@ -568,14 +594,14 @@ a coluna da direita diz o que nelas ainda é **número de exemplo**.
 
 | Aba | Conteúdo | Ainda é exemplo |
 |---|---|---|
-| **Início** | Nível, ouro, portal atual, missões de hoje, dias seguidos | Missões e ouro |
-| **Missões** | Baú do dia, treino, rotina, tarefas pessoais, semana | Tudo |
+| **Início** | Nível, ouro, portal atual, missões de hoje, dias seguidos | Nada: funciona |
+| **Missões** | Baú do dia, treino, rotina, tarefas pessoais, semana | Nada: funciona |
 | **Portais** | Escolha do portal e treino livre | Nada: funciona |
 | **Itens** | Equipamento e mochila; forja e mercado marcados "Em breve" | Tudo |
 | **Perfil** | Carta, atributos, números, últimos treinos, estimativas | Nada: funciona |
 
-O fim do treino mostra XP, nível e atributo de verdade; no andar vencido, ouro e item ainda
-são de exemplo. Cada tela avisa o que nela é exemplo. Os exemplos ficam todos em
+O fim do treino mostra XP, nível, ouro e atributo de verdade; no andar vencido, o item ainda
+é de exemplo. Cada tela avisa o que nela é exemplo. Os exemplos ficam todos em
 `lib/core/sample/sample_data.dart` e saem dali conforme cada função entra.
 
 - O Mercado fica dentro de Itens, porque só chega na etapa 6.
