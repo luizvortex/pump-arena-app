@@ -8,6 +8,8 @@ import '../../missions/domain/habit.dart';
 import '../../missions/domain/routine.dart';
 import '../../missions/domain/week.dart';
 import '../../pose/domain/exercise.dart';
+import '../../rank/domain/first_mission.dart';
+import '../../rank/domain/rank.dart';
 import 'attribute.dart';
 import 'workout.dart';
 
@@ -23,6 +25,7 @@ class Progress {
     this.spent = const {},
     this.days = const {},
     this.routine = const Routine(),
+    this.seenRank,
   });
 
   static const xpPerRep = 2;
@@ -50,6 +53,9 @@ class Progress {
   final Map<DateTime, DayLog> days;
   final Routine routine;
 
+  /// O maior rank que já foi mostrado; nulo antes da revelação.
+  final Rank? seenRank;
+
   Progress _with({
     List<Workout>? workouts,
     Map<Attribute, int>? spent,
@@ -59,6 +65,7 @@ class Progress {
     spent: spent ?? this.spent,
     days: days ?? this.days,
     routine: routine,
+    seenRank: seenRank,
   );
 
   int get xp =>
@@ -168,6 +175,20 @@ class Progress {
     }
     return (number: number, xp: left, needed: xpFrom(number));
   }
+
+  /// Nulo até as missões iniciais serem cumpridas. Depois de revelado não
+  /// volta a se esconder, mesmo se algo for desmarcado.
+  Rank? get rank =>
+      seenRank != null ||
+          FirstMission.countDone(this) == FirstMission.values.length
+      ? Rank.at(level.number)
+      : null;
+
+  /// O rank que falta mostrar: na revelação ou quando sobe.
+  Rank? get newRank => switch ((rank, seenRank)) {
+    (final now?, final seen) when seen == null || now.index > seen.index => now,
+    _ => null,
+  };
 
   /// Pontos esperando para serem distribuídos.
   int get points => max(

@@ -13,6 +13,7 @@ import '../../../missions/presentation/pages/missions_page.dart';
 import '../../../progress/data/progress_store.dart';
 import '../../../progress/domain/progress.dart';
 import '../../../progress/presentation/widgets/change_dialog.dart';
+import '../../../rank/presentation/pages/rank_page.dart';
 import '../widgets/main_menu.dart';
 import 'start_page.dart';
 
@@ -39,6 +40,12 @@ class _HomePageState extends State<HomePage> {
   Progress _progress = const Progress();
   late final AppLifecycleListener _lifecycle;
 
+  /// O Início está à vista, sem outra tela ou aviso por cima.
+  bool _onTop = false;
+
+  /// Marcando algo ou mostrando um rank: um aviso de cada vez.
+  bool _busy = false;
+
   @override
   void initState() {
     super.initState();
@@ -49,6 +56,16 @@ class _HomePageState extends State<HomePage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _onTop = ModalRoute.isCurrentOf(context) ?? true;
+    // Ao voltar de um treino ou da alimentação.
+    if (_onTop) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showRank());
+    }
+  }
+
+  @override
   void dispose() {
     ProgressStore.saves.removeListener(_load);
     _lifecycle.dispose();
@@ -56,16 +73,46 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _log(DayLog Function(DayLog day) update) async {
-    final change = await _store.log(DateTime.now(), update);
-    if (!mounted) return;
-    if (change.levels > 0 || change.milestones.isNotEmpty) {
-      await showChange(context, change);
+    _busy = true;
+    try {
+      final change = await _store.log(DateTime.now(), update);
+      if (!mounted) return;
+      if (change.levels > 0 || change.milestones.isNotEmpty) {
+        await showChange(context, change);
+      }
+    } finally {
+      _busy = false;
+    }
+    await _load();
+  }
+
+  /// O Sistema revela o rank, ou mostra que ele subiu.
+  Future<void> _showRank() async {
+    final rank = _progress.newRank;
+    if (rank == null || !mounted || !_onTop || _busy) return;
+    _busy = true;
+    final previous = _progress.seenRank;
+    try {
+      await _store.sawRank(rank);
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        PageRouteBuilder<void>(
+          transitionDuration: const Duration(milliseconds: 400),
+          pageBuilder: (_, _, _) => RankPage(rank: rank, previous: previous),
+          transitionsBuilder: (_, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
+        ),
+      );
+    } finally {
+      _busy = false;
     }
   }
 
   Future<void> _load() async {
     final progress = await _store.load();
-    if (mounted) setState(() => _progress = progress);
+    if (!mounted) return;
+    setState(() => _progress = progress);
+    unawaited(_showRank());
   }
 
   void _openFood() => unawaited(

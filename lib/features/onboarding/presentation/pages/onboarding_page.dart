@@ -18,6 +18,8 @@ import '../../../hunter/presentation/widgets/avatar_editor.dart';
 import '../../../hunter/presentation/widgets/avatar_view.dart';
 import '../../../hunter/presentation/widgets/hunter_card.dart';
 import '../../../hunter/presentation/widgets/plan_charts.dart';
+import '../../../progress/data/progress_store.dart';
+import '../../../rank/domain/rank.dart';
 import '../widgets/care_list.dart';
 import '../widgets/class_draw.dart';
 import '../widgets/ruler_picker.dart';
@@ -83,6 +85,20 @@ class _OnboardingPageState extends State<OnboardingPage> {
   bool _inStory = true;
   _Step _step = _Step.name;
   bool _done = false;
+
+  /// De quem já tinha o rank revelado e está refazendo o registro.
+  Rank? _rank;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initial != null) unawaited(_loadRank());
+  }
+
+  Future<void> _loadRank() async {
+    final rank = (await ProgressStore().load()).rank;
+    if (mounted) setState(() => _rank = rank);
+  }
 
   Hunter get _hunter => Hunter(
     name: _name.text.trim(),
@@ -323,7 +339,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
             _Step.hunterClass => _classForm(text),
             _Step.rules => _rules(text),
             _Step.care => const CareList(),
-            _Step.card => Center(child: HunterCard(hunter: _hunter)),
+            _Step.card => Center(
+              child: HunterCard(hunter: _hunter, rank: _rank),
+            ),
           },
         ],
       ),

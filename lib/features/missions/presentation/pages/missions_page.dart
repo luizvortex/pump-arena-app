@@ -9,6 +9,7 @@ import '../../../../core/widgets/surface_card.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../../hunter/domain/hunter.dart';
 import '../../../progress/domain/progress.dart';
+import '../../../rank/presentation/widgets/first_missions_card.dart';
 import '../../domain/day_log.dart';
 import '../../domain/habit.dart';
 import '../../domain/mission.dart';
@@ -73,6 +74,10 @@ class _MissionsPageState extends State<MissionsPage> {
     final resting = day.resting && !day.workoutDone;
     final restsLeft = _progress.restsLeft(widget.hunter, now);
     return [
+      if (_progress.rank == null) ...[
+        FirstMissionsCard(_progress),
+        const SizedBox(height: 12),
+      ],
       _Chest(
         title: 'Baú do dia',
         detail: [

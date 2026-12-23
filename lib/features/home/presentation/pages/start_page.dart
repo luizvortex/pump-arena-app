@@ -10,6 +10,7 @@ import '../../../hunter/presentation/widgets/avatar_view.dart';
 import '../../../missions/domain/mission.dart';
 import '../../../missions/presentation/widgets/mission_row.dart';
 import '../../../progress/domain/progress.dart';
+import '../../../rank/presentation/widgets/first_missions_card.dart';
 import '../widgets/current_portal.dart';
 import '../widgets/main_menu.dart';
 import '../widgets/tab_scaffold.dart';
@@ -33,6 +34,10 @@ class StartPage extends StatelessWidget {
       _header(context),
       const SizedBox(height: 18),
       const CurrentPortal(),
+      if (progress.rank == null) ...[
+        const SizedBox(height: 14),
+        FirstMissionsCard(progress, onOpen: () => onOpen(MainTab.missions)),
+      ],
       SectionTitle(
         'Missões de hoje',
         trailing: TextButton(
@@ -101,7 +106,11 @@ class StartPage extends StatelessWidget {
                 style: text.labelLarge?.copyWith(fontSize: 18),
               ),
               Text(
-                '${hunter.hunterClass.label} · Nível ${level.number}',
+                [
+                  hunter.hunterClass.label,
+                  if (progress.rank case final rank?) 'Rank ${rank.letter}',
+                  'Nível ${level.number}',
+                ].join(' · '),
                 style: text.bodyLarge?.copyWith(fontSize: 13),
               ),
               const SizedBox(height: 5),

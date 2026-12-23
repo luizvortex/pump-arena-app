@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../hunter/data/hunter_store.dart';
 import '../../missions/domain/day_log.dart';
 import '../../missions/domain/routine.dart';
+import '../../rank/domain/rank.dart';
 import '../domain/attribute.dart';
 import '../domain/change.dart';
 import '../domain/progress.dart';
@@ -17,6 +18,7 @@ class ProgressStore {
   static const _spentKey = 'pontos';
   static const _daysKey = 'dias';
   static const _routineKey = 'rotina';
+  static const _rankKey = 'rank';
 
   /// Muda a cada gravação, para outras telas se atualizarem.
   static final saves = ValueNotifier(0);
@@ -28,6 +30,7 @@ class ProgressStore {
     final saved = await _prefs.getStringList(_workoutsKey) ?? const [];
     final spent = await _readMap(_spentKey);
     final days = await _readMap(_daysKey);
+    final rank = await _prefs.getString(_rankKey);
     return Progress(
       workouts: [for (final line in saved) ?Workout.fromJson(_decode(line))],
       spent: {
@@ -43,6 +46,7 @@ class ProgressStore {
             Workout.dayOf(day): DayLog.fromJson(json),
       },
       routine: Routine.fromJson(await _readMap(_routineKey)),
+      seenRank: Rank.values.where((r) => r.name == rank).firstOrNull,
     );
   }
 
@@ -99,6 +103,12 @@ class ProgressStore {
 
   Future<void> saveRoutine(Routine routine) => _enqueue(() async {
     await _prefs.setString(_routineKey, jsonEncode(routine.toJson()));
+    saves.value++;
+  });
+
+  /// O rank já foi mostrado: não mostra de novo.
+  Future<void> sawRank(Rank rank) => _enqueue(() async {
+    await _prefs.setString(_rankKey, rank.name);
     saves.value++;
   });
 

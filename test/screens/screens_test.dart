@@ -40,6 +40,8 @@ import 'package:pump_arena/features/progress/data/progress_store.dart';
 import 'package:pump_arena/features/progress/domain/attribute.dart';
 import 'package:pump_arena/features/progress/domain/progress.dart';
 import 'package:pump_arena/features/progress/domain/workout.dart';
+import 'package:pump_arena/features/rank/domain/rank.dart';
+import 'package:pump_arena/features/rank/presentation/pages/rank_page.dart';
 import 'package:pump_arena/main.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -556,6 +558,8 @@ void main() {
     await tester.tap(find.byTooltip('Tirar de Beber água'));
     await tester.pumpAndSettle();
     expect(find.textContaining('2 de 8 copos'), findsOneWidget);
+    expect(find.text('Revele seu rank'), findsOneWidget);
+    expect(find.text('2 de 6'), findsOneWidget);
     await shot(tester, 'm1-hoje');
 
     // Tarefa pessoal.
@@ -592,7 +596,14 @@ void main() {
     expect(find.text('+50 de ouro'), findsOneWidget);
     await shot(tester, 'm3-bau');
     await tester.tap(find.text('CONTINUAR'));
+    // Era a última missão inicial: o Sistema revela o rank.
+    await until(tester, find.text('O SISTEMA AVALIOU VOCÊ'));
     await tester.pumpAndSettle();
+    expect(find.text('RANK E'), findsOneWidget);
+    await shot(tester, 'r3-revelado');
+    await tester.tap(find.text('CONTINUAR'));
+    await tester.pumpAndSettle();
+    expect(find.text('Revele seu rank'), findsNothing);
     await tester.ensureVisible(find.text('MISSÕES'));
     await tester.pumpAndSettle();
     expect(find.text('Aberto'), findsOneWidget);
@@ -613,6 +624,74 @@ void main() {
     expect(find.text('Ler 10 páginas'), findsNothing);
   });
 
+  testWidgets('rank sobe com o nível e aparece no perfil', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
+    final store = ProgressStore();
+    await store.sawRank(Rank.e);
+    final now = DateTime.now();
+    for (var i = 14; i > 0; i--) {
+      await store.record(
+        Workout(
+          startedAt: DateTime(now.year, now.month, now.day - i, 9),
+          reps: const {Exercise.pushUp: 100},
+          cleared: true,
+        ),
+      );
+    }
+    await tester.pumpWidget(const PumpArenaApp());
+    await until(tester, find.text('O SISTEMA RECONHECE SUA FORÇA'));
+    await tester.pumpAndSettle();
+    expect(find.text('RANK D'), findsOneWidget);
+    await shot(tester, 'r4-subiu');
+    await tester.tap(find.text('CONTINUAR'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Rank D'), findsOneWidget);
+    await shot(tester, 'r5-inicio');
+    await tester.tap(find.text('Perfil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rank D · C no nível 20'), findsOneWidget);
+    await shot(tester, 'r6-perfil');
+
+    // Reabrir o app não repete.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpAndSettle();
+    expect(find.text('RANK D'), findsNothing);
+  });
+
+  testWidgets('rank cabe em tela pequena com letra grande', (tester) async {
+    await setScreen(tester, const Size(320, 568));
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: const RankPage(rank: Rank.e),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await shot(tester, 'r7-pequena');
+  });
+
+  testWidgets('quadros do rank', (tester) async {
+    await setScreen(tester, portrait);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = portrait;
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: const RankPage(rank: Rank.e),
+      ),
+    );
+    for (var i = 0; i < 48; i++) {
+      await advance(tester, 100);
+      await shot(tester, 'rank/${'$i'.padLeft(3, '0')}');
+    }
+  }, skip: _outputDir.isEmpty);
+
   testWidgets('alimentação: da foto à meta de proteína', (tester) async {
     await setScreen(tester, portrait);
     await HunterStore().save(const Hunter(name: 'Luiz'));
@@ -625,6 +704,8 @@ void main() {
     await tester.tap(find.text('Missões'));
     await tester.pumpAndSettle();
     await shot(tester, 'f1-missoes');
+    await tester.ensureVisible(find.text('Comer 100 g de proteína'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Comer 100 g de proteína'));
     await tester.pumpAndSettle();
     await shot(tester, 'f2-alimentacao');
@@ -737,19 +818,27 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Missões'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Descansar hoje (3 na semana)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Descansar hoje (3 na semana)'));
     await tester.pumpAndSettle();
     expect(find.text('Dia de descanso'), findsOneWidget);
     // Sem câmera não há ouro.
     expect(find.textContaining('de ouro'), findsNothing);
     await shot(tester, 'm7-descanso');
+    await tester.ensureVisible(find.byTooltip('Mudar a hora de dormir'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Mudar a hora de dormir'));
     await tester.pumpAndSettle();
     await shot(tester, 'm8-hora');
     await tester.tap(find.text('Salvar'));
     await tester.pumpAndSettle();
     expect(find.textContaining('até 22:30'), findsOneWidget);
+    await tester.ensureVisible(find.text('Prefiro treinar hoje'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Prefiro treinar hoje'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Ir para os portais'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ir para os portais'));
     await tester.pumpAndSettle();

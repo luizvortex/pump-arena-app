@@ -26,7 +26,7 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
 | Missões, rotina, tarefas, baús e ouro | ✅ Pronto; faltam lembretes, e o ouro não compra nada |
 | Alimentação com foto do prato | ✅ Pronto; falta testar com comida de verdade |
 | Itens, forja e mercado | Só o desenho das telas, com itens de exemplo |
-| Rank | Regra decidida (seção 3.1); falta construir |
+| Rank, de E a S, revelado pelas missões iniciais | ✅ Pronto |
 | Conta e nuvem | Não existe: apagar o app ou trocar de celular perde tudo |
 | Efeito da classe na luta | Não existe: a classe muda só o visual |
 | Cobrança da troca de classe | Não existe; o botão mostra o preço |
@@ -182,12 +182,11 @@ o app no meio. A demonstração não conta. Tudo abaixo é calculado a partir de
 
 Os valores ficam todos em `lib/features/progress/domain/progress.dart`.
 
-## 3.1 Nível e rank 💡
+## 3.1 Nível e rank ✅ 🎯
 
 XP para passar do nível *n* ao próximo: `40 × n^1,3`, arredondado para a dezena.
 
-Nada disto está ligado ao app: o nível funciona, mas o rank ainda não existe. O tempo foi
-simulado com as regras reais de hoje, para quem treina 4 dias por semana (50 repetições e
+O nível e o rank já funcionam; a coluna "Libera" ainda é só plano 💡. O tempo foi simulado com as regras reais de hoje, para quem treina 4 dias por semana (50 repetições e
 2 andares por dia) e cumpre toda a rotina, cerca de 1.740 XP por semana.
 
 | Rank | Nível | Chega em cerca de | Libera |
@@ -211,8 +210,19 @@ simulado com as regras reais de hoje, para quem treina 4 dias por semana (50 rep
 
 - Todos começam no **rank E**, e é o **nível** que faz o rank subir. Não há prova em dungeon:
   as masmorras são só uma das atividades do app.
-- O rank fica escondido até a pessoa jogar um pouco e cumprir as **missões iniciais**. A lista
-  delas ainda será definida.
+- O rank fica escondido até a pessoa cumprir as **seis missões iniciais**, uma de cada área, em
+  qualquer dia e ordem:
+  1. Fazer o primeiro treino
+  2. Bater a meta de água
+  3. Registrar uma refeição
+  4. Dormir no horário uma vez
+  5. Criar e cumprir uma tarefa sua
+  6. Vencer o Andar 1 de um portal
+- Quem já jogava antes tem o que fez contado. O nível não substitui as missões.
+- Ao cumprir a última, o Sistema mostra o rank em tela cheia; cada subida ganha a mesma cena.
+- Depois de revelado, o rank não volta a se esconder, mesmo se algo for desmarcado.
+- As missões iniciais não dão XP além do normal: o prêmio é o rank.
+- Os portais continuam abrindo pela conquista do anterior, sem exigir rank.
 
 ## 3.2 Atributos 💡
 
@@ -438,8 +448,7 @@ Esta tabela substitui a da seção 6.2 do documento 1.0.
   curar o chefe nem quebrar o combo.
 - Abertura própria: uma caveira em chamas azuis abre a boca e a câmera mergulha no olho
   dela. Cada dungeon tem a sua revelação; os olhos no escuro são só dos goblins.
-- O portal abre ao conquistar a Caverna. Quando houver níveis (seção 3.1), passa a
-  exigir também o rank D.
+- O portal abre ao conquistar a Caverna. Exigir rank é a decisão 4 da seção 12.
 
 ### Covil do Slime Gigante ✅ 💡
 
@@ -456,7 +465,7 @@ Esta tabela substitui a da seção 6.2 do documento 1.0.
 - **O Slime Rei tem 180 de vida em três partes iguais:** agachamento, abdominal e
   flexão, com 6 segundos em cada troca. Parado, recupera 1 por segundo.
 - Abertura própria: um slime cai do teto, salta na câmera e estoura em gosma.
-- O portal abre ao conquistar a Cripta. Depois, passa a exigir também o rank C.
+- O portal abre ao conquistar a Cripta.
 
 ### Pendente de arte 🎯
 
@@ -745,7 +754,7 @@ Cada etapa termina com algo que dá para usar e com imagens para você validar.
 | Etapa | Entrega | Situação |
 |---|---|---|
 | **1. Dungeons** | Abdominal e agachamento, Cripta, Covil | Feita; falta calibrar em celular |
-| **2. O Sistema** | Conta, perfil, nível, rank, atributos, missões do dia | Falta a conta; o rank está decidido, falta construir |
+| **2. O Sistema** | Conta, perfil, nível, rank, atributos, missões do dia | Falta a conta |
 | **3. Rotina** | Água, refeição, tarefas pessoais, sono, lembretes | Faltam lembretes |
 | **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Só as telas; precisa da conta |
 | **5. Forja e classes** | Forja, melhoria, bônus de classe | Depois da etapa 4 |
@@ -773,7 +782,7 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 |---|---|---|
 | 1 | O que pode ser vendido por dinheiro real? | Só itens visuais; equipamentos ficam no ouro |
 | 2 | Idade mínima do app | 18 anos no começo: simplifica lei, saúde e mercado |
-| 4 | Quais são as missões iniciais que revelam o rank? | Uma de cada área: treinar, água, refeição, sono, uma tarefa e o primeiro andar |
+| 4 | O rank deve liberar alguma coisa, como portais ou o mercado? | Por enquanto não: ele é reconhecimento, e o conteúdo ainda é pouco |
 | 5 | O que acontece ao falhar no dia? | Perde metade do bônus da sequência |
 | 6 | O repositório continua público? | Tornar privado: hoje qualquer pessoa lê este plano |
 | 7 | Quem não treina pode subir de nível? | Pode, mas só até o nível 10; acima disso, o nível pede treino |

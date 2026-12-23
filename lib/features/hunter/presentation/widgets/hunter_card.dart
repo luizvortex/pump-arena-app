@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../rank/domain/rank.dart';
 import '../../domain/hunter.dart';
 import 'avatar_view.dart';
 import 'class_emblem.dart';
 
 /// Carta do Caçador. Não mostra peso, altura nem idade.
 class HunterCard extends StatelessWidget {
-  const HunterCard({super.key, required this.hunter});
+  const HunterCard({super.key, required this.hunter, this.rank});
 
   final Hunter hunter;
+
+  /// Nulo antes da revelação.
+  final Rank? rank;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +82,7 @@ class HunterCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 for (final (label, value) in [
-                  ('Rank', 'Ainda não revelado'),
+                  ('Rank', rank?.letter ?? 'Ainda não revelado'),
                   (
                     'Especialidade',
                     '${hunterClass.specialty.singular[0].toUpperCase()}'

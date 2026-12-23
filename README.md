@@ -16,6 +16,7 @@ base técnica em [docs/PUMP_ARENA_DOC_TECNICA.md](docs/PUMP_ARENA_DOC_TECNICA.md
 | – | Menu e telas de Início, Missões, Portais, Itens e Perfil | Navegáveis; só os itens ainda são de exemplo |
 | – | Alimentação: meta de proteína, foto do prato e lista de alimentos | Pronta; a foto ainda não foi testada em celular |
 | – | Missões do dia e da semana, rotina, tarefas pessoais, baús e ouro | Pronto; faltam lembretes, e o ouro ainda não compra nada |
+| – | Rank de E a S: sobe com o nível, revelado ao cumprir seis missões iniciais | Pronto |
 | – | Evolução: treinos guardados, XP, nível, atributos e sequência | Pronto; os cinco atributos ajudam pouco na luta, de propósito |
 | 5 | Polimento, calibração e vídeo demo | A fazer |
 
