@@ -24,6 +24,15 @@ abstract final class Sample {
   ];
   static const bagSize = 30;
 
+  /// Itens à venda e o preço em ouro.
+  static const offers = [
+    (Item('Espada do Rei', ItemSlot.weapon, Rarity.legendary), 4200),
+    (Item('Peitoral de osso', ItemSlot.armor, Rarity.epic), 1500),
+    (Item('Anel de gelo', ItemSlot.ring, Rarity.rare), 480),
+    (Item('Botas de trilha', ItemSlot.boots, Rarity.uncommon), 120),
+    (Item('Luvas gastas', ItemSlot.gloves, Rarity.common), 30),
+  ];
+
   static const drop = Item('Lâmina do Goblin', ItemSlot.weapon, Rarity.rare);
 }
 

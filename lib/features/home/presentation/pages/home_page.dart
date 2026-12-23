@@ -6,8 +6,8 @@ import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../food/domain/food_camera.dart';
 import '../../../food/presentation/pages/food_page.dart';
 import '../../../hunter/domain/hunter.dart';
-import '../../../hunter/presentation/pages/profile_page.dart';
-import '../../../items/presentation/pages/items_page.dart';
+import '../../../hunter/presentation/pages/hunter_page.dart';
+import '../../../market/presentation/pages/market_page.dart';
 import '../../../missions/domain/day_log.dart';
 import '../../../missions/presentation/pages/missions_page.dart';
 import '../../../progress/data/progress_store.dart';
@@ -155,19 +155,19 @@ class _HomePageState extends State<HomePage> {
           onFood: _openFood,
         ),
         MainTab.portals => const PortalsPage(),
-        MainTab.items => ItemsPage(hunter: widget.hunter, gold: _progress.gold),
-        MainTab.profile => ProfilePage(
+        MainTab.hunter => HunterPage(
           hunter: widget.hunter,
           progress: _progress,
           onSpend: (choice) => unawaited(_store.spend(choice)),
           onReplayIntro: widget.onReplayIntro,
         ),
+        MainTab.market => MarketPage(gold: _progress.gold),
       },
       bottomNavigationBar: MainMenu(
         selected: _tab,
         onChanged: _open,
         // Há pontos esperando para serem distribuídos.
-        notice: _progress.points > 0 ? MainTab.profile : null,
+        notice: _progress.points > 0 ? MainTab.hunter : null,
       ),
     ),
   );

@@ -147,10 +147,19 @@ class AvatarPainter extends CustomPainter {
     canvas
       ..save()
       ..scale(size.width / 200, size.height / 200);
-    final face = _facePath;
     _background(canvas);
-    _backHair(canvas);
+    paintBackHair(canvas);
     _body(canvas);
+    paintHead(canvas);
+    canvas.restore();
+  }
+
+  /// O que fica atrás do corpo, na mesma grade de 200 por 200.
+  void paintBackHair(Canvas canvas) => _backHair(canvas);
+
+  /// Só a cabeça, para quem desenha o corpo por conta própria.
+  void paintHead(Canvas canvas) {
+    final face = _facePath;
     if (!_longHair) _ears(canvas);
     canvas.drawPath(face, _fill(_skin));
     canvas
@@ -163,7 +172,6 @@ class AvatarPainter extends CustomPainter {
     canvas.drawPath(face, _line(2.6));
     _frontHair(canvas, face);
     _extra(canvas);
-    canvas.restore();
   }
 
   void _background(Canvas canvas) {

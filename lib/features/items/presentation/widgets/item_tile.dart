@@ -5,7 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../domain/item.dart';
 import 'item_icon.dart';
 
-/// Espaço de item. A borda tem a cor da raridade; vazio, fica apagado.
+/// Espaço de item. A cor e as estrelas são a raridade; vazio, fica apagado.
 class ItemTile extends StatelessWidget {
   const ItemTile({super.key, required this.slot, this.item});
 
@@ -23,21 +23,42 @@ class ItemTile extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: 1,
         child: Material(
-          color: AppColors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+          color: Color.lerp(AppColors.surface, item?.rarity.color, 0.16),
+          shape: BeveledRectangleBorder(
+            borderRadius: BorderRadius.circular(9),
             side: BorderSide(
               color: item?.rarity.color ?? AppColors.line,
               width: item == null ? 1 : 2,
             ),
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(16),
             onTap: item == null ? null : () => showItem(context, item),
-            child: Center(
-              child: ItemIcon(
-                slot,
-                color: item == null ? const Color(0xFF465069) : null,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: FittedBox(
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: ItemIcon(
+                          slot,
+                          color: item == null ? const Color(0xFF465069) : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (item != null)
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        children: [
+                          for (var i = 0; i <= item.rarity.index; i++)
+                            Icon(Icons.star, size: 9, color: item.rarity.color),
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

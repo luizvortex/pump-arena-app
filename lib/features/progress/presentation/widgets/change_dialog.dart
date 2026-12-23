@@ -53,7 +53,7 @@ class _ChangeDialog extends StatelessWidget {
             const SizedBox(height: 10),
             if (leveledUp) ...[
               Text(
-                '+${change.points} pontos para distribuir no Perfil',
+                '+${change.points} pontos para distribuir',
                 textAlign: TextAlign.center,
                 style: text.labelLarge,
               ),

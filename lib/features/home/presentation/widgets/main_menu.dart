@@ -6,8 +6,8 @@ enum MainTab {
   start('Início', Icons.home_outlined),
   missions('Missões', Icons.checklist),
   portals('Portais', null),
-  items('Itens', Icons.backpack_outlined),
-  profile('Perfil', Icons.person_outline);
+  hunter('Caçador', Icons.person_outline),
+  market('Mercado', Icons.storefront_outlined);
 
   const MainTab(this.label, this.icon);
 
@@ -88,12 +88,19 @@ class MainMenu extends StatelessWidget {
               else
                 _PortalMark(active: active),
               const SizedBox(height: 3),
-              Text(
-                tab.label,
-                maxLines: 1,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(fontSize: 12, color: color),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    tab.label,
+                    maxLines: 1,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontSize: 12,
+                      color: color,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 10),
             ],

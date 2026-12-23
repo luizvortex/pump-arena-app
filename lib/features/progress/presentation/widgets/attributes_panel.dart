@@ -79,6 +79,7 @@ class _AttributesPanelState extends State<AttributesPanel> {
                             ),
                           ),
                         ),
+                        const SizedBox(width: 6),
                         Text(
                           '$value',
                           style: text.labelLarge?.copyWith(

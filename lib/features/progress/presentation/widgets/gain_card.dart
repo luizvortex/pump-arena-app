@@ -32,7 +32,7 @@ class GainCard extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              '+${gain.points} pontos para distribuir no Perfil',
+              '+${gain.points} pontos para distribuir',
               style: text.labelLarge?.copyWith(fontSize: 15),
             ),
             const SizedBox(height: 14),

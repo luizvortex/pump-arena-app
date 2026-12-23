@@ -90,7 +90,7 @@ class StartPage extends StatelessWidget {
           label: 'Abrir perfil',
           excludeSemantics: true,
           child: GestureDetector(
-            onTap: () => onOpen(MainTab.profile),
+            onTap: () => onOpen(MainTab.hunter),
             child: AvatarView(
               avatar: hunter.avatar,
               size: 56,

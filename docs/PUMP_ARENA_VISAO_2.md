@@ -150,7 +150,7 @@ Como a história conversa com o jogo:
 
 **Outras regras**
 
-- O registro fica no aparelho até existir conta. Dá para refazê-lo na aba Perfil, mas a
+- O registro fica no aparelho até existir conta. Dá para refazê-lo na aba Caçador, mas a
   classe só muda por um novo sorteio (seção 3.3).
 - A idade começa em 18 anos, de forma provisória (decisão 2 da seção 12).
 - Entram depois: login e o teste inicial que define a meta das missões (seção 4.2).
@@ -173,7 +173,7 @@ o app no meio. A demonstração não conta. Tudo abaixo é calculado a partir de
 | Nível novo | 3 pontos para distribuir como quiser 🎯 |
 | Atributo inicial | Perfil da classe, de 0 a 10 |
 
-- **Distribuir pontos:** no Perfil, com mais, menos e confirmar. Depois de confirmar não
+- **Distribuir pontos:** na aba Caçador, com mais, menos e confirmar. Depois de confirmar não
   volta atrás. O menu mostra um sinal enquanto houver pontos.
 - **Sequência:** conta dias treinados. Os dias de descanso que a pessoa escolheu no registro
   não a quebram: quem treina 3 vezes por semana pode parar até 4 dias seguidos.
@@ -718,14 +718,16 @@ a coluna da direita diz o que nelas ainda é **número de exemplo**.
 | **Início** | Nível, ouro, portal atual, missões de hoje, dias seguidos | Nada: funciona |
 | **Missões** | Baú do dia, treino, rotina, tarefas pessoais, semana | Nada: funciona |
 | **Portais** | Escolha do portal e treino livre | Nada: funciona |
-| **Itens** | Equipamento e mochila; forja e mercado marcados "Em breve" | Tudo |
-| **Perfil** | Carta, atributos, números, últimos treinos, estimativas | Nada: funciona |
+| **Caçador** 🎯 | Corpo inteiro com o equipamento dos lados e a força de luta em cima; embaixo, Atributos (onde se distribuem os pontos), Mochila, Forja e Treinos | Itens da mochila e do corpo; a forja está "Em breve" |
+| **Mercado** 🎯 | Comprar e vender itens, em ouro | Tudo |
 
 O fim do treino mostra XP, nível, ouro e atributo de verdade; no andar vencido, o item ainda
 é de exemplo. Cada tela avisa o que nela é exemplo. Os exemplos ficam todos em
 `lib/core/sample/sample_data.dart` e saem dali conforme cada função entra.
 
-- O Mercado fica dentro de Itens, porque só chega na etapa 6.
+- Perfil e Itens viraram uma aba só, a do Caçador; o Mercado ganhou a sua.
+- Vida, dano, defesa e crítico mostrados ali são os da luta de verdade, sem os itens de exemplo.
+- O corpo usa o avatar da pessoa e a cor da classe; a roupa e a espada são provisórias.
 - O Início não mostra monstros: o que há nos andares é surpresa.
 
 ## 10.1 Visual ✅ 🎯

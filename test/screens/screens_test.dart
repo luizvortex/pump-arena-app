@@ -436,11 +436,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Luiz'), findsOneWidget);
     await shot(tester, 'o16-inicio');
-    await tester.tap(find.text('Perfil'));
+    await tester.tap(find.text('Caçador'));
     await tester.pumpAndSettle();
     expect(find.text('LUIZ'), findsOneWidget);
-    await shot(tester, 'o17-perfil');
+    await shot(tester, 'o17-cacador');
+    await tester.ensureVisible(find.text('Treinos'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Treinos'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Refazer registro'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Refazer registro'));
     await advance(tester, 300);
     expect(find.text('COMEÇAR'), findsOneWidget);
@@ -479,28 +484,36 @@ void main() {
     await tester.pumpAndSettle();
     await shot(tester, 'h3-portais');
 
-    await tester.tap(find.text('Itens'));
+    await tester.tap(find.text('Mercado'));
     await tester.pumpAndSettle();
-    await shot(tester, 'h4-itens');
+    expect(find.text('Espada do Rei'), findsOneWidget);
+    await shot(tester, 'h4-mercado');
+    await tester.tap(find.text('Vender'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'h4d-vender');
+
+    await tester.tap(find.text('Caçador'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'h5-cacador');
     await tester.tap(find.bySemanticsLabel('Lâmina do Goblin, Raro'));
     await tester.pumpAndSettle();
     expect(find.text('RARO · Arma'), findsOneWidget);
     await shot(tester, 'h4b-item');
     await tester.tap(find.text('EQUIPAR'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Forja'));
     await advance(tester, 5000);
     await tester.pumpAndSettle();
-    await shot(tester, 'h4c-forja');
-
-    await tester.tap(find.text('Perfil'));
-    await tester.pumpAndSettle();
-    await shot(tester, 'h5-perfil');
+    for (final part in ['Mochila', 'Forja', 'Treinos', 'Atributos']) {
+      await tester.ensureVisible(find.text(part).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(part).first);
+      await tester.pumpAndSettle();
+      await shot(tester, 'h6-$part');
+    }
     expect(find.text('Guerreiro'), findsOneWidget);
     final points = (await ProgressStore().load()).points;
     expect(find.text('$points pontos para distribuir'), findsOneWidget);
     final plus = find.byTooltip('Somar em Força');
-    await tester.ensureVisible(find.text('Atributos'));
+    await tester.ensureVisible(find.text('CONFIRMAR'));
     await tester.pumpAndSettle();
     await tester.tap(plus);
     await tester.tap(plus);
@@ -519,6 +532,10 @@ void main() {
     final after = await ProgressStore().load();
     expect(after.spent, {Attribute.strength: 2, Attribute.focus: 1});
     expect(find.text('${points - 3} pontos para distribuir'), findsOneWidget);
+    await tester.ensureVisible(find.text('Treinos'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Treinos'));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Refazer registro'),
       200,
@@ -650,10 +667,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Rank D'), findsOneWidget);
     await shot(tester, 'r5-inicio');
-    await tester.tap(find.text('Perfil'));
+    await tester.tap(find.text('Caçador'));
     await tester.pumpAndSettle();
     expect(find.text('Rank D · C no nível 20'), findsOneWidget);
-    await shot(tester, 'r6-perfil');
+    await shot(tester, 'r6-cacador');
 
     // Reabrir o app não repete.
     await tester.pumpWidget(const SizedBox());
@@ -910,7 +927,7 @@ void main() {
     );
     await tester.pumpWidget(const PumpArenaApp());
     await tester.pumpAndSettle();
-    for (final tab in ['Início', 'Missões', 'Portais', 'Itens', 'Perfil']) {
+    for (final tab in ['Início', 'Missões', 'Portais', 'Mercado', 'Caçador']) {
       await tester.tap(find.text(tab));
       await tester.pumpAndSettle();
       await shot(tester, 'h-pequena-$tab');
