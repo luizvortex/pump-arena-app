@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../dungeon/domain/dungeon_run.dart';
-import '../../domain/camera_view.dart';
 import '../../domain/exercise.dart';
 import '../../domain/heat_meter.dart';
 import '../../domain/pose_frame.dart';
@@ -47,21 +46,16 @@ class WorkoutState {
 
 class WorkoutCubit extends Cubit<WorkoutState> {
   /// Em uma dungeon, quem manda no exercício é o inimigo.
-  WorkoutCubit(
-    this.source, {
-    this.run,
-    Exercise exercise = Exercise.pushUp,
-    this.view,
-  }) : _analyzer = ExerciseAnalyzer(run?.exercise ?? exercise, view: view),
-       super(
-         WorkoutState(exercise: run?.exercise ?? exercise, dungeon: run?.state),
-       ) {
+  WorkoutCubit(this.source, {this.run, Exercise exercise = Exercise.pushUp})
+    : _analyzer = ExerciseAnalyzer(run?.exercise ?? exercise),
+      super(
+        WorkoutState(exercise: run?.exercise ?? exercise, dungeon: run?.state),
+      ) {
     _subscription = source.frames.listen(_onFrame);
   }
 
   final PoseSource source;
   final DungeonRun? run;
-  final CameraView? view;
   ExerciseAnalyzer _analyzer;
   final _heat = HeatMeter();
   late final StreamSubscription<PoseFrame> _subscription;
@@ -105,9 +99,7 @@ class WorkoutCubit extends Cubit<WorkoutState> {
 
   void _onFrame(PoseFrame frame) {
     final wanted = run?.exercise ?? _analyzer.exercise;
-    if (wanted != _analyzer.exercise) {
-      _analyzer = ExerciseAnalyzer(wanted, view: view);
-    }
+    if (wanted != _analyzer.exercise) _analyzer = ExerciseAnalyzer(wanted);
     final reading = _analyzer.analyze(frame);
     run?.update(frame.timestamp);
     // Entre uma luta e outra nada conta.

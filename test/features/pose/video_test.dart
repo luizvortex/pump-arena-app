@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pump_arena/features/pose/domain/camera_view.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
 import 'package:pump_arena/features/pose/domain/exercise_analyzer.dart';
 import 'package:pump_arena/features/pose/domain/pose_frame.dart';
@@ -18,9 +17,6 @@ import 'package:pump_arena/features/pose/domain/pose_frame.dart';
 const _file = String.fromEnvironment('POSES');
 const _reps = int.fromEnvironment('REPS');
 const _exercise = String.fromEnvironment('EXERCISE', defaultValue: 'pushUp');
-
-/// `side`, `front` ou vazio, para descobrir pela imagem.
-const _view = String.fromEnvironment('VIEW');
 
 const _order = {
   BodyPoint.nose: 0,
@@ -43,10 +39,7 @@ void main() {
     final frames = jsonDecode(File(_file).readAsStringSync()) as List<Object?>;
     // De todas as imagens até uma a cada três: celular rápido e lento.
     for (final step in [1, 2, 3]) {
-      final analyzer = ExerciseAnalyzer(
-        Exercise.values.byName(_exercise),
-        view: _view.isEmpty ? null : CameraView.values.byName(_view),
-      );
+      final analyzer = ExerciseAnalyzer(Exercise.values.byName(_exercise));
       for (var i = 0; i < frames.length; i += step) {
         final frame = frames[i]! as Map<String, Object?>;
         final marks = frame['points']! as List<Object?>;
