@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/sample/sample_data.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
+import '../../../market/domain/market.dart';
 import '../../domain/item.dart';
 import 'item_tile.dart';
 
@@ -18,7 +19,7 @@ class BagView extends StatelessWidget {
         SectionTitle(
           'Mochila',
           trailing: Text(
-            '${Sample.bag.length} de ${Sample.bagSize}',
+            '${Sample.bag.length} de ${Market.bagSize}',
             style: text.bodyLarge?.copyWith(fontSize: 14),
           ),
         ),

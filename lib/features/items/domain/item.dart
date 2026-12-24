@@ -30,9 +30,12 @@ enum Rarity {
 }
 
 class Item {
-  const Item(this.name, this.slot, this.rarity);
+  const Item(this.name, this.slot, this.rarity, {this.bound = false});
 
   final String name;
   final ItemSlot slot;
   final Rarity rarity;
+
+  /// Veio de missão ou hábito: não pode ser vendido.
+  final bool bound;
 }

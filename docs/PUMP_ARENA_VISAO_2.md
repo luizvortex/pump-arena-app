@@ -25,7 +25,8 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
 | XP, nível, atributos, sequência | ✅ Pronto |
 | Missões, rotina, tarefas, baús e ouro | ✅ Pronto; faltam lembretes, e o ouro não compra nada |
 | Alimentação com foto do prato | ✅ Pronto; falta testar com comida de verdade |
-| Itens, forja e mercado | Só o desenho das telas, com itens de exemplo |
+| Mercado | Comprar, anunciar e vender funcionam, com ouro e itens de teste; falta a conta para ligar os jogadores |
+| Itens e forja | Só o desenho das telas, com itens de exemplo |
 | Rank, de E a S, revelado pelas missões iniciais | ✅ Pronto |
 | Conta e nuvem | Não existe: apagar o app ou trocar de celular perde tudo |
 | Efeito da classe na luta | ✅ Pronto: +5% de dano no exercício dela |
@@ -642,9 +643,23 @@ forja consumindo ao menos metade do que é gerado. Acompanhamos toda semana.
 ## 7.2 Mercado em ouro (primeira etapa)
 
 - Anúncio com preço fixo e validade de 7 dias; compra imediata.
+- **Preço comum por raridade** 💡: 40, 120, 480, 1.500, 4.200 e 9.000 de ouro, de Comum a
+  Mítico. O anúncio vai da metade ao dobro disso.
+- **Taxa de 10%** sobre cada venda entre Caçadores; esse ouro some do jogo.
+- **Mercador** 💡: compra na hora por 40% do preço comum. É sempre menos do que o menor
+  anúncio rende, então vale para quem tem pressa ou quer esvaziar a mochila. Como cria
+  ouro novo, é o primeiro valor a baixar se sobrar ouro no jogo.
+- Item vinculado aparece com cadeado e não pode ser vendido.
 - Histórico de preços visível e faixa mínima e máxima para evitar golpe e transferência
   disfarçada.
 - Liberado no rank D, o que afasta contas criadas só para vender.
+
+**Hoje:** a tela funciona por inteiro em **modo de teste**, com 1.000 de ouro de mentira e
+itens de exemplo. O ouro de verdade não é usado, e as trocas somem ao fechar o app. Ficam
+para depois: arte e função dos itens (pendente, por decisão do dono do produto), histórico
+de preços e a ligação com outros jogadores, que precisa de conta e servidor.
+
+Os valores ficam em `market.dart`.
 
 ## 7.3 Mercado em dinheiro real 🎯 ⚖️
 
@@ -767,7 +782,7 @@ a coluna da direita diz o que nelas ainda é **número de exemplo**.
 | **Missões** | Baú do dia, treino, rotina, tarefas pessoais, semana | Nada: funciona |
 | **Portais** | Escolha do portal e treino livre | Nada: funciona |
 | **Caçador** 🎯 | Corpo inteiro com o equipamento dos lados e a força de luta em cima; embaixo, Atributos (onde se distribuem os pontos), Mochila, Forja e Treinos | Itens da mochila e do corpo; a forja está "Em breve" |
-| **Mercado** 🎯 | Comprar e vender itens, em ouro | Tudo |
+| **Mercado** | Comprar, anunciar e vender itens, com o mercador na barraca | Itens e ouro são de teste |
 
 O fim do treino mostra XP, nível, ouro e atributo de verdade; no andar vencido, o item ainda
 é de exemplo. Cada tela avisa o que nela é exemplo. Os exemplos ficam todos em
@@ -816,7 +831,7 @@ Cada etapa termina com algo que dá para usar e com imagens para você validar.
 | **3. Rotina** | Água, refeição, tarefas pessoais, sono, lembretes | Faltam lembretes |
 | **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Só as telas; precisa da conta |
 | **5. Forja e classes** | Forja e melhoria | Depois da etapa 4 |
-| **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Depois das etapas 4 e 5 |
+| **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Tela e regras prontas; o resto depois das etapas 4 e 5 |
 | **7. Comunidade** | Guildas, temporadas (o portal do dia já está pronto) | Depois da etapa 6 |
 | **8. Dinheiro real** ⚖️ | Site, identidade, pagamento | Sinal verde da seção 7.3 |
 

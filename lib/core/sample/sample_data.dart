@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../features/items/domain/item.dart';
+import '../../features/market/domain/market.dart';
 import '../theme/app_theme.dart';
 
 /// Números de exemplo das telas que ainda não têm função. Cada parte sai
@@ -16,22 +17,51 @@ abstract final class Sample {
   static const bag = [
     Item('Espada curta', ItemSlot.weapon, Rarity.uncommon),
     Item('Anel da Cripta', ItemSlot.ring, Rarity.rare),
-    Item('Botas simples', ItemSlot.boots, Rarity.common),
+    Item('Botas simples', ItemSlot.boots, Rarity.common, bound: true),
     Item('Elmo amassado', ItemSlot.helmet, Rarity.common),
     Item('Couraça do Chefe', ItemSlot.armor, Rarity.epic),
     Item('Luvas firmes', ItemSlot.gloves, Rarity.uncommon),
     Item('Faca velha', ItemSlot.weapon, Rarity.common),
   ];
-  static const bagSize = 30;
 
-  /// Itens à venda e o preço em ouro.
-  static const offers = [
-    (Item('Espada do Rei', ItemSlot.weapon, Rarity.legendary), 4200),
-    (Item('Peitoral de osso', ItemSlot.armor, Rarity.epic), 1500),
-    (Item('Anel de gelo', ItemSlot.ring, Rarity.rare), 480),
-    (Item('Botas de trilha', ItemSlot.boots, Rarity.uncommon), 120),
-    (Item('Luvas gastas', ItemSlot.gloves, Rarity.common), 30),
-  ];
+  /// Mercado de teste, com ouro que não é o de verdade. As trocas valem até
+  /// fechar o app.
+  static const market = Market(
+    gold: 1000,
+    bag: bag,
+    offers: [
+      Offer(
+        Item('Espada do Rei', ItemSlot.weapon, Rarity.legendary),
+        4200,
+        seller: 'Dandara',
+      ),
+      Offer(
+        Item('Peitoral de osso', ItemSlot.armor, Rarity.epic),
+        1500,
+        seller: 'Ícaro',
+      ),
+      Offer(
+        Item('Anel de gelo', ItemSlot.ring, Rarity.rare),
+        480,
+        seller: 'Bento',
+      ),
+      Offer(
+        Item('Botas de trilha', ItemSlot.boots, Rarity.uncommon),
+        110,
+        seller: 'Yara',
+      ),
+      Offer(
+        Item('Elmo de ferro', ItemSlot.helmet, Rarity.uncommon),
+        135,
+        seller: 'Tomé',
+      ),
+      Offer(
+        Item('Luvas gastas', ItemSlot.gloves, Rarity.common),
+        30,
+        seller: 'Yara',
+      ),
+    ],
+  );
 
   static const drop = Item('Lâmina do Goblin', ItemSlot.weapon, Rarity.rare);
 }

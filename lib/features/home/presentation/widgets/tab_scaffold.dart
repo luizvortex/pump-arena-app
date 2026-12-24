@@ -61,36 +61,47 @@ class GoldChip extends StatelessWidget {
   final int gold;
 
   @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: GoldAmount(gold),
+  );
+}
+
+/// Moeda e valor em ouro.
+class GoldAmount extends StatelessWidget {
+  const GoldAmount(this.gold, {super.key, this.size = 14});
+
+  final int gold;
+  final double size;
+
+  @override
   Widget build(BuildContext context) => Semantics(
     label: '$gold de ouro',
     excludeSemantics: true,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.gold, width: 4),
-            ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.gold, width: size * 2 / 7),
           ),
-          const SizedBox(width: 7),
-          Text(
-            '$gold',
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              fontSize: 14,
-              color: AppColors.gold,
-            ),
+        ),
+        SizedBox(width: size / 2),
+        Text(
+          '$gold',
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            fontSize: size,
+            color: AppColors.gold,
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }

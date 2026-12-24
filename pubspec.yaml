@@ -73,6 +73,7 @@ flutter:
   assets:
     - assets/food/
     - assets/game/enemies/
+    - assets/game/market/
     - assets/game/scenes/
     - assets/game/story/
     - assets/google_fonts/

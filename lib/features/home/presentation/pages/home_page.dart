@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/sample/sample_data.dart';
 import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../food/domain/food_camera.dart';
 import '../../../food/presentation/pages/food_page.dart';
 import '../../../hunter/domain/hunter.dart';
 import '../../../hunter/presentation/pages/hunter_page.dart';
+import '../../../market/domain/market.dart';
 import '../../../market/presentation/pages/market_page.dart';
 import '../../../missions/domain/day_log.dart';
 import '../../../missions/presentation/pages/missions_page.dart';
@@ -38,6 +40,7 @@ class _HomePageState extends State<HomePage> {
   final _store = ProgressStore();
   MainTab _tab = MainTab.start;
   Progress _progress = const Progress();
+  Market _market = Sample.market;
   late final AppLifecycleListener _lifecycle;
 
   /// O Início está à vista, sem outra tela ou aviso por cima.
@@ -161,7 +164,10 @@ class _HomePageState extends State<HomePage> {
           onSpend: (choice) => unawaited(_store.spend(choice)),
           onReplayIntro: widget.onReplayIntro,
         ),
-        MainTab.market => MarketPage(gold: _progress.gold),
+        MainTab.market => MarketPage(
+          market: _market,
+          onChanged: (market) => setState(() => _market = market),
+        ),
       },
       bottomNavigationBar: MainMenu(
         selected: _tab,

@@ -150,6 +150,14 @@ class _FakeFaceCamera implements FaceCamera {
   Future<void> dispose() async => disposed = true;
 }
 
+/// Rola até o alvo e toca nele.
+Future<void> tapSeen(WidgetTester tester, Finder target) async {
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+  await tester.tap(target);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() async {
     GoogleFonts.config.allowRuntimeFetching = false;
@@ -499,9 +507,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Espada do Rei'), findsOneWidget);
     await shot(tester, 'h4-mercado');
-    await tester.tap(find.text('Vender'));
+    // Caro demais para o ouro de teste.
+    await tapSeen(tester, find.text('Espada do Rei'));
+    expect(find.text('FALTAM 3200 DE OURO'), findsOneWidget);
+    await shot(tester, 'h4a-sem-ouro');
+    await tester.tapAt(const Offset(200, 40));
     await tester.pumpAndSettle();
+    await tapSeen(tester, find.text('Anel de gelo'));
+    await shot(tester, 'h4c-comprar');
+    await tester.tap(find.text('COMPRAR POR 480'));
+    await tester.pumpAndSettle();
+    expect(find.text('Anel de gelo'), findsNothing);
+    expect(find.text('520'), findsOneWidget);
+    await tapSeen(tester, find.text('Vender'));
     await shot(tester, 'h4d-vender');
+    await tapSeen(tester, find.text('Anel de gelo'));
+    await shot(tester, 'h4e-anunciar');
+    await tester.tap(find.text('ANUNCIAR POR 480'));
+    await tester.pumpAndSettle();
+    expect(find.text('480 de ouro · faltam 7 dias'), findsOneWidget);
+    await tapSeen(tester, find.text('Espada curta'));
+    await tester.tap(find.text('Vender já ao mercador por 48'));
+    await tester.pumpAndSettle();
+    expect(find.text('568'), findsOneWidget);
+    await tapSeen(tester, find.text('Botas simples'));
+    expect(find.textContaining('não pode ser vendido'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 40));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('MERCADO'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'h4f-anuncios');
+    await tester.tap(find.byTooltip('Cancelar anúncio'));
+    await tester.pumpAndSettle();
+    expect(find.text('Seus anúncios'), findsNothing);
 
     await tester.tap(find.text('Caçador'));
     await tester.pumpAndSettle();
@@ -966,6 +1004,14 @@ void main() {
       await tester.pumpAndSettle();
       await shot(tester, 'h-pequena-$tab');
     }
+    await tester.tap(find.text('Mercado'));
+    await tester.pumpAndSettle();
+    await tapSeen(tester, find.text('Vender'));
+    await tapSeen(tester, find.text('Anel da Cripta'));
+    await shot(tester, 'h-pequena-anunciar');
+    await tapSeen(tester, find.textContaining('Vender já'));
+    await tester.tap(find.text('Caçador'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Atributos'));
     await tester.pumpAndSettle();
     await shot(tester, 'h-pequena-pontos');
