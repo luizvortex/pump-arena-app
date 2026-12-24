@@ -224,7 +224,18 @@ def hair(item):
     tone = light(c, HAIR_REF, 0.82)
     if name == "afro":
         tone, alpha = raise_fringe(tone, alpha)
+    if name == "braid":
+        tone, alpha = close_tip(tone, alpha)
     save(f"hair/{name}", tone, alpha)
+
+
+def close_tip(tone, alpha):
+    """A trança chega cortada na borda de baixo: fecha a ponta em pincel."""
+    way = np.clip((YY - 984) / 34, 0, 1)
+    half = 32 * (1 - way**1.6) + 2 * np.sin(XX * 0.9)
+    inside = np.where(YY < 984, 99.0, half - np.abs(XX - 655 - 5 * way))
+    ink = np.clip((inside - 3) / 2, 0, 1)[..., None]
+    return tone * ink, alpha * np.clip(inside + 0.5, 0, 1)
 
 
 def raise_fringe(tone, alpha, up=205):

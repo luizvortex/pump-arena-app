@@ -367,6 +367,11 @@ void main() {
 
     await next('CONTINUAR');
     await shot(tester, 'o08-avatar');
+    expect(find.text('Barba'), findsOneWidget);
+    await tester.tap(find.text('Feminino'));
+    await advance(tester, 300);
+    expect(find.text('Barba'), findsNothing);
+    await shot(tester, 'o08b-feminino');
     await tester.tap(find.text('Criar com minha foto'));
     await advance(tester, 600);
     await tester.tap(find.text('TIRAR FOTO'));
@@ -459,6 +464,8 @@ void main() {
     expect(saved.experience, Experience.returning);
     expect(saved.daysPerWeek, 4);
     expect(saved.hunterClass, HunterClass.warrior);
+    // A foto troca o rosto, não o corpo escolhido.
+    expect(saved.avatar.body, BodyType.female);
     expect(saved.avatar.hair, HairStyle.long);
     expect(saved.avatar.extra, Extra.earring);
 

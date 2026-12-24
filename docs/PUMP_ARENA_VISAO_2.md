@@ -148,6 +148,9 @@ Como a história conversa com o jogo:
   e barba com as opções do avatar. Roda no celular; a foto é apagada em seguida.
 - É um ponto de partida: luz ruim ou fundo parecido com o cabelo pode errar, e tudo pode
   ser ajustado. O avatar é montado pelo app, não é um retrato fiel.
+- O avatar tem **corpo masculino ou feminino** 🎯, escolhido no topo do editor. Rosto, olhos,
+  boca, roupa e corpo têm arte própria em cada um; cabelos, óculos e cores servem aos dois.
+  A barba só aparece no masculino, e a foto não decide o corpo.
 - O avatar é feito de **camadas** 🎯: roupa, rosto, olhos, boca, barba, cabelo e extras. As
   peças são artes no estilo dos monstros e combinam entre si; pele, cabelo e olhos são
   guardados só como luz e sombra, e o app aplica a cor. O corpo inteiro usa o mesmo rosto.
