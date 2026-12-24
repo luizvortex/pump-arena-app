@@ -810,8 +810,10 @@ Estilo de anime e manhwa, limpo, para combinar com os monstros.
 
 As cores ficam em `lib/core/theme/app_theme.dart`.
 
-**Artes provisórias:** as quatro cenas da história (em baixa resolução), a torre e o
-avatar (desenhados por código) serão refeitos com o gerador de imagens, **no mesmo estilo
+**Artes da história** ✅: as cinco cenas foram refeitas no Gemini em alta resolução, a partir
+das primeiras, com a mesma composição e a mesma cor.
+
+**Artes provisórias:** o avatar (desenhado por código) e o mercado serão refeitos com o gerador de imagens, **no mesmo estilo
 dos monstros** 🎯. O app inteiro segue no estilo manhwa, sem pixel art 🎯. O Gemini faz
 as imagens; o Higgsfield, depois, os movimentos.
 

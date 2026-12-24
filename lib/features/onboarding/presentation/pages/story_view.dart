@@ -7,18 +7,17 @@ import '../../../../core/widgets/app_logo.dart';
 import '../widgets/hold_seal.dart';
 import '../widgets/portal_flood.dart';
 import '../widgets/motes_background.dart';
-import '../widgets/tower_scene.dart';
 
 class _Panel {
   const _Panel(
     this.lines, {
-    this.image,
+    required this.image,
     this.sound,
     this.soundAt = const Alignment(0.7, 0.1),
   });
 
-  /// Arquivo em assets/game/story; sem ele, entra a torre desenhada.
-  final String? image;
+  /// Arquivo em assets/game/story.
+  final String image;
 
   /// Onomatopeia que rasga o quadro.
   final String? sound;
@@ -57,11 +56,11 @@ const _panels = [
   _Panel([
     'Cada portal leva a outro mundo. E, em cada mundo, existe uma torre.',
     'Quem entra só volta para casa quando ela cai.',
-  ]),
+  ], image: '4-torre.webp'),
   _Panel([
     'Hoje, um portal se abriu diante de você.',
     'Alguém espera a sua volta. Você vai entrar?',
-  ], image: '4-portal.webp'),
+  ], image: '5-portal.webp'),
 ];
 
 /// Abertura do app: o logo e a história, em quadros de manhwa.
@@ -111,9 +110,7 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     for (final panel in _panels) {
-      if (panel.image case final image?) {
-        unawaited(precacheImage(_asset(image), context));
-      }
+      unawaited(precacheImage(_asset(panel.image), context));
     }
   }
 
@@ -253,15 +250,12 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
     child: Stack(
       fit: StackFit.expand,
       children: [
-        if (panel.image case final image?)
-          Image(
-            image: _asset(image),
-            fit: BoxFit.cover,
-            gaplessPlayback: true,
-            excludeFromSemantics: true,
-          )
-        else
-          const TowerScene(),
+        Image(
+          image: _asset(panel.image),
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          excludeFromSemantics: true,
+        ),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
