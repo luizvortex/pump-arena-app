@@ -846,7 +846,7 @@ jogos de arena; o visual é o nosso. A coluna da direita diz o que ainda é **ex
 | **Caçador** 🎯 | Corpo inteiro com o equipamento dos lados e a força de luta em cima; embaixo, Atributos (onde se distribuem os pontos), Mochila, Forja e Treinos | Itens da mochila e do corpo; a forja está "Em breve" |
 | **Jogar** 🎯 | Abre o app. No alto, a troca entre **Campanha** (portais, andares e treino livre) e **Ranqueada** (modo, torre, runas, etapas e duelo); dos lados, o portal do dia e o baú do dia | A classificação |
 | **Missões** | Baú do dia, treino, rotina, tarefas pessoais, semana e sequência | Nada: funciona |
-| **Clã** | "Em breve" 🎯 | Tudo |
+| **Clã** 🎯 | Procurar ou fundar clã; dentro dele, Fenda, Membros e Mural (seção 11.4) | Nada, mas precisa do servidor |
 
 O número no menu diz quantas missões faltam hoje e quantos pontos há para distribuir.
 
@@ -910,7 +910,7 @@ Cada etapa termina com algo que dá para usar e com imagens para você validar.
 | **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Só as telas; precisa da conta |
 | **5. Forja e classes** | Forja e melhoria | Depois da etapa 4 |
 | **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Tela e regras prontas; o resto depois das etapas 4 e 5 |
-| **7. Comunidade** | Duelo ao vivo (adiantado), amigos, guildas, temporadas (o portal do dia já está pronto) | Duelo e ranqueada com servidor, falta testar em celular; o resto depois da etapa 6 |
+| **7. Comunidade** | Duelo ao vivo (adiantado), clã, amigos, temporadas (o portal do dia já está pronto) | Duelo, ranqueada e clã com servidor, falta testar em celular; o resto depois da etapa 6 |
 | **8. Dinheiro real** ⚖️ | Site, identidade, pagamento | Sinal verde da seção 7.3 |
 
 **Primeira versão para publicar:** etapas 1 a 4. Já entrega a promessa (rotina que vira
@@ -937,7 +937,7 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 - Sair no meio conta o que já foi feito. O treino com rival simulado não vale runas.
 - O servidor recusa totais impossíveis e repetições fora do tempo. Ainda dá para enganar a câmera
   ou combinar resultados entre duas contas: resolver antes de haver prêmio por posição.
-- Depois: amigos, desafio direto e clãs.
+- Depois: amigos e desafio direto.
 
 # 11.3 Torre ranqueada 🎯
 
@@ -961,6 +961,31 @@ servidor (`supabase/migrations`, `ranqueada` e `ranqueada_modos`); o app só mos
   meio também conta. Não há limite por dia nem por semana.
 - Os pontos que começam em 1000 (seção 11.2) seguem escondidos, só para achar rivais parecidos.
 - Depois: classificação e temporadas.
+
+# 11.4 Clã 🎯
+
+A lógica dos clãs de jogos de arena, em RPG. Quem calcula é o servidor
+(`supabase/migrations`, `cla`); o app só mostra. Os números são 💡, para ajustar com o uso.
+
+- **Clã:** até 30 Caçadores, criar é grátis. Entrada aberta, por pedido ou fechada, com runas
+  mínimas se o Mestre quiser. A etiqueta (#) é única. Quem sai espera 1 hora para entrar em outro.
+- **Brasão** 🎯: montado por peças (8 formas, 8 campos, 20 símbolos, 4 molduras, 12 cores). Sem
+  envio de imagem, para não precisar moderar figura.
+- **Cargos:** Mestre, Vice-Mestre, Capitão e Caçador. Se o Mestre sai ou some por 21 dias, a
+  liderança passa sozinha.
+- **Fenda da Semana:** um monstro para o clã todo, de segunda a domingo. Cada repetição vira golpe
+  (flexão 3, abdominal 2, agachamento 4). Em 40%, 70% e 100% da vida saem 50, 75 e 125 de ouro para
+  quem deu ao menos 60 golpes.
+- **Sem pressão para treinar demais:** contam até 120 golpes por dia e os 4 melhores dias da
+  semana. O app mostra quem ajudou e nunca quem faltou.
+- **Fôlego doado:** pede-se até 2 a cada 8 horas; doar passa 1 do próprio e rende 10 de ouro, até 3
+  por dia.
+- **Nível do clã:** 1 a 10, nunca cai, e é só status: não dá vantagem na ranqueada.
+- **Mural:** avisos e frases prontas. Conversa livre exige moderação e cuidado com menores.
+- **Segurança:** filtro de palavras no nome e na descrição, denúncia de clã e de pessoa. As
+  denúncias ainda só são vistas no banco.
+- As repetições vêm do celular: dá para trapacear, com ganho pequeno por causa dos limites.
+- Depois: guerra entre clãs e duelo em dupla (2 contra 2).
 
 ---
 
