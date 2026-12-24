@@ -860,6 +860,8 @@ O fim do treino mostra XP, nível, ouro e atributo de verdade; no andar vencido,
   há arma equipada; a arte de cada item entra com o pacote de itens.
 - O antigo Início se juntou a Jogar: missões e sequência ficaram na aba Missões.
 - Jogar não mostra monstros: o que há nos andares é surpresa.
+- Flexão, abdominal e agachamento têm um desenho próprio 🎯, com os ossos que a câmera acompanha e a
+  cor do modo. Ele fica parado na escolha do modo e em "Prepare o campo", e se mexe na apresentação.
 
 ## 10.0 Abertura do app 💡
 
