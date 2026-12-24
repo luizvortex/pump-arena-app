@@ -85,6 +85,11 @@ class DeviceFaceCamera extends DevicePhotoCamera<Avatar> {
       final (y0, y1) = range(eye.map((p) => p.y));
       opening += (y1 - y0) / max(1, x1 - x0) / eyes.length;
     }
+    final mouth = _mouthOf(
+      points(FaceContourType.upperLipTop),
+      points(FaceContourType.upperLipBottom),
+      points(FaceContourType.lowerLipBottom),
+    );
     return FaceGeometry(
       left: left,
       top: top,
@@ -92,6 +97,29 @@ class DeviceFaceCamera extends DevicePhotoCamera<Avatar> {
       bottom: bottom,
       jawWidth: (jawRight.x - jawLeft.x).toDouble(),
       eyeOpening: opening,
+      lipFullness: mouth?.fullness,
+      cornerLift: mouth?.lift ?? 0,
+    );
+  }
+
+  static ({double fullness, double lift})? _mouthOf(
+    List<Point<int>> top,
+    List<Point<int>> line,
+    List<Point<int>> bottom,
+  ) {
+    if (top.length < 3 || line.length < 3 || bottom.length < 3) return null;
+    final all = [...top, ...bottom];
+    final left = all.reduce((a, b) => a.x <= b.x ? a : b);
+    final right = all.reduce((a, b) => a.x >= b.x ? a : b);
+    final width = right.x - left.x;
+    if (width <= 0) return null;
+    final center = (left.x + right.x) / 2;
+    int middle(List<Point<int>> lip) => lip
+        .reduce((a, b) => (a.x - center).abs() <= (b.x - center).abs() ? a : b)
+        .y;
+    return (
+      fullness: (middle(bottom) - middle(top)) / width,
+      lift: (middle(line) - (left.y + right.y) / 2) / width,
     );
   }
 

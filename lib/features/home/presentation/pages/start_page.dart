@@ -7,6 +7,7 @@ import '../../../../core/widgets/surface_card.dart';
 import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../dungeon/presentation/widgets/daily_portal_card.dart';
 import '../../../hunter/domain/hunter.dart';
+import '../../../hunter/presentation/widgets/avatar_layers.dart';
 import '../../../hunter/presentation/widgets/avatar_view.dart';
 import '../../../missions/domain/mission.dart';
 import '../../../missions/presentation/widgets/mission_row.dart';
@@ -98,6 +99,7 @@ class StartPage extends StatelessWidget {
               avatar: hunter.avatar,
               size: 56,
               radius: 16,
+              zoom: AvatarLayers.closeUp,
               accent: hunter.hunterClass.color,
             ),
           ),

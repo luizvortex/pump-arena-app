@@ -6,14 +6,22 @@ import '../../domain/avatar.dart';
 import 'avatar_view.dart';
 
 enum _Part {
-  face('Rosto'),
-  hair('Cabelo'),
-  eyes('Olhos'),
-  beard('Barba'),
-  extra('Extras');
+  face('Rosto', _head),
+  hair('Cabelo', _all),
+  eyes('Olhos', Rect.fromLTWH(332, 214, 360, 360)),
+  mouth('Boca', Rect.fromLTWH(372, 430, 280, 280)),
+  beard('Barba', _head),
+  outfit('Roupa', _all),
+  extra('Extras', _head);
 
-  const _Part(this.label);
+  const _Part(this.label, this.zoom);
   final String label;
+
+  /// O que a miniatura mostra de perto.
+  final Rect zoom;
+
+  static const _all = Rect.fromLTWH(0, 0, 1024, 1024);
+  static const _head = Rect.fromLTWH(212, 140, 600, 600);
 }
 
 /// Monta o avatar peça por peça.
@@ -107,6 +115,22 @@ class _AvatarEditorState extends State<AvatarEditor> {
               (i) => avatar.copyWith(eyeColor: i),
             ),
           ],
+          _Part.mouth => [
+            _options(
+              MouthStyle.values,
+              avatar.mouth,
+              (v) => v.label,
+              (v) => avatar.copyWith(mouth: v),
+            ),
+          ],
+          _Part.outfit => [
+            _options(
+              Outfit.values,
+              avatar.outfit,
+              (v) => v.label,
+              (v) => avatar.copyWith(outfit: v),
+            ),
+          ],
           _Part.beard => [
             _options(
               Beard.values,
@@ -169,6 +193,7 @@ class _AvatarEditorState extends State<AvatarEditor> {
                         child: AvatarView(
                           avatar: apply(value),
                           size: 80,
+                          zoom: _part.zoom,
                           radius: 11,
                         ),
                       ),

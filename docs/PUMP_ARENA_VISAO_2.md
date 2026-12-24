@@ -144,10 +144,15 @@ Como a história conversa com o jogo:
 
 **Foto e avatar**
 
-- A leitura mede o formato do rosto e dos olhos e compara as cores de pele, cabelo e
-  barba com as opções do avatar. Roda no celular; a foto é apagada em seguida.
+- A leitura mede o formato do rosto, dos olhos e da boca e compara as cores de pele, cabelo
+  e barba com as opções do avatar. Roda no celular; a foto é apagada em seguida.
 - É um ponto de partida: luz ruim ou fundo parecido com o cabelo pode errar, e tudo pode
-  ser ajustado. O avatar é desenhado pelo app, não é um retrato fiel.
+  ser ajustado. O avatar é montado pelo app, não é um retrato fiel.
+- O avatar é feito de **camadas** 🎯: roupa, rosto, olhos, boca, barba, cabelo e extras. As
+  peças são artes no estilo dos monstros e combinam entre si; pele, cabelo e olhos são
+  guardados só como luz e sombra, e o app aplica a cor. O corpo inteiro usa o mesmo rosto.
+- Peça nova: gerar no mesmo enquadramento, sobre fundo verde, e rodar
+  `tool/prepare_avatar.py`, que separa as camadas.
 - Um retrato criado por IA generativa ficaria mais parecido, mas exige servidor, custo por
   imagem e consentimento para enviar a foto ⚖️. Fica para depois.
 
@@ -790,7 +795,8 @@ O fim do treino mostra XP, nível, ouro e atributo de verdade; no andar vencido,
 
 - Perfil e Itens viraram uma aba só, a do Caçador; o Mercado ganhou a sua.
 - Vida, dano, defesa e crítico mostrados ali são os da luta de verdade, sem os itens de exemplo.
-- O corpo usa o avatar da pessoa e a cor da classe; a roupa e a espada são provisórias.
+- O corpo usa o rosto e a roupa do avatar, com a luz da classe atrás. A espada aparece quando
+  há arma equipada; a arte de cada item entra com o pacote de itens.
 - O Início não mostra monstros: o que há nos andares é surpresa.
 
 ## 10.1 Visual ✅ 🎯
@@ -813,9 +819,11 @@ As cores ficam em `lib/core/theme/app_theme.dart`.
 **Artes da história** ✅: as cinco cenas foram refeitas no Gemini em alta resolução, a partir
 das primeiras, com a mesma composição e a mesma cor.
 
-**Artes provisórias:** o avatar (desenhado por código) e o mercado serão refeitos com o gerador de imagens, **no mesmo estilo
-dos monstros** 🎯. O app inteiro segue no estilo manhwa, sem pixel art 🎯. O Gemini faz
-as imagens; o Higgsfield, depois, os movimentos.
+**Avatar e mercado** ✅: também refeitos com o gerador de imagens, **no mesmo estilo dos
+monstros** 🎯. O app inteiro segue no estilo manhwa, sem pixel art 🎯. O Gemini faz as
+imagens; o Higgsfield, depois, os movimentos.
+
+**Ainda provisórios:** os ícones dos itens, à espera do pacote que você vai escolher 🎯.
 
 **Entrar no portal:** ao segurar o selo, uma luz azul translúcida nasce nele e cobre a
 tela; soltar antes da hora faz a luz recuar 🎯 ✅.

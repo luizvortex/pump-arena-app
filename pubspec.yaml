@@ -72,6 +72,14 @@ flutter:
   # e slimes ficam de fora; veja tool/prepare_assets.py.
   assets:
     - assets/food/
+    - assets/game/avatar/beard/
+    - assets/game/avatar/body/
+    - assets/game/avatar/extra/
+    - assets/game/avatar/eyes/
+    - assets/game/avatar/face/
+    - assets/game/avatar/hair/
+    - assets/game/avatar/mouth/
+    - assets/game/avatar/outfit/
     - assets/game/enemies/
     - assets/game/market/
     - assets/game/scenes/

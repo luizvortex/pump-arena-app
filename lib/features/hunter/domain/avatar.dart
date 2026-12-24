@@ -34,6 +34,16 @@ enum EyeStyle {
   final String label;
 }
 
+enum MouthStyle {
+  serious('Séria'),
+  neutral('Neutra'),
+  smile('Sorriso'),
+  full('Cheia');
+
+  const MouthStyle(this.label);
+  final String label;
+}
+
 enum Beard {
   none('Sem barba'),
   stubble('Por fazer'),
@@ -54,6 +64,17 @@ enum Extra {
   final String label;
 }
 
+enum Outfit {
+  jacket('Jaqueta'),
+  tank('Regata'),
+  hoodie('Moletom'),
+  cloak('Manto'),
+  armor('Armadura');
+
+  const Outfit(this.label);
+  final String label;
+}
+
 /// Aparência do Caçador. As cores são posições nas paletas abaixo.
 class Avatar {
   const Avatar({
@@ -63,8 +84,10 @@ class Avatar {
     this.hairColor = 0,
     this.eyes = EyeStyle.steady,
     this.eyeColor = 0,
+    this.mouth = MouthStyle.serious,
     this.beard = Beard.none,
     this.extra = Extra.none,
+    this.outfit = Outfit.jacket,
   });
 
   factory Avatar.fromJson(Map<String, Object?> json) {
@@ -83,8 +106,10 @@ class Avatar {
       hairColor: color('hairColor', hairColors),
       eyes: byName(EyeStyle.values, 'eyes'),
       eyeColor: color('eyeColor', eyeColors),
+      mouth: byName(MouthStyle.values, 'mouth'),
       beard: byName(Beard.values, 'beard'),
       extra: byName(Extra.values, 'extra'),
+      outfit: byName(Outfit.values, 'outfit'),
     );
   }
 
@@ -135,8 +160,10 @@ class Avatar {
   final int hairColor;
   final EyeStyle eyes;
   final int eyeColor;
+  final MouthStyle mouth;
   final Beard beard;
   final Extra extra;
+  final Outfit outfit;
 
   Avatar copyWith({
     FaceShape? face,
@@ -145,8 +172,10 @@ class Avatar {
     int? hairColor,
     EyeStyle? eyes,
     int? eyeColor,
+    MouthStyle? mouth,
     Beard? beard,
     Extra? extra,
+    Outfit? outfit,
   }) => Avatar(
     face: face ?? this.face,
     skin: skin ?? this.skin,
@@ -154,8 +183,10 @@ class Avatar {
     hairColor: hairColor ?? this.hairColor,
     eyes: eyes ?? this.eyes,
     eyeColor: eyeColor ?? this.eyeColor,
+    mouth: mouth ?? this.mouth,
     beard: beard ?? this.beard,
     extra: extra ?? this.extra,
+    outfit: outfit ?? this.outfit,
   );
 
   Map<String, Object?> toJson() => {
@@ -165,8 +196,10 @@ class Avatar {
     'hairColor': hairColor,
     'eyes': eyes.name,
     'eyeColor': eyeColor,
+    'mouth': mouth.name,
     'beard': beard.name,
     'extra': extra.name,
+    'outfit': outfit.name,
   };
 
   @override
@@ -178,10 +211,22 @@ class Avatar {
       other.hairColor == hairColor &&
       other.eyes == eyes &&
       other.eyeColor == eyeColor &&
+      other.mouth == mouth &&
       other.beard == beard &&
-      other.extra == extra;
+      other.extra == extra &&
+      other.outfit == outfit;
 
   @override
-  int get hashCode =>
-      Object.hash(face, skin, hair, hairColor, eyes, eyeColor, beard, extra);
+  int get hashCode => Object.hash(
+    face,
+    skin,
+    hair,
+    hairColor,
+    eyes,
+    eyeColor,
+    mouth,
+    beard,
+    extra,
+    outfit,
+  );
 }

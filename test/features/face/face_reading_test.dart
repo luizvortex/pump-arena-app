@@ -13,6 +13,8 @@ Avatar read({
   bool bald = false,
   double jawWidth = 156,
   double eyeOpening = 0.32,
+  double? lips,
+  double lift = 0,
 }) {
   const width = 400;
   const height = 500;
@@ -43,6 +45,8 @@ Avatar read({
       bottom: 375,
       jawWidth: jawWidth,
       eyeOpening: eyeOpening,
+      lipFullness: lips,
+      cornerLift: lift,
     ),
   );
 }
@@ -63,6 +67,15 @@ void main() {
     expect(read(skin: skin).hair, HairStyle.swept);
     expect(read(skin: skin, long: true).hair, HairStyle.long);
     expect(read(skin: skin, bald: true).hair, HairStyle.bald);
+  });
+
+  test('boca: sorriso, cheia, séria e sem leitura', () {
+    final skin = Avatar.skins[2];
+    expect(read(skin: skin).mouth, MouthStyle.neutral);
+    expect(read(skin: skin, lips: 0.3).mouth, MouthStyle.neutral);
+    expect(read(skin: skin, lips: 0.5).mouth, MouthStyle.full);
+    expect(read(skin: skin, lips: 0.5, lift: 0.1).mouth, MouthStyle.smile);
+    expect(read(skin: skin, lips: 0.3, lift: -0.05).mouth, MouthStyle.serious);
   });
 
   test('queixo escuro vira barba', () {

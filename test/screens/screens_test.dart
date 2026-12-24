@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pump_arena/core/camera/photo_camera.dart';
 import 'package:pump_arena/core/theme/app_theme.dart';
+import 'package:pump_arena/core/widgets/image_layers.dart';
 import 'package:pump_arena/features/combat/domain/battle_rule.dart';
 import 'package:pump_arena/features/combat/domain/enemy.dart';
 import 'package:pump_arena/features/dungeon/data/daily_portal_store.dart';
@@ -183,6 +184,18 @@ void main() {
     await tester.runAsync(() async {
       for (final element in find.byType(Image).evaluate()) {
         await precacheImage((element.widget as Image).image, element);
+      }
+      for (final element in find.byType(ImageLayers).evaluate()) {
+        final widget = element.widget as ImageLayers;
+        final providers = ImageLayers.providers(
+          element,
+          widget.layers,
+          widget.grid,
+          (element.findRenderObject()! as RenderBox).size.width,
+        );
+        await Future.wait([
+          for (final provider in providers) precacheImage(provider, element),
+        ]);
       }
       await GoogleFonts.pendingFonts();
       await Future<void>.delayed(const Duration(milliseconds: 10));

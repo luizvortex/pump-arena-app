@@ -12,6 +12,8 @@ class FaceGeometry {
     required this.bottom,
     required this.jawWidth,
     required this.eyeOpening,
+    this.lipFullness,
+    this.cornerLift = 0,
   });
 
   /// Contorno do rosto, da testa ao queixo.
@@ -25,6 +27,12 @@ class FaceGeometry {
 
   /// Altura do olho dividida pela largura.
   final double eyeOpening;
+
+  /// Altura dos lábios dividida pela largura; nula se a boca não foi lida.
+  final double? lipFullness;
+
+  /// Quanto os cantos da boca sobem em relação ao meio, pela largura.
+  final double cornerLift;
 
   double get width => right - left;
   double get height => bottom - top;
@@ -112,6 +120,12 @@ Avatar avatarFromFace(FacePhoto photo, FaceGeometry face) {
       > 0.42 => EyeStyle.bright,
       < 0.24 => EyeStyle.narrow,
       _ => EyeStyle.steady,
+    },
+    mouth: switch ((face.lipFullness ?? 0, face.cornerLift)) {
+      (_, > 0.07) => MouthStyle.smile,
+      (> 0.42, _) => MouthStyle.full,
+      (_, < -0.03) => MouthStyle.serious,
+      _ => MouthStyle.neutral,
     },
     beard: long
         ? Beard.none
