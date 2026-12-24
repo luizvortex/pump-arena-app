@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,8 +25,9 @@ import '../../domain/pose_source.dart';
 import '../../domain/exercise_analyzer.dart';
 import '../../domain/rep_counter.dart';
 import '../cubit/workout_cubit.dart';
+import '../widgets/pose_error_view.dart';
+import '../widgets/pose_video.dart';
 import '../widgets/rep_gauge.dart';
-import '../widgets/skeleton_painter.dart';
 import 'workout_summary_page.dart';
 
 class WorkoutPage extends StatefulWidget {
@@ -147,122 +147,13 @@ class _WorkoutPageState extends State<WorkoutPage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: MultiBlocListener(
-        listeners: [
-          BlocListener<WorkoutCubit, WorkoutState>(
-            bloc: _cubit,
-            listenWhen: (a, b) => b.reps.length > a.reps.length,
-            listener: (_, _) => SystemSound.play(SystemSoundType.click),
-          ),
-          BlocListener<WorkoutCubit, WorkoutState>(
-            bloc: _cubit,
-            listenWhen: (a, b) =>
-                (b.dungeon?.defeated ?? 0) > (a.dungeon?.defeated ?? 0),
-            listener: (_, state) =>
-                widget.onDefeated?.call(state.dungeon?.defeated ?? 0),
-          ),
-          BlocListener<WorkoutCubit, WorkoutState>(
-            bloc: _cubit,
-            listenWhen: (a, b) => _over(b.dungeon) && !_over(a.dungeon),
-            listener: (_, _) => _finish(),
-          ),
-          BlocListener<WorkoutCubit, WorkoutState>(
-            bloc: _cubit,
-            listenWhen: (a, b) => _strikes(b) > _strikes(a),
-            // Com o celular no chão, a vibração também se ouve.
-            listener: (_, _) => HapticFeedback.heavyImpact(),
-          ),
-        ],
-        child: BlocBuilder<WorkoutCubit, WorkoutState>(
-          bloc: _cubit,
-          builder: (context, state) {
-            final error = state.error;
-            if (error != null) {
-              return _ErrorView(error: error, onRetry: _cubit.start);
-            }
-            final landscape =
-                MediaQuery.orientationOf(context) == Orientation.landscape;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                _VideoArea(
-                  source: widget.source,
-                  state: state,
-                  landscape: landscape,
-                ),
-                _TopOverlay(
-                  state: state,
-                  demo: widget.source is! CameraPoseSource,
-                  rightInset: landscape ? 300 : 0,
-                ),
-                Align(
-                  alignment: landscape
-                      ? Alignment.centerRight
-                      : Alignment.bottomCenter,
-                  child: SafeArea(
-                    child: SizedBox(
-                      width: landscape ? 300 : null,
-                      child: _Panel(
-                        state: state,
-                        fireSpace: landscape ? 72 : 0,
-                        onFinish: _finish,
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned.fill(
-                  child: StrikeFlash(
-                    strikes: state.dungeon?.strikes ?? const [],
-                  ),
-                ),
-                Positioned.fill(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 400),
-                    child: switch (state.dungeon) {
-                      final run? when run.phase == RunPhase.intro => FloorIntro(
-                        key: ValueKey(run.enemyIndex),
-                        run: run,
-                      ),
-                      final run? when run.phase == RunPhase.switching =>
-                        ExerciseSwitch(
-                          key: const ValueKey('troca'),
-                          exercise: run.battle.exercise,
-                        ),
-                      final run? when run.phase == RunPhase.fallen =>
-                        const HunterFall(key: ValueKey('queda')),
-                      _ => const SizedBox.shrink(),
-                    },
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-/// Vídeo de ponta a ponta, que se dissolve no fundo atrás do contador.
-///
-/// Em pé ocupa toda a largura; deitado, toda a altura. Assim o corpo nunca é
-/// cortado nas laterais e o usuário vê exatamente o que a câmera enxerga.
-class _VideoArea extends StatelessWidget {
-  const _VideoArea({
-    required this.source,
-    required this.state,
-    required this.landscape,
-  });
-
-  final PoseSource source;
-  final WorkoutState state;
-  final bool landscape;
-
   /// Os inimigos ficam ao fundo da cena, atrás do esqueleto do usuário.
-  Widget _placeEnemies(BuildContext context, Size frame, DungeonState run) {
+  Widget _placeEnemies(
+    BuildContext context,
+    Size frame,
+    DungeonState run,
+    bool landscape,
+  ) {
     final top = MediaQuery.paddingOf(context).top + (landscape ? 62 : 76);
     final left = landscape ? frame.width * 0.3 : 0.0;
     final width = frame.width - left;
@@ -318,83 +209,114 @@ class _VideoArea extends StatelessWidget {
     );
   }
 
-  Widget _framed(BuildContext context, double aspectRatio, Widget video) {
-    final background = Theme.of(context).scaffoldBackgroundColor;
-    final color = state.status == PoseStatus.tracking
-        ? Theme.of(context).colorScheme.secondary
-        : Colors.white54;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final size = landscape
-            ? Size(constraints.maxHeight * aspectRatio, constraints.maxHeight)
-            : Size(constraints.maxWidth, constraints.maxWidth / aspectRatio);
-        return ClipRect(
-          child: OverflowBox(
-            alignment: landscape ? Alignment.centerLeft : Alignment.topCenter,
-            minWidth: size.width,
-            maxWidth: size.width,
-            minHeight: size.height,
-            maxHeight: size.height,
-            child: Stack(
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: MultiBlocListener(
+        listeners: [
+          BlocListener<WorkoutCubit, WorkoutState>(
+            bloc: _cubit,
+            listenWhen: (a, b) => b.reps.length > a.reps.length,
+            listener: (_, _) => SystemSound.play(SystemSoundType.click),
+          ),
+          BlocListener<WorkoutCubit, WorkoutState>(
+            bloc: _cubit,
+            listenWhen: (a, b) =>
+                (b.dungeon?.defeated ?? 0) > (a.dungeon?.defeated ?? 0),
+            listener: (_, state) =>
+                widget.onDefeated?.call(state.dungeon?.defeated ?? 0),
+          ),
+          BlocListener<WorkoutCubit, WorkoutState>(
+            bloc: _cubit,
+            listenWhen: (a, b) => _over(b.dungeon) && !_over(a.dungeon),
+            listener: (_, _) => _finish(),
+          ),
+          BlocListener<WorkoutCubit, WorkoutState>(
+            bloc: _cubit,
+            listenWhen: (a, b) => _strikes(b) > _strikes(a),
+            // Com o celular no chão, a vibração também se ouve.
+            listener: (_, _) => HapticFeedback.heavyImpact(),
+          ),
+        ],
+        child: BlocBuilder<WorkoutCubit, WorkoutState>(
+          bloc: _cubit,
+          builder: (context, state) {
+            final error = state.error;
+            if (error != null) {
+              return PoseErrorView(
+                error: error,
+                onRetry: _cubit.start,
+                onBack: () => Navigator.of(context).pop(),
+              );
+            }
+            final landscape =
+                MediaQuery.orientationOf(context) == Orientation.landscape;
+            return Stack(
               fit: StackFit.expand,
               children: [
-                video,
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: landscape
-                          ? Alignment.centerLeft
-                          : Alignment.topCenter,
-                      end: landscape
-                          ? Alignment.centerRight
-                          : Alignment.bottomCenter,
-                      stops: const [0.6, 0.98],
-                      colors: [background.withValues(alpha: 0), background],
+                PoseVideo(
+                  source: widget.source,
+                  state: state,
+                  landscape: landscape,
+                  scene: state.dungeon?.floor.scene ?? 'caverna-goblins.webp',
+                  behind: switch (state.dungeon) {
+                    final run? => (frame) => _placeEnemies(
+                      context,
+                      frame,
+                      run,
+                      landscape,
+                    ),
+                    null => null,
+                  },
+                ),
+                _TopOverlay(
+                  state: state,
+                  demo: widget.source is! CameraPoseSource,
+                  rightInset: landscape ? 300 : 0,
+                ),
+                Align(
+                  alignment: landscape
+                      ? Alignment.centerRight
+                      : Alignment.bottomCenter,
+                  child: SafeArea(
+                    child: SizedBox(
+                      width: landscape ? 300 : null,
+                      child: _Panel(
+                        state: state,
+                        fireSpace: landscape ? 72 : 0,
+                        onFinish: _finish,
+                      ),
                     ),
                   ),
                 ),
-                if (state.dungeon case final run?)
-                  _placeEnemies(context, size, run),
-                CustomPaint(
-                  painter: SkeletonPainter(frame: state.frame, color: color),
+                Positioned.fill(
+                  child: StrikeFlash(
+                    strikes: state.dungeon?.strikes ?? const [],
+                  ),
+                ),
+                Positioned.fill(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 400),
+                    child: switch (state.dungeon) {
+                      final run? when run.phase == RunPhase.intro => FloorIntro(
+                        key: ValueKey(run.enemyIndex),
+                        run: run,
+                      ),
+                      final run? when run.phase == RunPhase.switching =>
+                        ExerciseSwitch(
+                          key: const ValueKey('troca'),
+                          exercise: run.battle.exercise,
+                        ),
+                      final run? when run.phase == RunPhase.fallen =>
+                        const HunterFall(key: ValueKey('queda')),
+                      _ => const SizedBox.shrink(),
+                    },
+                  ),
                 ),
               ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    const spinner = Center(child: CircularProgressIndicator());
-    if (state.loading) return spinner;
-
-    final source = this.source;
-    if (source is CameraPoseSource) {
-      return ValueListenableBuilder(
-        valueListenable: source.preview,
-        builder: (context, camera, _) {
-          if (camera == null) return spinner;
-          final ratio = camera.value.aspectRatio;
-          return _framed(
-            context,
-            landscape ? ratio : 1 / ratio,
-            CameraPreview(camera),
-          );
-        },
-      );
-    }
-
-    return _framed(
-      context,
-      state.frame?.aspectRatio ?? 2 / 3,
-      Image.asset(
-        'assets/game/scenes/'
-        '${state.dungeon?.floor.scene ?? 'caverna-goblins.webp'}',
-        fit: BoxFit.cover,
+            );
+          },
+        ),
       ),
     );
   }
@@ -598,72 +520,6 @@ class _Panel extends StatelessWidget {
                   : state.dungeon == null
                   ? 'Encerrar treino'
                   : 'Sair e salvar',
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.error, required this.onRetry});
-
-  final PoseSourceError error;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final (title, text) = switch (error) {
-      PoseSourceError.permissionDenied => (
-        'Sem acesso à câmera',
-        'Libere a câmera para o Pump Arena nas configurações do celular e '
-            'volte aqui.\n\nO vídeo é analisado no próprio aparelho: nada é '
-            'gravado nem enviado.',
-      ),
-      PoseSourceError.noCamera => (
-        'Nenhuma câmera encontrada',
-        'Este aparelho não tem uma câmera que o app possa usar.',
-      ),
-      PoseSourceError.unavailable => (
-        'A câmera não abriu',
-        'Feche outros apps que estejam usando a câmera e tente de novo.',
-      ),
-    };
-
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.no_photography_outlined,
-            size: 64,
-            color: theme.colorScheme.primary,
-          ),
-          const SizedBox(height: 24),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 32),
-          ElevatedButton(
-            onPressed: onRetry,
-            child: const Text('TENTAR DE NOVO'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text(
-              'Voltar',
-              style: TextStyle(color: Colors.white70),
             ),
           ),
         ],
