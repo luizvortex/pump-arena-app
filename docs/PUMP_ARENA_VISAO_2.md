@@ -351,7 +351,7 @@ O bônus aparece no sorteio, na escolha paga, na aba Caçador e antes do andar q
   dormir. Ficam em Missões › Minhas e começam desligados; a permissão só é pedida ao ligar.
   O que já foi cumprido não avisa, nem o treino em dia de descanso ou depois dos dias
   prometidos na semana. São agendados 7 dias à frente, sem servidor: quem para de abrir o
-  app deixa de ser avisado. Horas da água e antecedência são sugestões 💡.
+  app deixa de ser avisado. Horários aprovados 🎯.
 - **Falta:** missões surpresa e de história, item no baú da semana e o bônus de
   XP da sequência (seção 4.5). O ouro ainda não compra nada.
 
