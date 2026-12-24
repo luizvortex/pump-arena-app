@@ -275,8 +275,8 @@ efeito = máximo × pontos ÷ (pontos + 150)
 | Resistência: defesa | 20% | 0,39% | 3,33% | 10% |
 | Vitalidade: vida | 20 | 0,4 | 3,3 | 10 |
 
-- Caverna inteira, em média, a 60% de amplitude: 78 repetições sem bônus, 75 com 30 pontos
-  em Força e em Foco, 70 com 150 em cada. A vida dos inimigos não precisou mudar.
+- Caverna inteira, em média, a 60% de amplitude: 76 repetições sem bônus, 74 com 30 pontos
+  em Força e em Foco, 69 com 150 em cada. A vida dos inimigos não precisou mudar.
 - Repetição com 80% de amplitude sempre bate mais que uma de 40% com Força no máximo.
 - O valor inicial da classe **não** conta, só o que foi conquistado. Assim nenhuma classe
   sai na frente, e trocar de classe não compra força.
@@ -311,13 +311,16 @@ um novo sorteio, que podia ser tratada como caixa de recompensa.
 Força. Substitui o ×1,5 do documento 1.0, que faria a classe pesar mais que a repetição.
 O valor de 5% é sugestão 💡 e fica em `lib/features/combat/domain/hunter_power.dart`.
 
-Repetições para vencer cada dungeon, em média, a 60% de amplitude e sem atributos:
+Repetições para vencer cada dungeon, em média, sem atributos e com a amplitude variando
+entre 50% e 70%:
 
 | Dungeon | Sem bônus | Guerreiro | Monge | Bárbaro |
 |---|---|---|---|---|
-| Caverna dos Goblins | 78 | **73** | 78 | 78 |
-| Cripta dos Esqueletos | 96 | 96 | **95** | 96 |
-| Covil do Slime Gigante | 139 | 138 | 139 | **133** |
+| Caverna dos Goblins | 76 | **74** | 76 | 76 |
+| Cripta dos Esqueletos | 104 | 104 | **99** | 104 |
+| Covil do Slime Gigante | 138 | 137 | 137 | **135** |
+
+O dano a mais só encurta a luta quando evita um golpe, por isso a diferença é pequena.
 
 O bônus aparece no sorteio, na escolha paga, na aba Caçador e antes do andar que pede aquele exercício.
 
@@ -452,11 +455,11 @@ A dungeon é uma torre que se sobe andar por andar. O mapa mostra só "Andar 1",
 
 | Andar | Inimigos | Vida somada | Flexões, em média | Chance de trio |
 |---|---|---|---|---|
-| 1 | 5 | 58 | 10 | 10% |
+| 1 | 5 | 58 | 11 | 10% |
 | 2 | 5 | 68 | 12 | 15% |
-| 3 | 5 | 82 | 14 | 20% |
-| 4 | 6 | 138 | 21 | 25% |
-| 5 | 6, com o Chefe Goblin | 168 | 25 | 30% |
+| 3 | 5 | 82 | 13 | 20% |
+| 4 | 6 | 138 | 19 | 25% |
+| 5 | 6, com o Chefe Goblin | 168 | 22 | 30% |
 
 - As oito artes de goblin estão em uso. A vida vai de 10 (Dardo) a 60 (Chefe).
 - A cada entrada, o jogo sorteia quem aparece junto: sozinho, em **dupla** (40%) ou em
@@ -473,11 +476,11 @@ Esta tabela substitui a da seção 6.2 do documento 1.0.
 
 | Andar | Inimigos | Vida somada | Repetições, em média | Chance de trio |
 |---|---|---|---|---|
-| 1 | 4 | 68 | 16 | 15% |
-| 2 | 5 | 86 | 20 | 20% |
-| 3 | 5 | 94 | 21 | 25% |
-| 4 | 6 | 108 | 24 | 30% |
-| 5 | 5, com o Necromante | 152 | 29 | 35% |
+| 1 | 4 | 68 | 14 | 15% |
+| 2 | 5 | 86 | 18 | 20% |
+| 3 | 5 | 94 | 19 | 25% |
+| 4 | 6 | 108 | 23 | 30% |
+| 5 | 5, com o Necromante | 152 | 28 | 35% |
 
 - Arqueiro (14 de vida), Soldado (18) e Mago (22). O Necromante tem 80.
 - **O Necromante tem duas fases.** A primeira metade da vida só cai com abdominal; a
@@ -491,11 +494,11 @@ Esta tabela substitui a da seção 6.2 do documento 1.0.
 
 | Andar | Inimigos | Vida somada | Repetições, em média | Chance de trio |
 |---|---|---|---|---|
-| 1 | 4 | 198 | 21 | 20% |
-| 2 | 5 | 250 | 26 | 25% |
-| 3 | 5 | 276 | 29 | 30% |
-| 4 | 6 | 316 | 33 | 35% |
-| 5 | 4, com o Slime Rei | 338 | 41 | 40% |
+| 1 | 4 | 198 | 19 | 20% |
+| 2 | 5 | 250 | 24 | 25% |
+| 3 | 5 | 276 | 26 | 30% |
+| 4 | 6 | 316 | 30 | 35% |
+| 5 | 4, com o Slime Rei | 338 | 38 | 40% |
 
 - Slime (40 de vida), Slime Duplo (52) e Slime de Espinhos (66). A vida é maior porque
   o agachamento causa mais dano.
@@ -512,11 +515,21 @@ no Higgsfield, com chão, sombra e luz do próprio cenário, **depois da base pr
 ## 5.1 Combate ✅
 
 ```
-dano = base × (1 + amplitude) × combo × (crítico ? 2 : 1) × (1 + Força + classe)
+dano = base × (1 + 1,4 × amplitude) × combo × (crítico ? 2 : 1) × (1 + Força + classe)
 base = 4 no agachamento, 3 na flexão, 2 no abdominal
 crítico = 2% + 13% × amplitude² + Foco   (no máximo 15% antes do Foco)
 combo = +10% por repetição seguida, até +50%; zera após 5 s + Agilidade parado
 ```
+
+**A profundidade paga em todo golpe, não na sorte** 🎯. O crítico é raro e especial: a 60% de
+amplitude saem de 1 a 3 por andar, e perto de 100%, de 1 a 4. Repetições para vencer cada
+dungeon, em média, sem atributos (500 lutas simuladas por andar):
+
+| Amplitude | Caverna | Cripta | Covil |
+|---|---|---|---|
+| 30%, rasa | 95 | 136 | 182 |
+| 60%, média | 76 | 102 | 136 |
+| 95%, funda | 62 | 80 | 104 |
 
 A classe soma 5% no exercício dela (seção 3.3). Falta o equipamento 💡: até +50%, somando
 tudo.
@@ -564,8 +577,8 @@ Chance de vencer o último andar, simulada com uma repetição a cada 3 s e 60% 
 | Ritmo | Caverna | Cripta | Covil |
 |---|---|---|---|
 | Séries de 8, 15 s de descanso | 100% | 100% | 100% |
-| Séries de 8, 20 s de descanso | 100% | 100% | 82% |
-| Séries de 8, 30 s de descanso | 95% | 38% | 0% |
+| Séries de 8, 20 s de descanso | 100% | 100% | 92% |
+| Séries de 8, 30 s de descanso | 74% | 21% | 0% |
 | Séries de 4, 60 s de descanso | 0% | 0% | 0% |
 
 Falta conferir em celular, com gente de verdade cansada.
@@ -577,7 +590,7 @@ diferente. Reaproveita a arte pronta e fecha à meia-noite.
 
 | Regra 💡 | O que muda |
 |---|---|
-| Só golpe fundo | Repetição com menos de 60% de amplitude não causa dano, mas mantém o ritmo |
+| Só golpe fundo | Repetição com menos de 40% de amplitude (72 graus na flexão) não causa dano, mas mantém o ritmo |
 | Sem trégua | O inimigo ataca a cada 4 segundos parado, em vez de 5 |
 | Crítico triplo | O crítico causa o triplo do dano, em vez do dobro |
 | Horda | Mais inimigos, em trios, com metade da vida |

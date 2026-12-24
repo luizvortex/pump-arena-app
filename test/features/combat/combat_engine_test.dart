@@ -16,18 +16,18 @@ void main() {
         critical: critical,
       );
 
-  test('regra combinada: dano 3 a 6 e crítico de 5% a 40%', () {
-    expect([damage(0), damage(0.5), damage(1)], [3, 4.5, 6]);
+  test('regra combinada: dano 3 a 7,2 e crítico de 2% a 15%', () {
+    expect([damage(0), damage(0.5), damage(1)], [3, 5.1, 7.2]);
     expect(CombatEngine.critChance(0), closeTo(0.02, 1e-9));
     expect(CombatEngine.critChance(0.5), closeTo(0.0525, 1e-9));
     expect(CombatEngine.critChance(1), closeTo(0.15, 1e-9));
-    expect(damage(1, critical: true), 12);
+    expect(damage(1, critical: true), 14.4);
   });
 
   test('combo soma 10% por flexão, até 50%', () {
-    expect(damage(1, combo: 2), 6.6);
-    expect(damage(1, combo: 6), 9);
-    expect(damage(1, combo: 20), 9);
+    expect(damage(1, combo: 2), 7.9);
+    expect(damage(1, combo: 6), 10.8);
+    expect(damage(1, combo: 20), 10.8);
   });
 
   test('combo zera depois de 5 segundos parado', () {

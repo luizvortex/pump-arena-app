@@ -7,6 +7,7 @@ import 'package:pump_arena/features/combat/domain/enemy.dart';
 import 'package:pump_arena/features/dungeon/domain/daily_portal.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon_run.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
+import 'package:pump_arena/features/pose/domain/heat_meter.dart';
 import 'package:pump_arena/features/progress/domain/progress.dart';
 import 'package:pump_arena/features/progress/domain/workout.dart';
 
@@ -80,12 +81,22 @@ void main() {
     test('só golpe fundo: a rasa mantém o combo e não causa dano', () {
       final e = engine(BattleRule.depth)
         ..attack(0.7, const Duration(seconds: 1))
-        ..attack(0.59, const Duration(seconds: 5));
+        ..attack(0.39, const Duration(seconds: 5));
       const at = Duration(seconds: 9);
       expect(e.stateAt(at).hits, hasLength(1));
       expect(e.stateAt(at).combo, 1);
-      e.attack(0.6, at);
+      e.attack(0.4, at);
       expect(e.stateAt(at).hits.last.combo, 2);
+    });
+
+    test('só golpe fundo: pede mais que o comum, sem peito no chão', () {
+      final needed = BattleRule.depth.minAmplitude;
+      final limits = Exercise.pushUp.thresholds;
+      expect(limits.amplitude(90), lessThan(needed));
+      expect(limits.amplitude(75), lessThan(needed));
+      expect(limits.amplitude(70), greaterThan(needed));
+      // O mesmo ponto em que a tela acende o fogo.
+      expect(needed, HeatMeter.goodAmplitude);
     });
 
     test('sem trégua: o tempo parado cai para 4 segundos', () {

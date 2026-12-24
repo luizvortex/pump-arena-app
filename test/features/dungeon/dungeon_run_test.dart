@@ -321,8 +321,13 @@ void main() {
     });
 
     // Séries curtas com descanso no último andar de cada dungeon.
-    bool survives(Dungeon dungeon, {required int set, required int rest}) {
-      run = DungeonRun(dungeon, floorIndex: 4, random: Random(3));
+    bool survives(
+      Dungeon dungeon, {
+      required int set,
+      required int rest,
+      int seed = 3,
+    }) {
+      run = DungeonRun(dungeon, floorIndex: 4, random: Random(seed));
       ms = 0;
       run.update(Duration.zero);
       var reps = 0;
@@ -340,6 +345,15 @@ void main() {
         expect(survives(d, set: 8, rest: 15), isTrue, reason: d.name);
         expect(survives(d, set: 4, rest: 60), isFalse, reason: d.name);
       }
+    });
+
+    test('Covil: descansar 20 s quase sempre basta, 30 s é demais', () {
+      int wins(int rest) => [
+        for (var seed = 0; seed < 40; seed++)
+          survives(Dungeon.covilDoSlime, set: 8, rest: rest, seed: seed),
+      ].where((won) => won).length;
+      expect(wins(20), greaterThanOrEqualTo(30));
+      expect(wins(30), lessThanOrEqualTo(4));
     });
   });
 

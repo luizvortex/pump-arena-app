@@ -1746,7 +1746,7 @@ void main() {
     await shot(tester, 'e10-chefe-flexao');
     await until(tester, find.text('VITÓRIA!'), max: 90);
     await tester.pumpAndSettle();
-    expect(find.textContaining('  ·  9\u00A0abdominais'), findsOneWidget);
+    expect(find.textContaining('  ·  8\u00A0abdominais'), findsOneWidget);
     await shot(tester, 'e11-vitoria');
   });
 
