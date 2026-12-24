@@ -29,6 +29,7 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
 | Itens e forja | Só o desenho das telas, com itens de exemplo |
 | Rank, de E a S, revelado pelas missões iniciais | ✅ Pronto |
 | Conta e nuvem | Código pronto e testado com servidor de mentira; falta escolher o projeto no Supabase e ligar. Até lá, apagar o app perde tudo |
+| Duelo 1 contra 1 | Telas, regras do servidor e treino com rival simulado prontos. Entre dois celulares, só depois de ligar o mesmo projeto do Supabase da conta |
 | Efeito da classe na luta | ✅ Pronto: +5% de dano no exercício dela |
 | Portal do dia, com regra diferente a cada dia | ✅ Pronto |
 | Cobrança da escolha de classe | Não existe; o botão mostra o preço |
@@ -865,7 +866,7 @@ Cada etapa termina com algo que dá para usar e com imagens para você validar.
 | **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Só as telas; precisa da conta |
 | **5. Forja e classes** | Forja e melhoria | Depois da etapa 4 |
 | **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Tela e regras prontas; o resto depois das etapas 4 e 5 |
-| **7. Comunidade** | Guildas, temporadas (o portal do dia já está pronto) | Depois da etapa 6 |
+| **7. Comunidade** | Duelo ao vivo (adiantado), amigos, guildas, temporadas (o portal do dia já está pronto) | Duelo pronto, falta o servidor; o resto depois da etapa 6 |
 | **8. Dinheiro real** ⚖️ | Site, identidade, pagamento | Sinal verde da seção 7.3 |
 
 **Primeira versão para publicar:** etapas 1 a 4. Já entrega a promessa (rotina que vira
@@ -879,6 +880,20 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 | Pessoas que voltam após 30 dias | 12% |
 | Dias ativos por semana | 4 |
 | Erro na contagem de repetições | até 5% |
+
+---
+
+# 11.2 Duelo ao vivo, um contra um
+
+- Escolhe-se o exercício (flexão, abdominal ou agachamento); a fila é separada por exercício e
+  procura quem tem pontos parecidos.
+- 60 segundos. Quem fizer mais repetições vence; repetições iguais são empate.
+- Todos começam com 1000 pontos. Vencer alguém mais forte vale mais; perder tira na mesma medida.
+- O rival vê nome, avatar, classe, pontos e placar. **O vídeo nunca sai do celular.**
+- Sair no meio conta o que já foi feito. O treino com rival simulado não vale pontos.
+- O servidor recusa totais impossíveis e repetições fora do tempo. Ainda dá para enganar a câmera
+  ou combinar resultados entre duas contas: resolver antes de haver prêmio por posição.
+- Depois: amigos, desafio direto e clãs.
 
 ---
 

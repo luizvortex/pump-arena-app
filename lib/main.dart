@@ -11,6 +11,8 @@ import 'features/account/data/supabase_gateway.dart';
 import 'features/account/domain/account.dart';
 import 'features/account/domain/account_gateway.dart';
 import 'features/account/presentation/pages/account_page.dart';
+import 'features/duel/data/supabase_duel_gateway.dart';
+import 'features/duel/domain/duel_gateway.dart';
 import 'features/dungeon/data/dungeon_progress_store.dart';
 import 'features/dungeon/domain/dungeon.dart';
 import 'features/dungeon/presentation/pages/dungeon_opening_page.dart';
@@ -34,7 +36,14 @@ void main() {
       'AIY food_V1 (Google)',
     ], await rootBundle.loadString('assets/food/LICENSE.txt'));
   });
-  runApp(PumpArenaApp(accounts: SupabaseGateway.fromEnvironment()));
+  final accounts = SupabaseGateway.fromEnvironment();
+  runApp(
+    PumpArenaApp(
+      accounts: accounts,
+      // Os duelos usam o mesmo servidor e a mesma sessão da conta.
+      duels: accounts == null ? null : SupabaseDuelGateway(),
+    ),
+  );
 }
 
 class PumpArenaApp extends StatefulWidget {
@@ -45,6 +54,7 @@ class PumpArenaApp extends StatefulWidget {
     this.reminders,
     this.random,
     this.accounts,
+    this.duels,
   });
 
   final FaceCamera Function() openFaceCamera;
@@ -56,6 +66,9 @@ class PumpArenaApp extends StatefulWidget {
 
   /// Servidor das contas; nulo para jogar só no aparelho.
   final AccountGateway? accounts;
+
+  /// Servidor dos duelos; nulo para só treinar com rival simulado.
+  final DuelGateway? duels;
 
   @override
   State<PumpArenaApp> createState() => _PumpArenaAppState();
@@ -193,6 +206,7 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
         openFoodCamera: widget.openFoodCamera,
         reminders: _reminders,
         account: _account,
+        duels: widget.duels,
       ),
       final hunter => OnboardingPage(
         initial: hunter,

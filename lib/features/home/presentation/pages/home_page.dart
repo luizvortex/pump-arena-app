@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/sample/sample_data.dart';
 import '../../../account/domain/account.dart';
+import '../../../account/presentation/pages/account_page.dart';
+import '../../../duel/domain/duel_gateway.dart';
+import '../../../duel/presentation/duel_flow.dart';
 import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../food/domain/food_camera.dart';
 import '../../../food/presentation/pages/food_page.dart';
@@ -31,6 +34,7 @@ class HomePage extends StatefulWidget {
     required this.openFoodCamera,
     required this.reminders,
     this.account,
+    this.duels,
   });
 
   final Hunter hunter;
@@ -38,6 +42,9 @@ class HomePage extends StatefulWidget {
   final FoodCamera Function() openFoodCamera;
   final ReminderScheduler reminders;
   final Account? account;
+
+  /// Servidor dos duelos; nulo para só treinar com rival simulado.
+  final DuelGateway? duels;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -152,6 +159,19 @@ class _HomePageState extends State<HomePage> {
     ),
   );
 
+  void _openDuel() => DuelFlow(
+    hunter: widget.hunter,
+    online: widget.duels,
+    onSignIn: switch (widget.account) {
+      final account? => () => unawaited(
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => AccountPage(account)),
+        ),
+      ),
+      null => null,
+    },
+  ).open(context);
+
   void _open(MainTab tab) => setState(() => _tab = tab);
 
   @override
@@ -178,7 +198,7 @@ class _HomePageState extends State<HomePage> {
           onFood: _openFood,
           onAllowReminders: widget.reminders.allow,
         ),
-        MainTab.portals => const PortalsPage(),
+        MainTab.portals => PortalsPage(onDuel: _openDuel),
         MainTab.hunter => HunterPage(
           hunter: widget.hunter,
           progress: _progress,

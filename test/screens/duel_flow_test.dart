@@ -1,0 +1,64 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:pump_arena/core/theme/app_theme.dart';
+import 'package:pump_arena/features/duel/presentation/duel_flow.dart';
+import 'package:pump_arena/features/hunter/domain/hunter.dart';
+import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
+
+  testWidgets('duelo de ponta a ponta com rival simulado', (tester) async {
+    tester.view.physicalSize = const ui.Size(411, 891);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var now = DateTime(2026, 12, 24, 12);
+    // FLOW
+    final flow = DuelFlow(
+      hunter: const Hunter(name: 'Luiz'),
+      training: TrainingDuelGateway(now: () => now),
+      openSource: (exercise) => SimulatedPoseSource(exercise: () => exercise),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => flow.open(context),
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    );
+    Future<void> until(Finder finder, {int seconds = 90}) async {
+      for (var i = 0; i < seconds * 10 && finder.evaluate().isEmpty; i++) {
+        now = now.add(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(finder, findsOneWidget);
+    }
+
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('TREINAR COM RIVAL SIMULADO'));
+    await until(find.text('DUELAR DE NOVO'));
+    expect(find.text('Treino: não vale pontos'), findsOneWidget);
+
+    // Outro duelo, sem passar pela escolha.
+    await tester.tap(find.text('DUELAR DE NOVO'));
+    await until(find.text('PROCURANDO RIVAL'));
+    await until(find.text('DUELAR DE NOVO'));
+    await tester.tap(find.text('Sair'));
+    await tester.pumpAndSettle();
+    expect(find.text('TREINAR COM RIVAL SIMULADO'), findsOneWidget);
+  });
+}
