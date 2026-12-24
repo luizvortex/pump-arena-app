@@ -12,7 +12,7 @@ import '../domain/change.dart';
 import '../domain/progress.dart';
 import '../domain/workout.dart';
 
-/// Guarda treinos, dias, rotina e pontos no aparelho, até existir conta.
+/// Guarda treinos, dias, rotina e pontos no aparelho. A conta copia daqui.
 class ProgressStore {
   static const _workoutsKey = 'treinos';
   static const _spentKey = 'pontos';

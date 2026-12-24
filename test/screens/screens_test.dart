@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -9,6 +10,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:pump_arena/core/camera/photo_camera.dart';
 import 'package:pump_arena/core/theme/app_theme.dart';
 import 'package:pump_arena/core/widgets/image_layers.dart';
+import 'package:pump_arena/features/account/domain/account.dart';
+import 'package:pump_arena/features/account/domain/account_gateway.dart';
+import 'package:pump_arena/features/account/domain/save_data.dart';
 import 'package:pump_arena/features/combat/domain/battle_rule.dart';
 import 'package:pump_arena/features/combat/domain/enemy.dart';
 import 'package:pump_arena/features/dungeon/data/daily_portal_store.dart';
@@ -55,6 +59,8 @@ import 'package:pump_arena/features/rank/presentation/pages/rank_page.dart';
 import 'package:pump_arena/main.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import '../fake_accounts.dart';
 
 /// Para salvar as telas em imagem:
 /// flutter test --dart-define=SCREENSHOTS=/pasta test/screens
@@ -808,6 +814,136 @@ void main() {
     await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
     expect(find.text('RANK D'), findsNothing);
+  });
+
+  Future<void> enter(WidgetTester tester, {String code = '123456'}) async {
+    await tester.enterText(find.byType(TextField), 'luiz@exemplo.com');
+    await tester.pump();
+    await tester.tap(find.text('RECEBER CÓDIGO'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.enterText(find.byType(TextField), code);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('conta: entra, guarda, liga saúde, sai e apaga', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
+    final accounts = FakeAccounts();
+    await tester.pumpWidget(
+      PumpArenaApp(reminders: _FakeReminders(), accounts: accounts),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Caçador'));
+    await tester.pumpAndSettle();
+    await tapSeen(tester, find.text('Treinos'));
+    await tester.ensureVisible(find.text('Entrar ou criar conta'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'c1-cacador');
+    await tester.tap(find.text('Entrar ou criar conta'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'c2-entrar');
+
+    // Sem internet, explica e deixa tentar de novo.
+    accounts.error = AccountError.offline;
+    await tester.enterText(find.byType(TextField), 'luiz@exemplo.com');
+    await tester.pump();
+    await tester.tap(find.text('RECEBER CÓDIGO'));
+    await tester.pumpAndSettle();
+    expect(find.text(AccountError.offline.message), findsOneWidget);
+    accounts.error = null;
+
+    await enter(tester, code: '999999');
+    expect(find.text(AccountError.code.message), findsOneWidget);
+    await shot(tester, 'c3-codigo');
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.text('Progresso guardado'), findsOneWidget);
+    expect(accounts.saved!.data.health, isFalse);
+    await shot(tester, 'c4-conta');
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(accounts.saved!.data.health, isTrue);
+
+    await tapSeen(tester, find.text('Apagar conta'));
+    await shot(tester, 'c5-apagar');
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(accounts.saved, isNotNull);
+
+    await tapSeen(tester, find.text('Sair da conta'));
+    await tester.tap(find.text('Sair'));
+    await tester.pumpAndSettle();
+    expect(find.text('RECEBER CÓDIGO'), findsOneWidget);
+    expect(await HunterStore().load(), isNotNull);
+
+    await enter(tester);
+    await tester.pumpAndSettle();
+    await tapSeen(tester, find.text('Apagar conta'));
+    await tester.tap(find.text('Apagar conta').last);
+    await tester.pumpAndSettle();
+    expect(accounts.saved, isNull);
+    expect(await HunterStore().load(), isNotNull);
+  });
+
+  testWidgets('conta: celular novo recupera e pede o corpo', (tester) async {
+    await setScreen(tester, portrait);
+    final accounts = FakeAccounts()
+      ..saved = (
+        revision: 3,
+        data: SaveData({
+          SaveData.hunterKey: jsonEncode(const Hunter(name: 'Ana').toJson()),
+        }, health: false),
+      );
+    await tester.pumpWidget(
+      PumpArenaApp(reminders: _FakeReminders(), accounts: accounts),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await shot(tester, 'c6-abertura');
+    await tester.tap(find.text('Já tenho conta'));
+    await advance(tester, 600);
+    await enter(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Falta o seu corpo'), findsOneWidget);
+    await shot(tester, 'c7-corpo');
+    await tester.tap(find.text('Depois'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ana'), findsOneWidget);
+  });
+
+  testWidgets('conta: dois progressos pedem escolha', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
+    final accounts = FakeAccounts()
+      ..saved = (
+        revision: 3,
+        data: SaveData({
+          SaveData.hunterKey: jsonEncode(const Hunter(name: 'Ana').toJson()),
+          'treinos': ['{}', '{}'],
+        }),
+      );
+    await tester.pumpWidget(
+      PumpArenaApp(reminders: _FakeReminders(), accounts: accounts),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Caçador'));
+    await tester.pumpAndSettle();
+    await tapSeen(tester, find.text('Treinos'));
+    await tapSeen(tester, find.text('Entrar ou criar conta'));
+    await enter(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Luiz · nenhum treino'), findsOneWidget);
+    await tester.tap(find.text('Ana · 2 treinos'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'c8-escolha');
+    await tester.tap(find.text('CONTINUAR COM ESTE'));
+    await tester.pumpAndSettle();
+    expect((await HunterStore().load())!.name, 'Ana');
+    // O envio adiado termina antes do fim do teste.
+    await tester.pump(Account.delay);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('rotina sem treino guarda XP, e o treino libera', (tester) async {

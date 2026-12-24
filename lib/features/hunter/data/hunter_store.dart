@@ -9,7 +9,7 @@ import '../domain/hunter_class.dart';
 /// Classe sorteada e quantas vezes ela já foi trocada.
 typedef ClassDrawn = ({HunterClass hunterClass, int redraws});
 
-/// Guarda o registro no aparelho, até existir conta.
+/// Guarda o registro no aparelho. A conta copia daqui.
 class HunterStore {
   static const _key = 'cacador-2';
   static const _classKey = 'classe';

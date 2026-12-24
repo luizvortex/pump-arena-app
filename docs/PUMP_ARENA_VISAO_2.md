@@ -28,7 +28,7 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
 | Mercado | Comprar, anunciar e vender funcionam, com ouro e itens de teste; falta a conta para ligar os jogadores |
 | Itens e forja | Só o desenho das telas, com itens de exemplo |
 | Rank, de E a S, revelado pelas missões iniciais | ✅ Pronto |
-| Conta e nuvem | Não existe: apagar o app ou trocar de celular perde tudo |
+| Conta e nuvem | Código pronto e testado com servidor de mentira; falta escolher o projeto no Supabase e ligar. Até lá, apagar o app perde tudo |
 | Efeito da classe na luta | ✅ Pronto: +5% de dano no exercício dela |
 | Portal do dia, com regra diferente a cada dia | ✅ Pronto |
 | Cobrança da escolha de classe | Não existe; o botão mostra o preço |
@@ -761,9 +761,23 @@ Sono, alimentação e exercício são tratados como **dados de saúde**, sensív
 - O vídeo **nunca sai do celular**. Vai para o servidor só o resumo do treino.
 - Consentimento separado para cada tipo de dado, com opção de recusar e continuar jogando.
 - Dados de saúde não são vendidos, não alimentam anúncio e não aparecem para outros.
-- Botões para baixar tudo e apagar a conta.
+- Botões para copiar tudo e apagar a conta.
+
+**Como a conta funciona** (código pronto, servidor por ligar):
+
+- Entra-se com um código de 6 números por e-mail, sem senha. A conta é opcional.
+- O aparelho manda: o jogo segue sem internet e a cópia sobe depois.
+- Peso, altura, idade, objetivo, sono, água, refeições e rotina só sobem se a pessoa ligar
+  a opção, que começa desligada. Desligar apaga esses dados da conta.
+- Os dias treinados e de descanso sobem sempre: a sequência depende deles.
+- Se aparelho e conta mudaram separados, a pessoa escolhe qual continua.
+- Itens e ouro **não** podem vir desta cópia quando valerem algo: ela é feita pelo celular e
+  pode ser adulterada. Eles precisam das tabelas do servidor, abaixo.
 
 ## 9.1 Tabelas principais (Supabase)
+
+A primeira já está escrita, em `supabase/migrations`: `saves`, uma cópia do progresso por
+pessoa. As demais entram com os itens de verdade:
 
 | Tabela | Guarda |
 |---|---|

@@ -65,9 +65,12 @@ const _panels = [
 
 /// Abertura do app: o logo e a história, em quadros de manhwa.
 class StoryView extends StatefulWidget {
-  const StoryView({super.key, required this.onDone});
+  const StoryView({super.key, required this.onDone, this.onSignIn});
 
   final VoidCallback onDone;
+
+  /// Nulo quando não há conta para entrar.
+  final VoidCallback? onSignIn;
 
   @override
   State<StoryView> createState() => _StoryViewState();
@@ -190,6 +193,13 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
                 onPressed: () => _show(0),
                 child: const Text('COMEÇAR'),
               ),
+              if (widget.onSignIn case final onSignIn?) ...[
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: onSignIn,
+                  child: const Text('Já tenho conta'),
+                ),
+              ],
             ],
           ),
         ),

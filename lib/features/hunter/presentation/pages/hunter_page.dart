@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../account/domain/account.dart';
+import '../../../account/presentation/widgets/account_tile.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../../items/presentation/widgets/bag_view.dart';
 import '../../../progress/domain/attribute.dart';
@@ -34,12 +36,16 @@ class HunterPage extends StatefulWidget {
     required this.progress,
     required this.onSpend,
     required this.onReplayIntro,
+    this.account,
   });
 
   final Hunter hunter;
   final Progress progress;
   final ValueChanged<Map<Attribute, int>> onSpend;
   final VoidCallback onReplayIntro;
+
+  /// Nulo enquanto o app não tem servidor.
+  final Account? account;
 
   @override
   State<HunterPage> createState() => _HunterPageState();
@@ -127,6 +133,11 @@ class _HunterPageState extends State<HunterPage> {
       ),
       const SizedBox(height: 12),
       _LastWorkouts(progress),
+      if (widget.account case final account?) ...[
+        const SectionTitle('Sua conta'),
+        const SizedBox(height: 12),
+        AccountTile(account),
+      ],
       const SectionTitle('Seu caminho'),
       const SizedBox(height: 12),
       PlanCharts(hunter: hunter),

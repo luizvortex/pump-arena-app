@@ -7,6 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'core/theme/app_theme.dart';
+import 'features/account/data/supabase_gateway.dart';
+import 'features/account/domain/account.dart';
+import 'features/account/domain/account_gateway.dart';
+import 'features/account/presentation/pages/account_page.dart';
+import 'features/dungeon/data/dungeon_progress_store.dart';
 import 'features/dungeon/domain/dungeon.dart';
 import 'features/dungeon/presentation/pages/dungeon_opening_page.dart';
 import 'features/face/data/device_face_camera.dart';
@@ -17,6 +22,7 @@ import 'features/home/presentation/pages/home_page.dart';
 import 'features/hunter/data/hunter_store.dart';
 import 'features/hunter/domain/hunter.dart';
 import 'features/onboarding/presentation/pages/onboarding_page.dart';
+import 'features/progress/data/progress_store.dart';
 import 'features/reminders/data/device_reminders.dart';
 import 'features/reminders/domain/reminder_scheduler.dart';
 
@@ -28,7 +34,7 @@ void main() {
       'AIY food_V1 (Google)',
     ], await rootBundle.loadString('assets/food/LICENSE.txt'));
   });
-  runApp(const PumpArenaApp());
+  runApp(PumpArenaApp(accounts: SupabaseGateway.fromEnvironment()));
 }
 
 class PumpArenaApp extends StatefulWidget {
@@ -38,6 +44,7 @@ class PumpArenaApp extends StatefulWidget {
     this.openFoodCamera = DeviceFoodCamera.new,
     this.reminders,
     this.random,
+    this.accounts,
   });
 
   final FaceCamera Function() openFaceCamera;
@@ -46,6 +53,9 @@ class PumpArenaApp extends StatefulWidget {
   /// Nulo para usar os avisos do aparelho.
   final ReminderScheduler? reminders;
   final Random? random;
+
+  /// Servidor das contas; nulo para jogar só no aparelho.
+  final AccountGateway? accounts;
 
   @override
   State<PumpArenaApp> createState() => _PumpArenaAppState();
@@ -56,6 +66,16 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
   final _store = HunterStore();
   late final _reminders = widget.reminders ?? DeviceReminders();
 
+  late final Account? _account = switch (widget.accounts) {
+    final gateway? => Account(gateway, onRestored: _restored),
+    null => null,
+  };
+  late final _changes = Listenable.merge([
+    ProgressStore.saves,
+    DungeonProgressStore.saves,
+  ]);
+  AppLifecycleListener? _lifecycle;
+
   bool _loading = true;
   bool _replaying = false;
   Hunter? _hunter;
@@ -64,7 +84,70 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
   void initState() {
     super.initState();
     unawaited(_load());
+    if (_account case final account?) {
+      _changes.addListener(account.changed);
+      _lifecycle = AppLifecycleListener(
+        onHide: account.flush,
+        onResume: () => unawaited(account.sync()),
+      );
+      unawaited(account.start());
+    }
   }
+
+  @override
+  void dispose() {
+    if (_account case final account?) {
+      _changes.removeListener(account.changed);
+      _lifecycle?.dispose();
+      account.dispose();
+    }
+    super.dispose();
+  }
+
+  /// O progresso da conta chegou neste aparelho.
+  Future<void> _restored({required bool complete}) async {
+    final firstTime = _hunter == null;
+    await _load();
+    if (!mounted) return;
+    setState(() => _replaying = false);
+    if (firstTime) {
+      _navigator.currentState?.popUntil((route) => route.isFirst);
+    }
+    ProgressStore.saves.value++;
+    DungeonProgressStore.saves.value++;
+    if (complete) return;
+    final context = _navigator.currentContext;
+    if (context == null || !context.mounted) return;
+    final review = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Falta o seu corpo'),
+        content: const Text(
+          'Peso, altura, idade e objetivo não estavam na conta. Reveja o '
+          'registro para o app não usar números de exemplo.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Depois'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Rever agora'),
+          ),
+        ],
+      ),
+    );
+    if (review != true || !mounted) return;
+    _navigator.currentState?.popUntil((route) => route.isFirst);
+    setState(() => _replaying = true);
+  }
+
+  void _openAccount() => unawaited(
+    _navigator.currentState?.push(
+      MaterialPageRoute<void>(builder: (_) => AccountPage(_account!)),
+    ),
+  );
 
   Future<void> _load() async {
     Hunter? hunter;
@@ -82,7 +165,7 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
   }
 
   void _register(Hunter hunter, {required bool enterPortal}) {
-    unawaited(_store.save(hunter));
+    unawaited(_store.save(hunter).then((_) => _account?.changed()));
     setState(() {
       _hunter = hunter;
       _replaying = false;
@@ -102,7 +185,6 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
     title: 'Pump Arena',
     debugShowCheckedModeBanner: false,
     theme: AppTheme.darkTheme,
-    // O login entra com o Supabase; até lá o registro fica no aparelho.
     home: switch (_hunter) {
       _ when _loading => const Scaffold(backgroundColor: AppColors.ink),
       final hunter? when !_replaying => HomePage(
@@ -110,12 +192,15 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
         onReplayIntro: () => setState(() => _replaying = true),
         openFoodCamera: widget.openFoodCamera,
         reminders: _reminders,
+        account: _account,
       ),
       final hunter => OnboardingPage(
         initial: hunter,
         onDone: _register,
         openFaceCamera: widget.openFaceCamera,
         random: widget.random,
+        // Quem está refazendo o registro já entra pela aba Caçador.
+        onSignIn: _account == null || hunter != null ? null : _openAccount,
       ),
     },
   );

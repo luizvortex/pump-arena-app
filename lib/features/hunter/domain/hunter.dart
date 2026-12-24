@@ -27,7 +27,7 @@ enum Goal {
   bool get changesWeight => this == loseWeight || this == gainWeight;
 }
 
-/// Registro do jogador. Peso, altura e idade não saem do aparelho.
+/// Registro do jogador. Peso, altura e idade só vão para a conta com permissão.
 class Hunter {
   const Hunter({
     required this.name,

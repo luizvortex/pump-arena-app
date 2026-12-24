@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/sample/sample_data.dart';
+import '../../../account/domain/account.dart';
 import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../food/domain/food_camera.dart';
 import '../../../food/presentation/pages/food_page.dart';
@@ -29,12 +30,14 @@ class HomePage extends StatefulWidget {
     required this.onReplayIntro,
     required this.openFoodCamera,
     required this.reminders,
+    this.account,
   });
 
   final Hunter hunter;
   final VoidCallback onReplayIntro;
   final FoodCamera Function() openFoodCamera;
   final ReminderScheduler reminders;
+  final Account? account;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -181,6 +184,7 @@ class _HomePageState extends State<HomePage> {
           progress: _progress,
           onSpend: (choice) => unawaited(_store.spend(choice)),
           onReplayIntro: widget.onReplayIntro,
+          account: widget.account,
         ),
         MainTab.market => MarketPage(
           market: _market,
