@@ -59,8 +59,9 @@ class CombatEngine {
   }) : _random = random ?? Random(),
        _hp = enemy.hp;
 
-  /// Amplitude máxima dobra o dano base.
-  static const amplitudeBonus = 1.0;
+  /// Amplitude máxima soma 140% ao dano base: a profundidade paga em todo
+  /// golpe, e não na sorte do crítico.
+  static const amplitudeBonus = 1.4;
 
   /// Raro de propósito: só a repetição bem funda chega perto de 15%.
   static const baseCritChance = 0.02;
