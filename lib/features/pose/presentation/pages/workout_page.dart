@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,7 +25,9 @@ import '../../domain/heat_meter.dart';
 import '../../domain/pose_source.dart';
 import '../../domain/exercise_analyzer.dart';
 import '../../domain/rep_counter.dart';
+import '../../domain/session_recorder.dart';
 import '../cubit/workout_cubit.dart';
+import '../widgets/diagnostic_card.dart';
 import '../widgets/pose_error_view.dart';
 import '../widgets/pose_video.dart';
 import '../widgets/rep_gauge.dart';
@@ -125,12 +128,24 @@ class _WorkoutPageState extends State<WorkoutPage> {
     }
   }
 
+  /// Só na versão de teste, e só com a câmera de verdade.
+  SessionRecorder? get _diagnostic =>
+      kDebugMode && widget.source is CameraPoseSource
+      ? SessionRecorder.last
+      : null;
+
   void _finish() {
     if (_finished) return;
     _finished = true;
     final reps = _cubit.state.reps;
+    final diagnostic = _diagnostic;
     if (reps.isEmpty) {
-      Navigator.of(context).pop();
+      // Nenhuma contada é o caso que mais interessa investigar.
+      if (diagnostic != null && !diagnostic.isEmpty) {
+        unawaited(_showDiagnostic(diagnostic));
+      } else {
+        Navigator.of(context).pop();
+      }
       return;
     }
     final dungeon = _cubit.state.dungeon;
@@ -142,9 +157,27 @@ class _WorkoutPageState extends State<WorkoutPage> {
           dungeon: dungeon,
           gain: gain,
           recorded: widget.record,
+          diagnostic: diagnostic,
         ),
       ),
     );
+  }
+
+  Future<void> _showDiagnostic(SessionRecorder diagnostic) async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Nenhuma repetição contada'),
+        content: SingleChildScrollView(child: DiagnosticCard(diagnostic)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Sair'),
+          ),
+        ],
+      ),
+    );
+    if (mounted) Navigator.of(context).pop();
   }
 
   /// Os inimigos ficam ao fundo da cena, atrás do esqueleto do usuário.

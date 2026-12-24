@@ -18,6 +18,11 @@ class MainActivity : FlutterActivity() {
                         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     }
                     result.success(null)
+                } else if (call.method == "rotation") {
+                    // Quartos de volta da tela, de 0 a 3.
+                    @Suppress("DEPRECATION")
+                    val screen = windowManager.defaultDisplay
+                    result.success(screen.rotation)
                 } else {
                     result.notImplemented()
                 }
