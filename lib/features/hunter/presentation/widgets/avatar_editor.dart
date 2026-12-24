@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/choice_tile.dart';
+import '../../../../core/widgets/segments.dart';
 import '../../domain/avatar.dart';
 import 'avatar_view.dart';
 
@@ -48,26 +49,33 @@ class _AvatarEditorState extends State<AvatarEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Segments(
+          labels: [for (final body in BodyType.values) body.label],
+          selected: avatar.body.index,
+          onChanged: _changeBody,
+        ),
+        const SizedBox(height: 14),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
               for (final part in _Part.values)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceTile(
-                    selected: part == _part,
-                    onTap: () => setState(() => _part = part),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Center(
-                      widthFactor: 1,
-                      child: Text(
-                        part.label,
-                        style: Theme.of(context).textTheme.labelLarge,
+                if (part != _Part.beard || avatar.body == BodyType.male)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceTile(
+                      selected: part == _part,
+                      onTap: () => setState(() => _part = part),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Text(
+                          part.label,
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
                       ),
                     ),
                   ),
-                ),
             ],
           ),
         ),
@@ -150,6 +158,15 @@ class _AvatarEditorState extends State<AvatarEditor> {
         },
       ],
     );
+  }
+
+  void _changeBody(int index) {
+    final body = BodyType.values[index];
+    // A aba da barba some no corpo feminino.
+    if (body == BodyType.female && _part == _Part.beard) {
+      setState(() => _part = _Part.hair);
+    }
+    widget.onChanged(widget.avatar.copyWith(body: body));
   }
 
   /// Miniaturas do próprio avatar com cada opção.

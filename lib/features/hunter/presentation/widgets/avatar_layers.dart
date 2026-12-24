@@ -24,7 +24,7 @@ abstract final class AvatarLayers {
 
   /// Retrato, da camada de trás para a da frente.
   static List<ImageLayer> of(Avatar avatar) {
-    final outfit = 'outfit/${avatar.outfit.name}';
+    final outfit = 'outfit/${_own(avatar, avatar.outfit)}';
     return [
       _layer('$outfit-skin', _full, _skin(avatar)),
       _layer(outfit, _full),
@@ -36,15 +36,16 @@ abstract final class AvatarLayers {
   static List<ImageLayer> body(Avatar avatar, {required bool armed}) {
     final area = Offset.zero & bodyGrid;
     final skin = _skin(avatar);
-    final outfit = 'body/${avatar.outfit.name}';
+    final outfit = 'body/${_own(avatar, avatar.outfit)}';
+    final hand = 'body/${avatar.body == BodyType.female ? 'f-' : ''}';
     final scale = faceInBody.width / grid.width;
     return [
       _layer('$outfit-skin', area, skin),
-      if (!armed) _layer('body/hand', area, skin),
+      if (!armed) _layer('${hand}hand', area, skin),
       _layer(outfit, area),
       if (armed) ...[
-        _layer('body/sword', area),
-        _layer('body/sword-hand', area, skin),
+        _layer('${hand}sword', area),
+        _layer('${hand}sword-hand', area, skin),
       ],
       for (final ImageLayer(:asset, :rect, :filter) in _headOf(avatar))
         ImageLayer(
@@ -60,6 +61,10 @@ abstract final class AvatarLayers {
     ];
   }
 
+  /// Arte de cada corpo; cabelo, barba e óculos servem aos dois.
+  static String _own(Avatar avatar, Enum part) =>
+      avatar.body == BodyType.female ? 'f-${part.name}' : part.name;
+
   static ColorFilter _skin(Avatar avatar) =>
       tint(Color(Avatar.skins[avatar.skin]), warm: true);
 
@@ -67,9 +72,9 @@ abstract final class AvatarLayers {
     final skin = _skin(avatar);
     final hairColor = Color(Avatar.hairColors[avatar.hairColor]);
     final hair = tint(hairColor);
-    final eyes = 'eyes/${avatar.eyes.name}';
+    final eyes = 'eyes/${_own(avatar, avatar.eyes)}';
     return [
-      _layer('face/${avatar.face.name}', _head, skin),
+      _layer('face/${_own(avatar, avatar.face)}', _head, skin),
       _layer(eyes, _eyes, skin),
       _layer('$eyes-white', _eyes),
       _layer(
@@ -82,9 +87,8 @@ abstract final class AvatarLayers {
         _eyes,
         tint(Color.lerp(hairColor, const Color(0xFF0A0B12), 0.4)!),
       ),
-      _layer('mouth/${avatar.mouth.name}', _mouth, skin),
-      if (avatar.beard != Beard.none)
-        _layer('beard/${avatar.beard.name}', _beard, hair),
+      _layer('mouth/${_own(avatar, avatar.mouth)}', _mouth, skin),
+      if (avatar.hasBeard) _layer('beard/${avatar.beard.name}', _beard, hair),
       if (avatar.extra == Extra.glasses) _layer('extra/glasses', _glasses),
       if (avatar.hair != HairStyle.bald)
         _layer('hair/${avatar.hair.name}', _full, hair),

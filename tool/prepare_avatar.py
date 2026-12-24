@@ -44,6 +44,21 @@ BODIES = {
     "armor": "corpo-armadura", "cloak": "corpo-manto", "tank": "corpo-regata",
 }
 
+# Versão feminina: mesmas posições, com nomes que começam por "f-".
+F = "f-"
+FACES |= {F + "oval": "fem-base", F + "square": "fem-rosto-a", F + "sharp": "fem-rosto-b", F + "round": "fem-rosto-c"}
+EYES |= {F + "steady": "fem-base", F + "calm": "fem-rosto-a", F + "narrow": "fem-rosto-b", F + "bright": "fem-rosto-c"}
+MOUTHS |= {F + "serious": "fem-base", F + "neutral": "fem-rosto-a", F + "smile": "fem-rosto-b", F + "full": "fem-rosto-c"}
+HAIRS |= {"braid": "cabelo-tranca", "bun": "cabelo-coque", "wavy": "cabelo-ondulado"}
+OUTFITS |= {
+    F + "jacket": "fem-base", F + "hoodie": "fem-roupa-moletom",
+    F + "armor": "fem-roupa-armadura", F + "cloak": "fem-roupa-manto", F + "tank": "fem-roupa-regata",
+}
+BODIES |= {
+    F + "jacket": "fem-corpo-base", F + "hoodie": "fem-corpo-moletom",
+    F + "armor": "fem-corpo-armadura", F + "cloak": "fem-corpo-manto", F + "tank": "fem-corpo-regata",
+}
+
 # Recortes, iguais aos de avatar_layers.dart.
 FULL = (0, 0, N, N)
 HEAD = (292, 80, 732, 720)
@@ -266,7 +281,7 @@ def dress(c, alpha, bare=False):
 
 def outfit(item):
     name, src = item
-    if name == "tank":
+    if name.endswith("tank"):
         # Mostra os ombros: sai da arte de corpo inteiro.
         (tone, tone_a), cloth = dress(*close_up(body_art(BODIES[name])[0]), bare=True)
         save(f"outfit/{name}-skin", tone, tone_a)
@@ -347,7 +362,7 @@ def body(item):
     name, src = item
     im, c, alpha = body_art(src)
     s = FACE_SCALE
-    (tone, tone_a), (cloth, cloth_a) = [to_body(*layer) for layer in dress(*close_up(im), bare=name == "tank")]
+    (tone, tone_a), (cloth, cloth_a) = [to_body(*layer) for layer in dress(*close_up(im), bare=name.endswith("tank"))]
 
     y, x = np.mgrid[: BODY[1], : BODY[0]]
     # Em volta do pescoço vale a separação do retrato; no resto, a arte inteira.
@@ -356,7 +371,7 @@ def body(item):
     right, left = hands(c, alpha, 420, 660), hands(c, alpha, 1040, 1240)
     # Tornozelos à mostra.
     left |= hands(c, alpha, 500, 1160, 1925, 2000, 60)
-    if name == "tank":
+    if name.endswith("tank"):
         # O braço vai até o pulso; a mão direita é a camada comum.
         arms = bare_skin(c, alpha)
         left |= arms & ((x > 600) | (y < WRIST))
@@ -368,14 +383,15 @@ def body(item):
     skin_tone = tone * top[..., None] + skin_tone * (1 - top[..., None])
     keep = tone_a * top + soft(left, 0.7) * alpha * (1 - top)
     save_body(f"{name}-skin", skin_tone, keep)
-    if name == "jacket":
-        save_body("hand", light(c, SKIN_REF), soft(right, 0.7) * alpha)
+    if name.endswith("jacket"):
+        save_body(name.replace("jacket", "hand"), light(c, SKIN_REF), soft(right, 0.7) * alpha)
 
 
-def sword(_):
+def sword(item):
     """A espada e a mão que a segura, comparadas com o corpo de mão vazia."""
-    _, c, alpha = body_art("corpo-espada")
-    _, base, base_a = body_art("corpo-base")
+    name, src = item
+    _, c, alpha = body_art(src)
+    _, base, base_a = body_art(src.replace("espada", "base"))
     y, x = np.mgrid[: BODY[1], : BODY[0]]
     diff = np.abs(c * alpha[..., None] - base * base_a[..., None]).max(-1) + np.abs(alpha - base_a)
     area = (x < 660) & (y > 1020) & ~((x < 545) & (y < 1130))
@@ -392,8 +408,8 @@ def sword(_):
     glow = (y > 1290) & area & (base_a < 0.02)
     keep = np.where(glow, np.clip((alpha - 0.06) * 3, 0, 1), soft(changed, 0.8)) * alpha
     skin = soft(grip, 0.7)
-    save_body("sword", c, keep * (1 - skin))
-    save_body("sword-hand", light(c, SKIN_REF), skin * alpha)
+    save_body(name, c, keep * (1 - skin))
+    save_body(f"{name}-hand", light(c, SKIN_REF), skin * alpha)
 
 
 def extras(_):
@@ -406,7 +422,7 @@ def extras(_):
     save("beard/full", tone, beard, BEARD_BOX)
     save("beard/goatee", tone, beard * soft((np.abs(XX - 512) < 64), 5), BEARD_BOX)
     # Por fazer: só a sombra da barba, sem o contorno dos fios.
-    inside = np.all([head_mask(*load(f), 0) for f in FACES.values()], axis=0)
+    inside = np.all([head_mask(*load(f), 0) for f in FACES.values() if not f.startswith("fem")], axis=0)
     base = nd.binary_erosion((beard > 0.5) & inside, iterations=11)
     grain = np.random.default_rng(4).random((N, N))
     fuzz = soft(base, 7) * (0.3 + 0.32 * (nd.gaussian_filter(grain, 0.8) > 0.53))
@@ -421,7 +437,7 @@ def run(job):
 
 
 if __name__ == "__main__":
-    jobs = [("extras", None), ("sword", None)]
+    jobs = [("extras", None), ("sword", ("sword", "corpo-espada")), ("sword", (F + "sword", "fem-corpo-espada"))]
     for kind, table in dict(face=FACES, eyes=EYES, mouth=MOUTHS, hair=HAIRS, outfit=OUTFITS, body=BODIES).items():
         jobs += [(kind, item) for item in table.items()]
     with Pool(4) as pool:

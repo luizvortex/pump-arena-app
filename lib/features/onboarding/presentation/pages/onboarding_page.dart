@@ -225,7 +225,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
         builder: (_) => FaceScanPage(camera: widget.openFaceCamera()),
       ),
     );
-    if (avatar != null && mounted) setState(() => _avatar = avatar);
+    if (avatar == null || !mounted) return;
+    // A foto não decide o corpo: vale o que a pessoa escolheu.
+    setState(() => _avatar = avatar.copyWith(body: _avatar.body));
   }
 
   void _finish({required bool enterPortal}) {

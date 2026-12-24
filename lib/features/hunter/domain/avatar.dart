@@ -1,3 +1,11 @@
+enum BodyType {
+  male('Masculino'),
+  female('Feminino');
+
+  const BodyType(this.label);
+  final String label;
+}
+
 enum FaceShape {
   oval('Oval'),
   square('Quadrado'),
@@ -18,6 +26,9 @@ enum HairStyle {
   bob('Chanel'),
   long('Longo'),
   ponytail('Rabo de cavalo'),
+  braid('Trança'),
+  bun('Coque'),
+  wavy('Ondulado'),
   bald('Careca');
 
   const HairStyle(this.label);
@@ -78,6 +89,7 @@ enum Outfit {
 /// Aparência do Caçador. As cores são posições nas paletas abaixo.
 class Avatar {
   const Avatar({
+    this.body = BodyType.male,
     this.face = FaceShape.oval,
     this.skin = 3,
     this.hair = HairStyle.spiky,
@@ -100,6 +112,7 @@ class Avatar {
       _ => 0,
     };
     return Avatar(
+      body: byName(BodyType.values, 'body'),
       face: byName(FaceShape.values, 'face'),
       skin: color('skin', skins),
       hair: byName(HairStyle.values, 'hair'),
@@ -154,6 +167,7 @@ class Avatar {
     0xFFE0405A,
   ];
 
+  final BodyType body;
   final FaceShape face;
   final int skin;
   final HairStyle hair;
@@ -165,7 +179,12 @@ class Avatar {
   final Extra extra;
   final Outfit outfit;
 
+  /// A barba só existe no rosto masculino. A escolha fica guardada para quem
+  /// trocar de corpo e voltar.
+  bool get hasBeard => body == BodyType.male && beard != Beard.none;
+
   Avatar copyWith({
+    BodyType? body,
     FaceShape? face,
     int? skin,
     HairStyle? hair,
@@ -177,6 +196,7 @@ class Avatar {
     Extra? extra,
     Outfit? outfit,
   }) => Avatar(
+    body: body ?? this.body,
     face: face ?? this.face,
     skin: skin ?? this.skin,
     hair: hair ?? this.hair,
@@ -190,6 +210,7 @@ class Avatar {
   );
 
   Map<String, Object?> toJson() => {
+    'body': body.name,
     'face': face.name,
     'skin': skin,
     'hair': hair.name,
@@ -205,6 +226,7 @@ class Avatar {
   @override
   bool operator ==(Object other) =>
       other is Avatar &&
+      other.body == body &&
       other.face == face &&
       other.skin == skin &&
       other.hair == hair &&
@@ -218,6 +240,7 @@ class Avatar {
 
   @override
   int get hashCode => Object.hash(
+    body,
     face,
     skin,
     hair,

@@ -33,6 +33,20 @@ void main() {
     expect(loaded.avatar, hunter.avatar);
   });
 
+  test('o corpo escolhido é salvo e o registro antigo segue masculino', () {
+    const avatar = Avatar(body: BodyType.female, hair: HairStyle.braid);
+    expect(Avatar.fromJson(avatar.toJson()), avatar);
+    expect(Avatar.fromJson(const {'hair': 'bob'}).body, BodyType.male);
+  });
+
+  test('a barba fica guardada, mas não aparece no corpo feminino', () {
+    const avatar = Avatar(beard: Beard.full);
+    final female = avatar.copyWith(body: BodyType.female);
+    expect(avatar.hasBeard, isTrue);
+    expect(female.hasBeard, isFalse);
+    expect(female.copyWith(body: BodyType.male), avatar);
+  });
+
   test('valores estranhos no registro viram valores possíveis', () {
     final hunter = Hunter.fromJson({
       'name': 'Ana',
