@@ -1118,7 +1118,7 @@ void main() {
           home: PositionGuidePage(dungeon: dungeon),
         ),
       );
-      await tester.pumpAndSettle();
+      await advance(tester, 1000);
     }
 
     const bonus = 'Guerreiro: +5% de dano em flexões';
@@ -1484,7 +1484,7 @@ void main() {
     await shot(tester, '2-torre');
 
     await tester.tap(find.text('ENTRAR NO ANDAR 1'));
-    await tester.pumpAndSettle();
+    await advance(tester, 1000);
     await tester.tap(find.text('ESTOU PRONTO'));
     await until(tester, find.textContaining('COMBO x5'));
     await tester.tap(find.text('Sair e salvar'));
@@ -1497,7 +1497,8 @@ void main() {
     await tester.tap(find.text('CONTINUAR'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CONTINUAR NO ANDAR 1'));
-    await tester.pumpAndSettle();
+    // A figura do guia nunca para.
+    await advance(tester, 1000);
     await tester.tap(find.text('ESTOU PRONTO'));
     await until(tester, find.text('ANDAR 1 VENCIDO!'), max: 60);
     await tester.pumpAndSettle();
@@ -1694,7 +1695,7 @@ void main() {
     await tester.pumpAndSettle();
     await shot(tester, 'e3-torre-cripta');
     await tester.tap(find.text('ENTRAR NO ANDAR 1'));
-    await tester.pumpAndSettle();
+    await advance(tester, 1000);
     expect(find.textContaining('o tronco subir'), findsOneWidget);
     await shot(tester, 'e4-guia-abdominal');
   });
@@ -1791,9 +1792,9 @@ void main() {
         home: const PositionGuidePage(demo: true),
       ),
     );
-    await tester.pumpAndSettle();
+    await advance(tester, 1000);
     await tester.tap(find.text('ABDOMINAL'));
-    await tester.pumpAndSettle();
+    await advance(tester, 1000);
     await shot(tester, 'e5-treino-livre');
     expect(find.text('AGACHAMENTO'), findsOneWidget);
     await tester.tap(find.text('ESTOU PRONTO'));
@@ -1847,7 +1848,7 @@ void main() {
         home: const PositionGuidePage(dungeon: Dungeon.covilDoSlime),
       ),
     );
-    await tester.pumpAndSettle();
+    await advance(tester, 1000);
     expect(find.text('A uns 3 metros de distância'), findsOneWidget);
     await shot(tester, 'f2-guia-agachamento');
 

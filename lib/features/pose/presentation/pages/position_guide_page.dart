@@ -168,10 +168,9 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
                             ),
                             Padding(
                               padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: ExerciseFigure(
+                              child: MovingExerciseFigure(
                                 _exercise,
                                 color: _exercise.color,
-                                depth: 0,
                               ),
                             ),
                           ],

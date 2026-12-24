@@ -39,6 +39,70 @@ class ExerciseFigure extends StatelessWidget {
   );
 }
 
+/// A mesma figura repetindo o movimento, com um respiro na posição inicial.
+/// Fica parada nela para quem desligou as animações do aparelho.
+class MovingExerciseFigure extends StatefulWidget {
+  const MovingExerciseFigure(this.exercise, {super.key, required this.color});
+
+  final Exercise exercise;
+  final Color color;
+
+  /// Uma repetição e o respiro.
+  static const cycle = Duration(milliseconds: 2600);
+
+  @override
+  State<MovingExerciseFigure> createState() => _MovingExerciseFigureState();
+}
+
+class _MovingExerciseFigureState extends State<MovingExerciseFigure>
+    with SingleTickerProviderStateMixin {
+  late final _loop = AnimationController(
+    vsync: this,
+    duration: MovingExerciseFigure.cycle,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _loop.value = 0;
+    } else if (!_loop.isAnimating) {
+      _loop.repeat();
+    }
+  }
+
+  @override
+  void didUpdateWidget(MovingExerciseFigure old) {
+    super.didUpdateWidget(old);
+    // O novo exercício começa da posição inicial.
+    if (old.exercise == widget.exercise) return;
+    final moving = _loop.isAnimating;
+    _loop.value = 0;
+    if (moving) _loop.repeat();
+  }
+
+  @override
+  void dispose() {
+    _loop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: AnimatedBuilder(
+      animation: _loop,
+      builder: (_, _) {
+        final move = ((_loop.value - 0.15) / 0.75).clamp(0.0, 1.0);
+        return ExerciseFigure(
+          widget.exercise,
+          color: widget.color,
+          depth: (1 - math.cos(move * 2 * math.pi)) / 2,
+        );
+      },
+    ),
+  );
+}
+
 class _FigurePainter extends CustomPainter {
   const _FigurePainter(this.exercise, this.color, this.depth);
 
