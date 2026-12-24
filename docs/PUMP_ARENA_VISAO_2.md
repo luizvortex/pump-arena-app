@@ -20,7 +20,7 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
 | Parte | Situação |
 |---|---|
 | História, registro, avatar e sorteio de classe | ✅ Pronto; falta testar a leitura do rosto em celular |
-| Câmera e contagem dos três exercícios | ✅ Pronto; **nunca calibrado em celular** |
+| Câmera e contagem dos três exercícios | ✅ Pronto e testado com um corpo simulado em 3D (celular torto, cotovelo aberto, celular lento); **nunca calibrado em celular** |
 | Três dungeons, 15 andares, 76 inimigos | ✅ Pronto; os inimigos atacam quem para |
 | XP, nível, atributos, sequência | ✅ Pronto |
 | Missões, rotina, tarefas, baús e ouro | ✅ Pronto; falta testar os lembretes em celular, e o ouro não compra nada |

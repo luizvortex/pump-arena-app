@@ -17,3 +17,7 @@ double angleAt(Keypoint a, Keypoint b, Keypoint c, double aspectRatio) {
 /// Inclinação da linha [a]-[b]: 0 = deitada, 90 = em pé.
 double inclination(Keypoint a, Keypoint b, double aspectRatio) =>
     atan2((a.y - b.y).abs(), ((a.x - b.x) * aspectRatio).abs()) * 180 / pi;
+
+/// Distância em frações da altura da imagem.
+double distance(Keypoint a, Keypoint b, double aspectRatio) =>
+    Point(a.x * aspectRatio, a.y).distanceTo(Point(b.x * aspectRatio, b.y));

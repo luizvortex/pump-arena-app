@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'arm_reach.dart';
 import 'exercise.dart';
 import 'pose_frame.dart';
 import 'pose_geometry.dart';
@@ -38,14 +39,17 @@ class ExerciseAnalyzer {
   /// Falhas mais curtas que isso não cancelam a repetição em andamento.
   static const lostTolerance = Duration(milliseconds: 1000);
 
-  static const _smoothingWindow = 3;
+  /// Suaviza por tempo, não por quantidade: em celular lento, três imagens
+  /// já apagariam o fundo da repetição.
+  static const _smoothing = Duration(milliseconds: 120);
 
   static const _leftTorso = [BodyPoint.leftShoulder, BodyPoint.leftHip];
   static const _rightTorso = [BodyPoint.rightShoulder, BodyPoint.rightHip];
 
   final Exercise exercise;
   final RepCounter counter;
-  final List<double> _recentAngles = [];
+  final List<({Duration at, double angle})> _recent = [];
+  final _arm = ArmReach();
   Duration? _lastTracked;
 
   ExerciseReading analyze(PoseFrame frame) {
@@ -58,6 +62,14 @@ class ExerciseAnalyzer {
     // De um dos lados o corpo fica encoberto: usa o mais visível.
     final useLeft = left >= right;
     var raw = _angle(frame, useLeft ? exercise.left : exercise.right);
+    // O cotovelo aberto aponta para a câmera e engana o ângulo.
+    if (exercise == Exercise.pushUp) {
+      final [shoulder, elbow, wrist] = [
+        for (final p in useLeft ? exercise.left : exercise.right)
+          frame.points[p]!,
+      ];
+      raw = _arm.elbow(raw, shoulder, elbow, wrist, frame);
+    }
     // Agachar dobra as duas pernas. Com ambas à vista vale a mais esticada,
     // para não contar quem levanta só um joelho.
     if (exercise == Exercise.squat && min(left, right) >= minLikelihood) {
@@ -79,9 +91,10 @@ class ExerciseAnalyzer {
     if (!inPosition) return _lost(frame, PoseStatus.notInPosition);
 
     _lastTracked = frame.timestamp;
-    _recentAngles.add(raw);
-    if (_recentAngles.length > _smoothingWindow) _recentAngles.removeAt(0);
-    final angle = _recentAngles.reduce((a, b) => a + b) / _recentAngles.length;
+    _recent
+      ..removeWhere((r) => frame.timestamp - r.at > _smoothing)
+      ..add((at: frame.timestamp, angle: raw));
+    final angle = _recent.fold(0.0, (sum, r) => sum + r.angle) / _recent.length;
 
     return ExerciseReading(
       PoseStatus.tracking,
@@ -94,7 +107,8 @@ class ExerciseAnalyzer {
     final last = _lastTracked;
     if (last == null || frame.timestamp - last > lostTolerance) {
       counter.interrupt();
-      _recentAngles.clear();
+      _recent.clear();
+      _arm.reset();
     }
     return ExerciseReading(status);
   }

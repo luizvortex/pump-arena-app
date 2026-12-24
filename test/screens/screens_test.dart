@@ -1860,6 +1860,20 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('quadros da simulação', (tester) async {
+    await setScreen(tester, portrait);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = portrait;
+    await tester.pumpWidget(dungeonPage());
+    await loadSprites(tester);
+    for (var i = 0; i < 110; i++) {
+      await advance(tester, 100);
+      await shot(tester, 'simulacao/${'$i'.padLeft(3, '0')}');
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  }, skip: _outputDir.isEmpty);
+
   testWidgets('quadros da abertura', (tester) async {
     await setScreen(tester, portrait);
     tester.view.devicePixelRatio = 1;

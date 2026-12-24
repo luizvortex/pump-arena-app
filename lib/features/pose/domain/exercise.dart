@@ -6,10 +6,15 @@ class RepThresholds {
     required this.bent,
     required this.extended,
     required this.full,
-  });
+    double? power,
+  }) : power = power ?? bent;
 
+  /// Abaixo dele a repetição vale.
   final double bent;
   final double extended;
+
+  /// Onde começa a zona de poder.
+  final double power;
 
   /// Ângulo da amplitude máxima.
   final double full;
@@ -17,7 +22,7 @@ class RepThresholds {
   /// Quanto o movimento entrou na zona de poder: 0 = só o bastante para valer,
   /// 1 = amplitude máxima. É a base para as regras de dano e crítico.
   double amplitude(double angle) =>
-      ((bent - angle) / (bent - full)).clamp(0.0, 1.0);
+      ((power - angle) / (power - full)).clamp(0.0, 1.0);
 }
 
 /// Como o corpo precisa estar para a contagem valer.
@@ -36,7 +41,8 @@ enum Exercise {
     singular: 'flexão',
     plural: 'flexões',
     damage: 3,
-    thresholds: RepThresholds(bent: 90, extended: 160, full: 65),
+    // Há folga: com a câmera e o cotovelo aberto, 90 graus reais medem um pouco mais.
+    thresholds: RepThresholds(bent: 95, extended: 150, power: 90, full: 65),
     posture: Posture.lying,
     // Ângulo do cotovelo.
     left: [BodyPoint.leftShoulder, BodyPoint.leftElbow, BodyPoint.leftWrist],
