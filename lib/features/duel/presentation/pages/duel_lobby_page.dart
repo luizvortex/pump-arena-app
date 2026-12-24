@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../hunter/presentation/widgets/class_emblem.dart';
 import '../../../pose/domain/exercise.dart';
+import '../../../ranked/domain/ranked.dart';
 import '../../domain/duel.dart';
 import '../../domain/duel_gateway.dart';
 import '../widgets/hex_avatar.dart';
@@ -57,7 +58,7 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Ao voltar de um duelo ou do login, os pontos podem ter mudado.
+    // Ao voltar de um duelo ou do login, as runas podem ter mudado.
     final onTop = ModalRoute.isCurrentOf(context) ?? true;
     if (onTop && !_onTop) unawaited(_load());
     _onTop = onTop;
@@ -283,6 +284,8 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
     ];
   }
 
+  bool get _noQuota => _record?.ranked.duelsLeft == 0;
+
   Widget _status() {
     if (widget.online == null) {
       return const _Notice(
@@ -298,14 +301,21 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
         icon: Icons.lock_outline,
         title: DuelError.signedOut.message,
         text:
-            'Seus pontos ficam na conta. '
+            'Suas runas ficam na conta. '
             'O treino com rival simulado não precisa dela.',
       ),
       final error? => _Notice(
         icon: Icons.wifi_off,
-        title: 'Seus pontos não abriram',
+        title: 'Suas runas não abriram',
         text: error.message,
         onRetry: _retry,
+      ),
+      null when _noQuota => _Notice(
+        icon: Icons.nights_stay_outlined,
+        title: _record!.ranked.weekOver
+            ? 'Os duelos desta semana acabaram'
+            : 'Os duelos de hoje acabaram',
+        text: DuelError.quota.message,
       ),
       null => _RecordStrip(_record),
     };
@@ -339,8 +349,14 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
       ),
       const SizedBox(height: 10),
       const _Fact(
+        Icons.auto_awesome_outlined,
+        'Vitória acende ${Ranked.winRunes} runas; derrota apaga '
+        '${Ranked.lossRunes}. Ninguém cai de andar.',
+      ),
+      const SizedBox(height: 10),
+      const _Fact(
         Icons.videocam_off_outlined,
-        'O rival vê seu nome, avatar, classe, pontos e placar. '
+        'O rival vê seu nome, avatar, classe e placar. '
         'Nunca o vídeo.',
       ),
     ];
@@ -353,12 +369,16 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
     void train() => _search(widget.training);
 
     final (label, icon, action) = switch (online) {
-      final online? when !signedOut => (
+      final online? when !signedOut && !_noQuota => (
         'PROCURAR RIVAL',
         Icons.bolt,
         () => _search(online),
       ),
-      _? when signIn != null => ('ENTRAR NA CONTA', Icons.login, signIn),
+      _? when signedOut && signIn != null => (
+        'ENTRAR NA CONTA',
+        Icons.login,
+        signIn,
+      ),
       _ => ('TREINAR COM RIVAL SIMULADO', Icons.smart_toy_outlined, train),
     };
     return Column(
@@ -390,7 +410,7 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
   }
 }
 
-/// Pontos, vitórias, derrotas e empates. Nulo enquanto carrega.
+/// Runas, vitórias, derrotas e empates. Nulo enquanto carrega.
 class _RecordStrip extends StatelessWidget {
   const _RecordStrip(this.record);
 
@@ -400,14 +420,14 @@ class _RecordStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final record = this.record;
     final cells = [
-      (record?.rating, 'pontos', 'pontos', AppColors.ice),
+      (record?.ranked.runes, 'runa', 'runas', AppColors.ice),
       (record?.wins, 'vitória', 'vitórias', AppColors.good),
       (record?.losses, 'derrota', 'derrotas', AppColors.danger),
       (record?.draws, 'empate', 'empates', AppColors.text),
     ];
     final text = Theme.of(context).textTheme;
     return Semantics(
-      label: record == null ? 'Carregando seus pontos' : null,
+      label: record == null ? 'Carregando suas runas' : null,
       child: SurfaceCard(
         padding: const EdgeInsets.fromLTRB(6, 12, 6, 12),
         child: Row(

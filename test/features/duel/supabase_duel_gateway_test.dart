@@ -8,6 +8,7 @@ import 'package:pump_arena/features/duel/domain/duel_gateway.dart';
 import 'package:pump_arena/features/hunter/domain/avatar.dart';
 import 'package:pump_arena/features/hunter/domain/hunter_class.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
+import 'package:pump_arena/features/ranked/domain/ranked.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 typedef Call = ({String function, Map<String, Object?> params});
@@ -69,6 +70,18 @@ Map<String, Object?> settled() => {
   'outcome': 'loss',
   'rating': 984,
   'change': -16,
+  'runes': -20,
+  'stage': null,
+  'ranked': tower,
+};
+
+const tower = <String, Object?>{
+  'runes': 625,
+  'best': 650,
+  'today': 2,
+  'days': 3,
+  'left': 3,
+  'gold': 450,
 };
 
 Matcher failure(DuelError error) =>
@@ -83,8 +96,8 @@ void main() {
   final duel = Duel(
     id: 'd1',
     exercise: Exercise.squat,
-    me: const DuelPlayer(card: card, rating: 1000),
-    rival: const DuelPlayer(card: card, rating: 1000),
+    me: const DuelPlayer(card),
+    rival: const DuelPlayer(card),
     startsAt: serverNow,
   );
 
@@ -108,10 +121,11 @@ void main() {
       'wins': 3,
       'losses': 1,
       'draws': 2,
+      'ranked': tower,
     };
     final record = await gateway.record();
     expect(gateway.training, isFalse);
-    expect(record.rating, 1032);
+    expect((record.ranked.runes, record.ranked.duelsLeft), (625, 3));
     expect((record.wins, record.losses, record.draws), (3, 1, 2));
   });
 
@@ -136,9 +150,7 @@ void main() {
     expect(found!.me.card.name, 'Ana');
     expect(found!.me.card.avatar, card.avatar);
     expect(found!.me.card.hunterClass, HunterClass.monk);
-    expect(found!.me.rating, 1010);
     expect(found!.rival.card.name, 'Bia');
-    expect(found!.rival.rating, 990);
 
     // Já achou: para de perguntar, e sair da tela não desiste do duelo.
     await gateway.leave();
@@ -305,6 +317,7 @@ void main() {
       const AuthException('sessão'): DuelError.signedOut,
       const DuelFailure(DuelError.signedOut): DuelError.signedOut,
       const PostgrestException(message: '', code: 'P0002'): DuelError.unknown,
+      const PostgrestException(message: '', code: 'PA001'): DuelError.quota,
       StateError('?'): DuelError.unknown,
     };
     for (final MapEntry(key: thrown, value: error) in cases.entries) {
@@ -341,9 +354,16 @@ void main() {
     await tester.pump(SupabaseDuelGateway.poll);
     expect(server.calls.last.params, {'id': 'd1', 'reps': 20});
     expect(result!.outcome, DuelOutcome.loss);
-    expect((result!.rating, result!.change), (984, -16));
+    expect((result!.ranked!.runes, result!.change), (625, -20));
+    expect(result!.stage, isNull);
     expect((result!.score.mine, result!.score.rival), (20, 25));
     expect(result!.score.rivalLeft, isTrue);
+  });
+
+  check('diz a etapa alcançada', (tester, gateway) async {
+    server.answers['duel_finish'] = () => {...settled(), 'stage': 5};
+    final result = await gateway.finish(duel, 20);
+    expect(result.stage, Ranked.stages[4]);
   });
 
   check('final desiste sem conexão', (tester, gateway) async {

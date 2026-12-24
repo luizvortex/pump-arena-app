@@ -8,20 +8,16 @@ import '../domain/duel.dart';
 import '../domain/duel_gateway.dart';
 
 /// Duelo de treino: o rival é simulado no aparelho, sem internet, e não vale
-/// pontos.
+/// runas.
 class TrainingDuelGateway implements DuelGateway {
   TrainingDuelGateway({
     Random? random,
     this.now = DateTime.now,
-    this.myRecord = const DuelRecord(),
     this.startDelay = const Duration(seconds: 10),
   }) : _random = random ?? Random();
 
   final Random _random;
   final DateTime Function() now;
-
-  /// O treino não muda o histórico.
-  final DuelRecord myRecord;
 
   /// Tempo para apoiar o celular e entrar em posição.
   final Duration startDelay;
@@ -59,7 +55,7 @@ class TrainingDuelGateway implements DuelGateway {
   bool get training => true;
 
   @override
-  Future<DuelRecord> record() async => myRecord;
+  Future<DuelRecord> record() async => const DuelRecord();
 
   @override
   Future<Duel?> find(Exercise exercise, DuelCard card) {
@@ -71,7 +67,7 @@ class TrainingDuelGateway implements DuelGateway {
       final duel = Duel(
         id: 'treino-${start.microsecondsSinceEpoch}',
         exercise: exercise,
-        me: DuelPlayer(card: card, rating: myRecord.rating),
+        me: DuelPlayer(card),
         rival: _rival(card),
         startsAt: start,
         training: true,
@@ -110,8 +106,6 @@ class TrainingDuelGateway implements DuelGateway {
         < 0 => DuelOutcome.loss,
         _ => DuelOutcome.draw,
       },
-      rating: duel.me.rating,
-      change: 0,
     );
   }
 
@@ -127,7 +121,7 @@ class TrainingDuelGateway implements DuelGateway {
         if (name.toLowerCase() != me.name.toLowerCase()) name,
     ];
     return DuelPlayer(
-      card: DuelCard(
+      DuelCard(
         name: _pick(names),
         avatar: Avatar(
           body: body,
@@ -144,7 +138,6 @@ class TrainingDuelGateway implements DuelGateway {
         ),
         hunterClass: _pick(HunterClass.values),
       ),
-      rating: max(0, myRecord.rating - 80 + _random.nextInt(161)),
     );
   }
 

@@ -101,7 +101,8 @@ class DuelFlow {
         onAgain: () => _replace(
           context,
           DuelSearchPage(
-            gateway: gateway,
+            // Sem cota, o próximo é treino.
+            gateway: result.ranked?.duelsLeft == 0 ? training : gateway,
             training: training,
             exercise: duel.exercise,
             card: _card,

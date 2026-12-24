@@ -20,6 +20,9 @@ class ProgressStore {
   static const _routineKey = 'rotina';
   static const _rankKey = 'rank';
 
+  /// Fica fora da cópia da conta: o valor certo está no servidor.
+  static const _towerGoldKey = 'ouro-torre';
+
   /// Muda a cada gravação, para outras telas se atualizarem.
   static final saves = ValueNotifier(0);
 
@@ -47,6 +50,7 @@ class ProgressStore {
       },
       routine: Routine.fromJson(await _readMap(_routineKey)),
       seenRank: Rank.values.where((r) => r.name == rank).firstOrNull,
+      towerGold: await _prefs.getInt(_towerGoldKey) ?? 0,
     );
   }
 
@@ -109,6 +113,13 @@ class ProgressStore {
   /// O rank já foi mostrado: não mostra de novo.
   Future<void> sawRank(Rank rank) => _enqueue(() async {
     await _prefs.setString(_rankKey, rank.name);
+    saves.value++;
+  });
+
+  /// O total que a torre ranqueada já deu, sempre o do servidor.
+  Future<void> setTowerGold(int gold) => _enqueue(() async {
+    if ((await _prefs.getInt(_towerGoldKey) ?? 0) == gold) return;
+    await _prefs.setInt(_towerGoldKey, gold);
     saves.value++;
   });
 

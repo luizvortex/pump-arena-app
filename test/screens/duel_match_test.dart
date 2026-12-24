@@ -152,7 +152,7 @@ void main() {
       id: 'teste',
       exercise: exercise,
       me: DuelPlayer(
-        card: DuelCard(
+        DuelCard(
           name: name,
           avatar: const Avatar(
             beard: Beard.stubble,
@@ -160,10 +160,9 @@ void main() {
             outfit: Outfit.hoodie,
           ),
         ),
-        rating: 1247,
       ),
       rival: DuelPlayer(
-        card: DuelCard(
+        DuelCard(
           name: rival,
           avatar: const Avatar(
             body: BodyType.female,
@@ -173,7 +172,6 @@ void main() {
             outfit: Outfit.tank,
           ),
         ),
-        rating: 1263,
       ),
       startsAt: now().add(wait),
       training: training,
@@ -323,7 +321,7 @@ void main() {
     await tester.tap(find.text('SAIR'));
     await advance(tester, 400);
     expect(find.textContaining('derrota'), findsNothing);
-    expect(find.textContaining('não perde pontos'), findsOneWidget);
+    expect(find.textContaining('não perde runas'), findsOneWidget);
     await close(tester);
   });
 

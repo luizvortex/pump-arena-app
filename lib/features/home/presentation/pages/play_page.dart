@@ -8,6 +8,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_button.dart';
 import '../../../../core/widgets/game_icons.dart';
 import '../../../../core/widgets/segments.dart';
+import '../../../duel/domain/duel_gateway.dart';
 import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../dungeon/presentation/widgets/daily_portal_card.dart';
 import '../../../hunter/domain/hunter.dart';
@@ -33,6 +34,10 @@ class PlayPage extends StatelessWidget {
     required this.onHunter,
     required this.onMissions,
     required this.onReplayIntro,
+    required this.online,
+    required this.onTowerRetry,
+    this.tower,
+    this.towerError,
     this.onAccount,
   });
 
@@ -54,8 +59,13 @@ class PlayPage extends StatelessWidget {
   /// Nulo enquanto o app não tem servidor.
   final VoidCallback? onAccount;
 
-  /// Até a ranqueada ter servidor, os números são de exemplo.
-  static const Ranked _ranked = Sample.ranked;
+  /// Existe servidor de duelos.
+  final bool online;
+
+  /// A torre ranqueada; nula sem conta ou enquanto não chega.
+  final Ranked? tower;
+  final DuelError? towerError;
+  final VoidCallback onTowerRetry;
 
   void _menu(BuildContext context) => showModalBottomSheet<void>(
     context: context,
@@ -103,7 +113,7 @@ class PlayPage extends StatelessWidget {
         PlayerHeader(
           hunter: hunter,
           progress: progress,
-          shields: rankedMode ? _ranked.shields : null,
+          runes: rankedMode ? tower?.runes : null,
           onTap: onHunter,
         ),
         const SizedBox(height: 12),
@@ -141,7 +151,11 @@ class PlayPage extends StatelessWidget {
         return rankedMode
             ? RankedPanel(
                 frame: frame,
-                ranked: _ranked,
+                ranked: tower,
+                online: online,
+                error: towerError,
+                onRetry: onTowerRetry,
+                onSignIn: onAccount,
                 exercise: exercise,
                 onExercise: onExercise,
                 onDuel: onDuel,

@@ -53,7 +53,7 @@ void main() {
     await tester.tap(find.text('TREINAR COM RIVAL SIMULADO'));
     await until(find.text('DUELAR DE NOVO'));
     await tester.pumpAndSettle();
-    expect(find.text('Treino: não vale pontos'), findsOneWidget);
+    expect(find.text('Treino: não vale runas'), findsOneWidget);
 
     // Outro duelo, sem passar pela escolha.
     await tester.tap(find.text('DUELAR DE NOVO'));

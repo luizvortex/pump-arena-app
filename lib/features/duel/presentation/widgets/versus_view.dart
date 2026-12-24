@@ -176,7 +176,7 @@ class _Name extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              '${player.card.hunterClass.label} · ${player.rating} pontos',
+              player.card.hunterClass.label,
               style: text.labelLarge?.copyWith(
                 fontSize: 15,
                 shadows: const [Shadow(color: Colors.black, blurRadius: 8)],

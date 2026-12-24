@@ -15,6 +15,10 @@ import 'package:pump_arena/features/account/domain/account_gateway.dart';
 import 'package:pump_arena/features/account/domain/save_data.dart';
 import 'package:pump_arena/features/combat/domain/battle_rule.dart';
 import 'package:pump_arena/features/combat/domain/enemy.dart';
+import 'package:pump_arena/features/account/presentation/pages/account_page.dart';
+import 'package:pump_arena/features/duel/data/training_duel_gateway.dart';
+import 'package:pump_arena/features/duel/domain/duel.dart';
+import 'package:pump_arena/features/duel/domain/duel_gateway.dart';
 import 'package:pump_arena/features/duel/presentation/widgets/mode_card.dart';
 import 'package:pump_arena/features/dungeon/data/daily_portal_store.dart';
 import 'package:pump_arena/features/dungeon/data/dungeon_progress_store.dart';
@@ -57,6 +61,7 @@ import 'package:pump_arena/features/reminders/domain/reminder_plan.dart';
 import 'package:pump_arena/features/reminders/domain/reminder_scheduler.dart';
 import 'package:pump_arena/features/rank/domain/rank.dart';
 import 'package:pump_arena/features/rank/presentation/pages/rank_page.dart';
+import 'package:pump_arena/features/ranked/domain/ranked.dart';
 import 'package:pump_arena/main.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -114,6 +119,31 @@ class _Draw implements Random {
   @override
   bool nextBool() => throw UnimplementedError();
 }
+
+/// Servidor de duelos que só sabe da torre.
+class _Tower extends TrainingDuelGateway {
+  _Tower(this.ranked);
+
+  Ranked? ranked;
+  DuelError error = DuelError.signedOut;
+
+  @override
+  bool get training => false;
+
+  @override
+  Future<DuelRecord> record() async => switch (ranked) {
+    final ranked? => DuelRecord(ranked: ranked),
+    null => throw DuelFailure(error),
+  };
+}
+
+const _ranked = Ranked(
+  runes: 655,
+  duelsToday: 2,
+  daysThisWeek: 3,
+  duelsLeft: 3,
+  gold: 450,
+);
 
 class _FakeReminders implements ReminderScheduler {
   bool allowed = true;
@@ -537,7 +567,9 @@ void main() {
         ),
       );
     }
-    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
+    await tester.pumpWidget(
+      PumpArenaApp(reminders: _FakeReminders(), duels: _Tower(_ranked)),
+    );
     await tester.pumpAndSettle();
     // O portal mostra o progresso de verdade.
     expect(find.text('Andar 3 de 5'), findsOneWidget);
@@ -555,7 +587,9 @@ void main() {
     await tester.tap(find.text('RANQUEADA'));
     await tester.pumpAndSettle();
     expect(find.text('ANDAR 4'), findsOneWidget);
-    expect(find.textContaining('Números de exemplo'), findsOneWidget);
+    expect(find.text('655 runas'), findsOneWidget);
+    expect(find.text('Restam 3 de 5 hoje'), findsOneWidget);
+    expect((await ProgressStore().load()).towerGold, 450);
     await shot(tester, 'h1c-ranqueada');
     await tester.tap(find.text('Andares'));
     await tester.pumpAndSettle();
@@ -1462,13 +1496,58 @@ void main() {
     await tester.tap(find.text('Agachamento'));
     await tester.pumpAndSettle();
     expect(find.text('Agachamento'), findsOneWidget);
-    await tester.tap(find.text('BATALHAR'));
+    await tester.tap(find.text('TREINAR'));
     await tester.pumpAndSettle();
     final chosen = tester.widget<ModeCard>(
       find.byWidgetPredicate((w) => w is ModeCard && w.selected),
     );
     expect(chosen.exercise, Exercise.squat);
     expect(find.text('Duelo online ainda não disponível'), findsOneWidget);
+  });
+
+  testWidgets('a torre diz por que as runas não aparecem', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
+    await ProgressStore().setTowerGold(450);
+    final tower = _Tower(null);
+    await tester.pumpWidget(
+      PumpArenaApp(
+        reminders: _FakeReminders(),
+        accounts: FakeAccounts(),
+        duels: tower,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('RANQUEADA'));
+    await tester.pumpAndSettle();
+    // Sem conta: nada de número, nem ouro de outra pessoa.
+    expect(find.text('Runas'), findsOneWidget);
+    expect((await ProgressStore().load()).towerGold, 0);
+    await shot(tester, 'h1f-ranqueada-sem-conta');
+    await tester.tap(find.text('ENTRAR'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AccountPage), findsOneWidget);
+
+    // Ao voltar, já com conta, a torre aparece.
+    tower.ranked = const Ranked(runes: 40, daysThisWeek: 5, duelsLeft: 0);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('40 runas'), findsOneWidget);
+    expect(find.text('A cota da semana acabou'), findsOneWidget);
+
+    // Sem internet, continua o que já se sabia.
+    tower
+      ..ranked = null
+      ..error = DuelError.offline;
+    await tester.tap(find.text('CAMPANHA'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('RANQUEADA'));
+    await tester.pumpAndSettle();
+    expect(find.text('40 runas'), findsOneWidget);
+    tower.ranked = _ranked;
+    await tester.tap(find.textContaining('Tocar para atualizar'));
+    await tester.pumpAndSettle();
+    expect(find.text('655 runas'), findsOneWidget);
   });
 
   testWidgets('um toque pula a abertura', (tester) async {

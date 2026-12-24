@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../features/items/domain/item.dart';
 import '../../features/market/domain/market.dart';
-import '../../features/ranked/domain/ranked.dart';
 import '../theme/app_theme.dart';
 
 /// Números de exemplo das telas que ainda não têm função. Cada parte sai
@@ -98,9 +97,6 @@ abstract final class Sample {
   /// O mercado de teste no dia de [now], mantendo o que já foi negociado.
   static Market marketOn(DateTime now, [Market current = market]) =>
       current.onDay(now, _deals);
-
-  /// Ranqueada de exemplo, até existir servidor.
-  static const ranked = Ranked(shields: 655, duelsToday: 2, daysThisWeek: 3);
 
   static const drop = Item('Lâmina do Goblin', ItemSlot.weapon, Rarity.rare);
 }

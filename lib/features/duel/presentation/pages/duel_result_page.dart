@@ -3,12 +3,15 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/game_icons.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../ranked/domain/ranked.dart';
+import '../../../ranked/presentation/widgets/prize_icon.dart';
 import '../../domain/duel.dart';
 import '../widgets/hex_avatar.dart';
 import '../widgets/versus_bolt.dart';
 
-/// Fim do duelo: quem venceu, por quanto e o que mudou nos pontos.
+/// Fim do duelo: quem venceu, por quanto e o que mudou nas runas.
 class DuelResultPage extends StatelessWidget {
   const DuelResultPage({
     super.key,
@@ -96,7 +99,12 @@ class DuelResultPage extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ElevatedButton(onPressed: onAgain, child: const Text('DUELAR DE NOVO')),
+        ElevatedButton(
+          onPressed: onAgain,
+          child: Text(
+            result.ranked?.duelsLeft == 0 ? 'TREINAR' : 'DUELAR DE NOVO',
+          ),
+        ),
         const SizedBox(height: 4),
         TextButton(onPressed: onClose, child: const Text('Sair')),
       ],
@@ -273,7 +281,7 @@ class _Score extends StatelessWidget {
   }
 }
 
-/// Pontos que contam até o novo total; no treino, só o aviso.
+/// Runas que contam até o novo total; no treino, só o aviso.
 class _Rating extends StatelessWidget {
   const _Rating(this.duel, this.result);
 
@@ -283,27 +291,29 @@ class _Rating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    if (duel.training) {
+    final DuelResult(:ranked, :change, :stage) = result;
+    if (ranked == null) {
       return SurfaceCard(
         child: Text(
-          'Treino: não vale pontos',
+          'Treino: não vale runas',
           textAlign: TextAlign.center,
           style: text.labelLarge?.copyWith(color: AppColors.muted),
         ),
       );
     }
-    final DuelResult(:rating, :change) = result;
     final color = change > 0
         ? AppColors.good
         : change < 0
         ? AppColors.danger
         : AppColors.muted;
-    return SurfaceCard(
+    final runes = SurfaceCard(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       child: MergeSemantics(
         child: Row(
           children: [
-            Expanded(child: Text('Seus pontos', style: text.labelLarge)),
+            const GameIcon(GameSymbol.rune, size: 30),
+            const SizedBox(width: 10),
+            Expanded(child: Text('Suas runas', style: text.labelLarge)),
             TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
               duration: MediaQuery.disableAnimationsOf(context)
@@ -312,7 +322,7 @@ class _Rating extends StatelessWidget {
               // Espera um pouco para a pessoa ver de onde saiu.
               curve: const Interval(0.3, 1, curve: Curves.easeOut),
               builder: (context, t, _) => Text(
-                '${(rating - change * (1 - t)).round()}',
+                '${(ranked.runes - change * (1 - t)).round()}',
                 style: text.displayLarge?.copyWith(fontSize: 36, height: 1.1),
               ),
             ),
@@ -331,6 +341,33 @@ class _Rating extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (stage == null) return runes;
+    return Column(
+      children: [
+        runes,
+        const SizedBox(height: 10),
+        SurfaceCard(
+          border: AppColors.gold,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          child: Row(
+            children: [
+              PrizeIcon(stage.prize, size: 40),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(switch (stage.prize) {
+                  StagePrize.floor when stage.runes == Ranked.top =>
+                    'Você chegou ao topo da torre!',
+                  StagePrize.floor => 'O andar ${ranked.floor} se abriu!',
+                  final prize when prize.kept =>
+                    '${prize.label}: guardado para quando os itens chegarem',
+                  final prize => 'Prêmio da etapa: ${prize.label}',
+                }, style: text.labelLarge?.copyWith(color: AppColors.gold)),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

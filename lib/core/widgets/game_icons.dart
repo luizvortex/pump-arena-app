@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 /// Símbolos do jogo que não existem entre os ícones prontos.
-enum GameSymbol { swords, chest, shield, portal, clan }
+enum GameSymbol { swords, chest, rune, portal, clan }
 
 class GameIcon extends StatelessWidget {
   const GameIcon(this.symbol, {super.key, this.size = 28, this.color});
@@ -66,28 +66,32 @@ class _SymbolPainter extends CustomPainter {
           (19, 27),
         ], AppColors.text);
         fill([(23, 21), (25, 21), (25, 26), (23, 26)], AppColors.ink);
-      case GameSymbol.shield:
-        final body = Path()
-          ..moveTo(24, 3)
-          ..lineTo(42, 9)
-          ..lineTo(42, 23)
-          ..cubicTo(42, 35, 34, 42, 24, 46)
-          ..cubicTo(14, 42, 6, 35, 6, 23)
-          ..lineTo(6, 9)
-          ..close();
-        canvas
-          ..drawPath(body, Paint()..color = color ?? AppColors.ice)
-          ..save()
-          ..clipPath(body)
-          ..drawRect(
-            const Rect.fromLTRB(0, 0, 24, 48),
-            Paint()..color = const Color(0x8CFFFFFF),
-          )
-          ..restore();
+      case GameSymbol.rune:
+        // Pedra talhada, com o sinal aceso por dentro.
+        final stone = color ?? AppColors.ice;
         fill([
-          (24, 11), (27, 15), (27, 27), (31, 27), (31, 30), (26, 30), //
-          (26, 37), (22, 37), (22, 30), (17, 30), (17, 27), (21, 27), (21, 15),
-        ], AppColors.ink);
+          (24, 2), (38, 9), (42, 27), (34, 43), (18, 46), (7, 36), (8, 13), //
+        ], stone);
+        fill([
+          (24, 2), (24, 45), (18, 46), (7, 36), (8, 13), //
+        ], Color.lerp(stone, Colors.white, 0.45)!);
+        final mark = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4
+          ..strokeCap = StrokeCap.square
+          ..strokeJoin = StrokeJoin.miter
+          ..color = AppColors.ink;
+        canvas
+          ..drawLine(const Offset(19, 12), const Offset(19, 37), mark)
+          ..drawPath(
+            Path()..addPolygon(const [
+              Offset(19, 13),
+              Offset(31, 20),
+              Offset(19, 27),
+              Offset(31, 35),
+            ], false),
+            mark,
+          );
       case GameSymbol.portal:
         const area = Rect.fromLTRB(12, 5, 36, 43);
         canvas

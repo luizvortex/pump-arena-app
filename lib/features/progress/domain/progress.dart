@@ -26,6 +26,7 @@ class Progress {
     this.days = const {},
     this.routine = const Routine(),
     this.seenRank,
+    this.towerGold = 0,
   });
 
   static const xpPerRep = 2;
@@ -68,6 +69,9 @@ class Progress {
   /// O maior rank que já foi mostrado; nulo antes da revelação.
   final Rank? seenRank;
 
+  /// Ouro das etapas da torre ranqueada, como o servidor informou.
+  final int towerGold;
+
   Progress _with({
     List<Workout>? workouts,
     Map<Attribute, int>? spent,
@@ -78,6 +82,7 @@ class Progress {
     days: days ?? this.days,
     routine: routine,
     seenRank: seenRank,
+    towerGold: towerGold,
   );
 
   int get xp => _trainingXp + min(_routineXp, _routineLimit);
@@ -99,6 +104,7 @@ class Progress {
   int get _routineLimit => _freeRoutineXp + routinePerTraining * _trainingXp;
 
   int get gold =>
+      towerGold +
       workouts
           .where((w) => w.floorCredited)
           .fold<int>(

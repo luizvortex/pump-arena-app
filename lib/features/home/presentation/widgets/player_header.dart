@@ -9,20 +9,20 @@ import '../../../hunter/presentation/widgets/avatar_view.dart';
 import '../../../progress/domain/progress.dart';
 import 'tab_scaffold.dart';
 
-/// Quem joga: rosto, nível, ouro e, na ranqueada, escudos.
+/// Quem joga: rosto, nível, ouro e, na ranqueada, runas.
 class PlayerHeader extends StatelessWidget {
   const PlayerHeader({
     super.key,
     required this.hunter,
     required this.progress,
     required this.onTap,
-    this.shields,
+    this.runes,
   });
 
   final Hunter hunter;
   final Progress progress;
   final VoidCallback onTap;
-  final int? shields;
+  final int? runes;
 
   @override
   Widget build(BuildContext context) {
@@ -76,9 +76,9 @@ class PlayerHeader extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           _Chip(child: GoldAmount(progress.gold)),
-          if (shields case final shields?) ...[
+          if (runes case final runes?) ...[
             const SizedBox(width: 6),
-            _Chip(child: ShieldAmount(shields)),
+            _Chip(child: RuneAmount(runes)),
           ],
         ],
       ),
@@ -103,23 +103,23 @@ class _Chip extends StatelessWidget {
   );
 }
 
-/// Escudo e quantidade.
-class ShieldAmount extends StatelessWidget {
-  const ShieldAmount(this.shields, {super.key});
+/// Runa e quantidade.
+class RuneAmount extends StatelessWidget {
+  const RuneAmount(this.runes, {super.key});
 
-  final int shields;
+  final int runes;
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '$shields escudos',
+    label: '$runes runas',
     excludeSemantics: true,
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const GameIcon(GameSymbol.shield, size: 19),
+        const GameIcon(GameSymbol.rune, size: 19),
         const SizedBox(width: 5),
         Text(
-          '$shields',
+          '$runes',
           style: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 14),
         ),
       ],

@@ -28,6 +28,6 @@ class PrizeIcon extends StatelessWidget {
       size: size,
       color: const Color(0xFFB87BFF),
     ),
-    StagePrize.floor => GameIcon(GameSymbol.shield, size: size),
+    StagePrize.floor => GameIcon(GameSymbol.rune, size: size),
   };
 }

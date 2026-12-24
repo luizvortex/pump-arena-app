@@ -25,7 +25,7 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
 | XP, nível, atributos, sequência | ✅ Pronto |
 | Missões, rotina, tarefas, baús e ouro | ✅ Pronto; falta testar os lembretes em celular, e o ouro não compra nada |
 | Alimentação com foto do prato | ✅ Pronto; falta testar com comida de verdade |
-| Campanha e Ranqueada na mesma tela | ✅ Campanha funciona; a Ranqueada tem telas e regras, com números de exemplo até existir servidor |
+| Campanha e Ranqueada na mesma tela | ✅ Campanha funciona; a Ranqueada tem o servidor ligado; falta o e-mail de entrada e o teste entre dois celulares |
 | Mercado | Loja do dia, visuais, comprar, anunciar e vender funcionam, com ouro e itens de teste; falta a conta para ligar os jogadores |
 | Itens e forja | Só o desenho das telas, com itens de exemplo |
 | Rank, de E a S, revelado pelas missões iniciais | ✅ Pronto |
@@ -437,7 +437,7 @@ informada, fica para depois 💡.
   itens seguirão o mesmo limite. Depois, só diversão.
 - Aviso para parar em caso de dor ou tontura ✅. Perguntas de saúde antes do primeiro treino:
   ainda não existem.
-- Ranqueada: 5 duelos por dia valendo escudos, em até 5 dias por semana 💡 (seção 11.3).
+- Ranqueada: 5 duelos por dia valendo runas, em até 5 dias por semana 💡 (seção 11.3).
 - O app não é orientação médica nem nutricional, e isso fica escrito nele.
 
 ---
@@ -799,7 +799,7 @@ Sono, alimentação e exercício são tratados como **dados de saúde**, sensív
 - Dados de saúde não são vendidos, não alimentam anúncio e não aparecem para outros.
 - Botões para copiar tudo e apagar a conta.
 
-**Como a conta funciona** (código pronto, servidor por ligar):
+**Como a conta funciona** (servidor ligado; falta o envio dos e-mails):
 
 - Entra-se com um código de 6 números por e-mail, sem senha. A conta é opcional.
 - O aparelho manda: o jogo segue sem internet e a cópia sobe depois.
@@ -844,7 +844,7 @@ jogos de arena; o visual é o nosso. A coluna da direita diz o que ainda é **ex
 |---|---|---|
 | **Mercado** | Loja do dia, compra entre Caçadores e venda, com o mercador na barraca | Itens e ouro são de teste |
 | **Caçador** 🎯 | Corpo inteiro com o equipamento dos lados e a força de luta em cima; embaixo, Atributos (onde se distribuem os pontos), Mochila, Forja e Treinos | Itens da mochila e do corpo; a forja está "Em breve" |
-| **Jogar** 🎯 | Abre o app. No alto, a troca entre **Campanha** (portais, andares e treino livre) e **Ranqueada** (torre, escudos, etapas e duelo); dos lados, o portal do dia e o baú do dia | Escudos, andar, cota e prêmios da Ranqueada; a classificação |
+| **Jogar** 🎯 | Abre o app. No alto, a troca entre **Campanha** (portais, andares e treino livre) e **Ranqueada** (torre, runas, etapas e duelo); dos lados, o portal do dia e o baú do dia | A classificação |
 | **Missões** | Baú do dia, treino, rotina, tarefas pessoais, semana e sequência | Nada: funciona |
 | **Clã** | "Em breve" 🎯 | Tudo |
 
@@ -910,7 +910,7 @@ Cada etapa termina com algo que dá para usar e com imagens para você validar.
 | **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Só as telas; precisa da conta |
 | **5. Forja e classes** | Forja e melhoria | Depois da etapa 4 |
 | **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Tela e regras prontas; o resto depois das etapas 4 e 5 |
-| **7. Comunidade** | Duelo ao vivo (adiantado), amigos, guildas, temporadas (o portal do dia já está pronto) | Duelo pronto, falta o servidor; o resto depois da etapa 6 |
+| **7. Comunidade** | Duelo ao vivo (adiantado), amigos, guildas, temporadas (o portal do dia já está pronto) | Duelo e ranqueada com servidor, falta testar em celular; o resto depois da etapa 6 |
 | **8. Dinheiro real** ⚖️ | Site, identidade, pagamento | Sinal verde da seção 7.3 |
 
 **Primeira versão para publicar:** etapas 1 a 4. Já entrega a promessa (rotina que vira
@@ -932,29 +932,32 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 - Escolhe-se o exercício (flexão, abdominal ou agachamento); a fila é separada por exercício e
   procura quem tem pontos parecidos.
 - 60 segundos. Quem fizer mais repetições vence; repetições iguais são empate.
-- Todos começam com 1000 pontos. Vencer alguém mais forte vale mais; perder tira na mesma medida.
-- O rival vê nome, avatar, classe, pontos e placar. **O vídeo nunca sai do celular.**
-- Sair no meio conta o que já foi feito. O treino com rival simulado não vale pontos.
+- Todos começam com 1000 pontos, que não aparecem no app. Vencer alguém mais forte vale mais; perder tira na mesma medida.
+- O rival vê nome, avatar, classe e placar. **O vídeo nunca sai do celular.**
+- Sair no meio conta o que já foi feito. O treino com rival simulado não vale runas.
 - O servidor recusa totais impossíveis e repetições fora do tempo. Ainda dá para enganar a câmera
   ou combinar resultados entre duas contas: resolver antes de haver prêmio por posição.
 - Depois: amigos, desafio direto e clãs.
 
 # 11.3 Torre ranqueada 🎯
 
-A mesma torre da história, agora contra outros Caçadores. Telas e regras prontas
-(`ranked.dart`); **falta o servidor**, então os números na tela são de exemplo.
+A mesma torre da história, agora contra outros Caçadores. Quem calcula tudo é o
+servidor (`supabase/migrations`, `ranqueada`); o app só mostra.
 
-- **10 andares** por enquanto. Sobe-se com **escudos**, que são separados do rank E a S.
-- Cada andar tem 200 escudos, em **5 etapas** de 40 💡, cada uma com um prêmio. A quinta abre o
+- **10 andares** por enquanto. Sobe-se com **runas**, separadas do rank E a S. As portas da
+  torre são seladas: vencer acende runas, perder apaga algumas, e com 200 a porta seguinte abre.
+- Cada andar tem 200 runas, em **5 etapas** de 40 💡, cada uma com um prêmio. A quinta abre o
   próximo andar. O que há nos andares não é mostrado.
+- **Prêmios:** 50 de ouro na etapa 1 e 100 na 4, já no saldo. Os baús das etapas 2 e 3 ficam
+  guardados até existirem itens de verdade.
 - Vitória: +30. Derrota: -20, sem nunca cair de andar nem perder prêmio recebido. Empate: 0 💡.
 - **Itens e atributos não contam** 🎯: vale só a repetição.
-- **Cota de saúde** 💡: 5 duelos por dia valendo escudos, em até 5 dias por semana. Depois, só
+- **Cota de saúde** 💡: 5 duelos por dia valendo runas, em até 5 dias por semana. Depois, só
   treino. Foi preferida a abrir dia sim, dia não, que esvazia a fila e pune quem só pode
   treinar em certos dias. Falta o dono do produto confirmar os números.
-- O servidor dos duelos hoje usa pontos que começam em 1000 (seção 11.2). Eles podem seguir
-  escondidos, para achar rivais parecidos; escudos, cota e prêmios precisam de uma migração
-  nova, e quem calcula é o servidor, nunca o aplicativo.
+- O dia vira à meia-noite de Brasília e a semana, na segunda. A cota é gasta quando o rival é
+  combinado, então sair no meio também conta.
+- Os pontos que começam em 1000 (seção 11.2) seguem escondidos, só para achar rivais parecidos.
 - Depois: classificação e temporadas.
 
 ---

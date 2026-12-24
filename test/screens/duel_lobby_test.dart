@@ -17,6 +17,7 @@ import 'package:pump_arena/features/duel/presentation/widgets/versus_view.dart';
 import 'package:pump_arena/features/hunter/domain/avatar.dart';
 import 'package:pump_arena/features/hunter/domain/hunter_class.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
+import 'package:pump_arena/features/ranked/domain/ranked.dart';
 
 /// Para salvar as telas em imagem:
 /// flutter test --dart-define=SCREENSHOTS=/pasta test/screens
@@ -45,8 +46,8 @@ Duel _duel({
 }) => Duel(
   id: 'd1',
   exercise: exercise,
-  me: const DuelPlayer(card: _me, rating: 1016),
-  rival: const DuelPlayer(card: _rival, rating: 1043),
+  me: const DuelPlayer(_me),
+  rival: const DuelPlayer(_rival),
   startsAt: DateTime.now().add(startsIn),
   training: training,
 );
@@ -59,7 +60,7 @@ class _Gateway implements DuelGateway {
   final bool training;
   DuelError? recordError;
   DuelRecord result = const DuelRecord(
-    rating: 1016,
+    ranked: Ranked(runes: 655, duelsToday: 2, daysThisWeek: 3, duelsLeft: 3),
     wins: 12,
     losses: 8,
     draws: 1,
@@ -268,10 +269,10 @@ void main() {
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await advance(tester, 500);
     expect(searchButton, findsOneWidget);
-    expect(find.text('1016'), findsOneWidget);
+    expect(find.text('655'), findsOneWidget);
   });
 
-  testWidgets('enquanto os pontos carregam, já dá para buscar', (tester) async {
+  testWidgets('enquanto as runas carregam, já dá para buscar', (tester) async {
     await setScreen(tester);
     final online = _Gateway()..recordGate = Completer();
     await openLobby(tester, online: online);
@@ -280,10 +281,10 @@ void main() {
     online.recordGate!.complete();
     await advance(tester, 100);
     expect(find.text('...'), findsNothing);
-    expect(find.text('1016'), findsOneWidget);
+    expect(find.text('655'), findsOneWidget);
   });
 
-  testWidgets('pontos sem internet: avisa, tenta de novo e deixa buscar', (
+  testWidgets('runas sem internet: avisa, tenta de novo e deixa buscar', (
     tester,
   ) async {
     await setScreen(tester);
@@ -291,12 +292,23 @@ void main() {
     await openLobby(tester, online: online);
     expect(find.text(DuelError.offline.message), findsOneWidget);
     expect(searchButton, findsOneWidget);
-    await shot(tester, 'd03-pontos-falharam');
+    await shot(tester, 'd03-runas-falharam');
     online.recordError = null;
     await tester.tap(find.text('Tentar de novo'));
     await advance(tester, 100);
     expect(find.text('vitórias'), findsOneWidget);
     expect(find.text('empate'), findsOneWidget);
+  });
+
+  testWidgets('sem cota, sobra o treino', (tester) async {
+    await setScreen(tester);
+    final online = _Gateway()
+      ..result = const DuelRecord(ranked: Ranked(duelsToday: 5, duelsLeft: 0));
+    await openLobby(tester, online: online);
+    expect(find.text('Os duelos de hoje acabaram'), findsOneWidget);
+    expect(searchButton, findsNothing);
+    expect(find.text('TREINAR COM RIVAL SIMULADO'), findsOneWidget);
+    await shot(tester, 'd06-sem-cota');
   });
 
   testWidgets('escolhe o exercício, busca e cancela', (tester) async {
@@ -427,7 +439,7 @@ void main() {
     expect(matches, hasLength(1));
     expect(online.leaves, 0);
 
-    // De volta ao lobby, os pontos são lidos de novo.
+    // De volta ao lobby, as runas são lidas de novo.
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await advance(tester, 600);
     expect(online.records, before + 1);
@@ -451,6 +463,8 @@ void main() {
       DuelScore score,
       DuelOutcome outcome, {
       int change = 0,
+      int left = 3,
+      Stage? stage,
       bool training = false,
       VoidCallback? onAgain,
       VoidCallback? onClose,
@@ -462,8 +476,11 @@ void main() {
             result: DuelResult(
               score: score,
               outcome: outcome,
-              rating: 1016 + change,
               change: change,
+              stage: stage,
+              ranked: training
+                  ? null
+                  : Ranked(runes: 655 + change, duelsLeft: left),
             ),
             onAgain: onAgain ?? () {},
             onClose: onClose ?? () {},
@@ -480,13 +497,13 @@ void main() {
         tester,
         const DuelScore(mine: 27, rival: 22),
         DuelOutcome.win,
-        change: 16,
+        change: 30,
         onAgain: () => again++,
         onClose: () => closed++,
       );
       expect(find.text('VITÓRIA'), findsOneWidget);
-      expect(find.text('+16'), findsOneWidget);
-      expect(find.text('1032'), findsOneWidget);
+      expect(find.text('+30'), findsOneWidget);
+      expect(find.text('685'), findsOneWidget);
       expect(find.textContaining('5\u00A0flexões a mais'), findsOneWidget);
       await shot(tester, 'd10-vitoria');
       await tester.tap(find.text('DUELAR DE NOVO'));
@@ -500,11 +517,11 @@ void main() {
         tester,
         const DuelScore(mine: 19, rival: 22),
         DuelOutcome.loss,
-        change: -16,
+        change: -20,
       );
       expect(find.text('DERROTA'), findsOneWidget);
-      expect(find.text('-16'), findsOneWidget);
-      expect(find.text('1000'), findsOneWidget);
+      expect(find.text('-20'), findsOneWidget);
+      expect(find.text('635'), findsOneWidget);
       expect(find.textContaining('número a bater'), findsOneWidget);
       await shot(tester, 'd11-derrota');
     });
@@ -521,7 +538,23 @@ void main() {
       await shot(tester, 'd12-empate');
     });
 
-    testWidgets('treino não vale pontos', (tester) async {
+    testWidgets('etapa nova e fim da cota', (tester) async {
+      await setScreen(tester);
+      await open(
+        tester,
+        const DuelScore(mine: 27, rival: 22),
+        DuelOutcome.win,
+        change: 30,
+        left: 0,
+        stage: Ranked.stages[16],
+      );
+      expect(find.textContaining('Baú de etapa'), findsOneWidget);
+      expect(find.text('DUELAR DE NOVO'), findsNothing);
+      expect(find.text('TREINAR'), findsOneWidget);
+      await shot(tester, 'd14-etapa');
+    });
+
+    testWidgets('treino não vale runas', (tester) async {
       await setScreen(tester);
       await open(
         tester,
@@ -529,8 +562,8 @@ void main() {
         DuelOutcome.win,
         training: true,
       );
-      expect(find.text('Treino: não vale pontos'), findsOneWidget);
-      expect(find.text('Seus pontos'), findsNothing);
+      expect(find.text('Treino: não vale runas'), findsOneWidget);
+      expect(find.text('Suas runas'), findsNothing);
       await shot(tester, 'd13-treino');
     });
 
@@ -540,7 +573,7 @@ void main() {
         tester,
         const DuelScore(mine: 3, rival: 5, rivalLeft: true),
         DuelOutcome.win,
-        change: 16,
+        change: 30,
       );
       expect(find.textContaining('saiu antes do fim'), findsOneWidget);
     });
@@ -583,8 +616,8 @@ void main() {
             result: const DuelResult(
               score: DuelScore(mine: 19, rival: 22),
               outcome: DuelOutcome.loss,
-              rating: 1000,
-              change: -16,
+              change: -20,
+              ranked: Ranked(runes: 635),
             ),
             onAgain: () {},
             onClose: () {},
@@ -592,7 +625,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('1000'), findsOneWidget);
+      expect(find.text('635'), findsOneWidget);
       await shot(tester, 't-$name-6-resultado');
     });
   }

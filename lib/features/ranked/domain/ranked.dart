@@ -1,7 +1,5 @@
 import 'dart:math';
 
-import '../../duel/domain/duel.dart';
-
 /// Prêmio de uma etapa.
 enum StagePrize {
   coins('50 de ouro'),
@@ -15,29 +13,47 @@ enum StagePrize {
   const StagePrize(this.label);
 
   final String label;
+
+  /// Baús ficam guardados até existirem itens de verdade.
+  bool get kept => this == chest || this == bigChest;
 }
 
 /// Um degrau da torre ranqueada.
-typedef Stage = ({int shields, StagePrize prize});
+typedef Stage = ({int runes, StagePrize prize});
 
-/// A torre contra outros Caçadores: escudos sobem etapas e andares. Itens e
-/// atributos não contam. Os valores de equilíbrio ficam aqui.
+/// A torre contra outros Caçadores. As portas são seladas: vencer acende runas,
+/// perder apaga algumas, e elas abrem etapas e andares. Itens e atributos não
+/// contam.
+///
+/// Quem calcula é o servidor (supabase/migrations, ranqueada); os valores
+/// daqui servem para mostrar e precisam ser os mesmos de lá.
 class Ranked {
   const Ranked({
-    this.shields = 0,
+    this.runes = 0,
     int? best,
     this.duelsToday = 0,
     this.daysThisWeek = 0,
-  }) : best = best ?? shields;
+    this.duelsLeft = duelsPerDay,
+    this.gold = 0,
+  }) : best = best ?? runes;
+
+  factory Ranked.fromJson(Map<String, Object?> json) => Ranked(
+    runes: json['runes'] as int,
+    best: json['best'] as int,
+    duelsToday: json['today'] as int,
+    daysThisWeek: json['days'] as int,
+    duelsLeft: json['left'] as int,
+    gold: json['gold'] as int,
+  );
 
   static const floors = 10;
   static const stagesPerFloor = 5;
-  static const shieldsPerStage = 40;
-  static const shieldsPerFloor = shieldsPerStage * stagesPerFloor;
-  static const top = shieldsPerFloor * floors;
+  static const runesPerStage = 40;
+  static const runesPerFloor = runesPerStage * stagesPerFloor;
+  static const top = runesPerFloor * floors;
 
-  static const winShields = 30;
-  static const lossShields = 20;
+  static const winRunes = 30;
+  static const lossRunes = 20;
 
   /// Limites de saúde: além disso, os duelos são só treino.
   static const duelsPerDay = 5;
@@ -47,12 +63,12 @@ class Ranked {
   static final List<Stage> stages = [
     for (var i = 0; i < floors * stagesPerFloor; i++)
       (
-        shields: (i + 1) * shieldsPerStage,
+        runes: (i + 1) * runesPerStage,
         prize: StagePrize.values[i % stagesPerFloor],
       ),
   ];
 
-  final int shields;
+  final int runes;
 
   /// Maior marca já alcançada: prêmio recebido não volta atrás.
   final int best;
@@ -61,39 +77,28 @@ class Ranked {
   /// Dias da semana em que já houve duelo valendo, contando hoje.
   final int daysThisWeek;
 
-  int get floor => min(floors, shields ~/ shieldsPerFloor + 1);
+  /// Quantos ainda valem hoje.
+  final int duelsLeft;
 
-  int get _base => (floor - 1) * shieldsPerFloor;
+  /// Todo o ouro que as etapas já deram.
+  final int gold;
+
+  /// Acabou a semana, e não só o dia.
+  bool get weekOver =>
+      duelsLeft == 0 && duelsToday == 0 && daysThisWeek >= daysPerWeek;
+
+  int get floor => min(floors, runes ~/ runesPerFloor + 1);
+
+  int get _base => (floor - 1) * runesPerFloor;
 
   /// Etapa atual dentro do andar, a partir de 1.
-  int get stage =>
-      min(stagesPerFloor, (shields - _base) ~/ shieldsPerStage + 1);
+  int get stage => min(stagesPerFloor, (runes - _base) ~/ runesPerStage + 1);
 
   /// Quanto do andar já foi subido, de 0 a 1.
-  double get climbed => (shields - _base) / shieldsPerFloor;
+  double get climbed => (runes - _base) / runesPerFloor;
 
   /// O próximo degrau ainda não alcançado; nulo no topo.
-  Stage? get next => stages.where((s) => s.shields > best).firstOrNull;
+  Stage? get next => stages.where((s) => s.runes > best).firstOrNull;
 
-  bool received(Stage stage) => best >= stage.shields;
-
-  int get duelsLeft => duelsToday == 0 && daysThisWeek >= daysPerWeek
-      ? 0
-      : max(0, duelsPerDay - duelsToday);
-
-  /// Depois de um duelo valendo. Quem perde nunca cai de andar.
-  Ranked after(DuelOutcome outcome) {
-    if (duelsLeft == 0) return this;
-    final now = switch (outcome) {
-      DuelOutcome.win => min(top, shields + winShields),
-      DuelOutcome.loss => max(_base, shields - lossShields),
-      DuelOutcome.draw => shields,
-    };
-    return Ranked(
-      shields: now,
-      best: max(best, now),
-      duelsToday: duelsToday + 1,
-      daysThisWeek: duelsToday == 0 ? daysThisWeek + 1 : daysThisWeek,
-    );
-  }
+  bool received(Stage stage) => best >= stage.runes;
 }

@@ -22,6 +22,7 @@ import '../../../progress/data/progress_store.dart';
 import '../../../progress/domain/progress.dart';
 import '../../../progress/presentation/widgets/change_dialog.dart';
 import '../../../rank/presentation/pages/rank_page.dart';
+import '../../../ranked/domain/ranked.dart';
 import '../../../reminders/domain/reminder_plan.dart';
 import '../../../reminders/domain/reminder_scheduler.dart';
 import '../widgets/main_menu.dart';
@@ -60,6 +61,13 @@ class _HomePageState extends State<HomePage> {
 
   /// Jogar abre na campanha.
   bool _ranked = false;
+
+  /// A torre como o servidor informou; nula enquanto não chega.
+  Ranked? _tower;
+  DuelError? _towerError;
+
+  /// Só a resposta do último pedido vale.
+  int _towerRequest = 0;
   late Exercise _exercise = widget.hunter.hunterClass.specialty;
   late final AppLifecycleListener _lifecycle;
 
@@ -92,6 +100,8 @@ class _HomePageState extends State<HomePage> {
     // Ao voltar de um treino ou da alimentação.
     if (_onTop) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _showRank());
+      // Um duelo ou a entrada na conta pode ter mudado as runas.
+      if (_ranked) unawaited(_loadTower());
     }
   }
 
@@ -144,6 +154,36 @@ class _HomePageState extends State<HomePage> {
     setState(() => _progress = progress);
     _remind();
     unawaited(_showRank());
+  }
+
+  Future<void> _loadTower() async {
+    final duels = widget.duels;
+    if (duels == null) return;
+    final request = ++_towerRequest;
+    Ranked? tower;
+    DuelError? error;
+    try {
+      tower = (await duels.record()).ranked;
+    } on DuelFailure catch (failure) {
+      error = failure.error;
+    } on Object catch (failure) {
+      debugPrint('Torre ranqueada não lida: $failure');
+      error = DuelError.unknown;
+    }
+    if (!mounted || request != _towerRequest) return;
+    setState(() {
+      // Sem internet, continua valendo o que já se sabia.
+      if (tower != null || error == DuelError.signedOut) _tower = tower;
+      _towerError = error;
+    });
+    if (tower != null || error == DuelError.signedOut) {
+      await _store.setTowerGold(tower?.gold ?? 0);
+    }
+  }
+
+  void _setMode({required bool ranked}) {
+    setState(() => _ranked = ranked);
+    if (ranked) unawaited(_loadTower());
   }
 
   /// Refaz os avisos: o que já foi cumprido sai do plano.
@@ -209,7 +249,11 @@ class _HomePageState extends State<HomePage> {
           hunter: widget.hunter,
           progress: _progress,
           rankedMode: _ranked,
-          onMode: (ranked) => setState(() => _ranked = ranked),
+          onMode: (ranked) => _setMode(ranked: ranked),
+          tower: _tower,
+          towerError: _towerError,
+          online: widget.duels != null,
+          onTowerRetry: () => unawaited(_loadTower()),
           exercise: _exercise,
           onExercise: (exercise) => setState(() => _exercise = exercise),
           onDuel: _openDuel,

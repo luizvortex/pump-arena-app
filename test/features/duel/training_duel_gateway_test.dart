@@ -10,11 +10,7 @@ void main() {
   const card = DuelCard(name: 'Luiz');
 
   TrainingDuelGateway gateway(WidgetTester tester, int seed) =>
-      TrainingDuelGateway(
-        random: Random(seed),
-        now: tester.binding.clock.now,
-        myRecord: const DuelRecord(rating: 1200),
-      );
+      TrainingDuelGateway(random: Random(seed), now: tester.binding.clock.now);
 
   Future<Duel> find(
     WidgetTester tester,
@@ -29,15 +25,13 @@ void main() {
     return duel!;
   }
 
-  testWidgets('acha rivais variados e próximos do meu nível', (tester) async {
+  testWidgets('acha rivais variados', (tester) async {
     final bodies = <BodyType>{};
     final names = <String>{};
     for (var seed = 0; seed < 20; seed++) {
       final duel = await find(tester, gateway(tester, seed));
       expect(duel.training, isTrue);
       expect(duel.me.card.name, 'Luiz');
-      expect(duel.me.rating, 1200);
-      expect(duel.rival.rating, inInclusiveRange(1120, 1280));
       expect(duel.startsAt.isAfter(tester.binding.clock.now()), isTrue);
       bodies.add(duel.rival.card.avatar.body);
       names.add(duel.rival.card.name);
@@ -93,7 +87,7 @@ void main() {
     }
   });
 
-  testWidgets('resultado não mexe nos pontos', (tester) async {
+  testWidgets('resultado não mexe nas runas', (tester) async {
     final training = gateway(tester, 3);
     final duel = await find(tester, training);
     final rival = (await training.finish(duel, 0)).score.rival;
@@ -105,7 +99,7 @@ void main() {
       final result = await training.finish(duel, reps);
       expect(result.outcome, outcome);
       expect(result.change, 0);
-      expect(result.rating, 1200);
+      expect(result.ranked, isNull);
     }
   });
 }

@@ -171,7 +171,7 @@ class _Player extends StatelessWidget {
           style: style?.copyWith(fontSize: 14, height: 1.2),
         ),
         Text(
-          left ? 'SAIU' : '${player.rating} pts',
+          left ? 'SAIU' : player.card.hunterClass.label,
           maxLines: 1,
           style: style?.copyWith(
             fontSize: 12,

@@ -287,8 +287,8 @@ class _DuelSearchPageState extends State<DuelSearchPage> {
       ),
     ),
     const SizedBox(height: 24),
-    // Sem conta, tentar de novo não adianta: a tela anterior oferece entrar.
-    if (error == DuelError.signedOut)
+    // Sem conta ou sem cota, tentar de novo não adianta.
+    if (error == DuelError.signedOut || error == DuelError.quota)
       ElevatedButton(onPressed: _cancel, child: const Text('VOLTAR'))
     else ...[
       ElevatedButton(onPressed: _retry, child: const Text('TENTAR DE NOVO')),

@@ -52,8 +52,7 @@ class _Gateway implements DuelGateway {
     return DuelResult(
       score: DuelScore(mine: reps, rival: 9),
       outcome: DuelOutcome.win,
-      rating: 1016,
-      change: 16,
+      change: 30,
     );
   }
 }
@@ -70,7 +69,7 @@ void main() {
   }) async {
     gateway = _Gateway();
     workout = WorkoutCubit(SimulatedPoseSource());
-    const player = DuelPlayer(card: DuelCard(name: 'A'), rating: 1000);
+    const player = DuelPlayer(DuelCard(name: 'A'));
     cubit = DuelCubit(
       gateway: gateway,
       duel: Duel(
@@ -125,7 +124,7 @@ void main() {
     expect(cubit.state.reps.length, total);
     expect(workout.state.reps.length, greaterThan(before + total));
     expect(gateway.finishes, [total]);
-    expect(cubit.state.result!.change, 16);
+    expect(cubit.state.result!.change, 30);
     expect(cubit.state.rivalReps, 9);
     await close(tester);
   });

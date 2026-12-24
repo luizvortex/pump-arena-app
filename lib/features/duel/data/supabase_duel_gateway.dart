@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../pose/domain/exercise.dart';
+import '../../ranked/domain/ranked.dart';
 import '../domain/duel.dart';
 import '../domain/duel_gateway.dart';
 
@@ -40,7 +41,7 @@ class SupabaseDuelGateway implements DuelGateway {
     'duel_record',
     const {},
     (reply) => DuelRecord(
-      rating: reply['rating'] as int,
+      ranked: _ranked(reply),
       wins: reply['wins'] as int,
       losses: reply['losses'] as int,
       draws: reply['draws'] as int,
@@ -143,14 +144,21 @@ class SupabaseDuelGateway implements DuelGateway {
     rivalLeft: reply['rival_left'] as bool,
   );
 
+  static Ranked _ranked(Map<String, Object?> reply) =>
+      Ranked.fromJson(reply['ranked'] as Map<String, Object?>);
+
   /// Nulo enquanto o rival não termina.
   static DuelResult? _result(Map<String, Object?> reply) =>
       reply['settled'] == true
       ? DuelResult(
           score: _score(reply),
           outcome: DuelOutcome.values.byName(reply['outcome'] as String),
-          rating: reply['rating'] as int,
-          change: reply['change'] as int,
+          change: reply['runes'] as int,
+          stage: switch (reply['stage']) {
+            final int stage => Ranked.stages[stage - 1],
+            _ => null,
+          },
+          ranked: _ranked(reply),
         )
       : null;
 
@@ -181,6 +189,7 @@ class SupabaseDuelGateway implements DuelGateway {
       'PGRST301' ||
       'PGRST302' ||
       'PGRST303' => DuelError.signedOut,
+      'PA001' => DuelError.quota,
       // Passageiros: servidor cheio, reiniciando ou duas transações travadas.
       '40001' ||
       '40P01' ||
@@ -261,8 +270,7 @@ class _Search {
   static DuelPlayer _player(Object? value) {
     final player = value as Map<String, Object?>;
     return DuelPlayer(
-      card: DuelCard.fromJson(player['card'] as Map<String, Object?>),
-      rating: player['rating'] as int,
+      DuelCard.fromJson(player['card'] as Map<String, Object?>),
     );
   }
 }

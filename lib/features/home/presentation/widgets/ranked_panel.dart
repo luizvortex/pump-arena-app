@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/sample/sample_data.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_button.dart';
 import '../../../../core/widgets/game_icons.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../duel/domain/duel_gateway.dart';
 import '../../../pose/domain/exercise.dart';
 import '../../../ranked/domain/ranked.dart';
 import '../../../ranked/presentation/pages/ranked_path_page.dart';
@@ -24,10 +24,22 @@ class RankedPanel extends StatelessWidget {
     required this.exercise,
     required this.onExercise,
     required this.onDuel,
+    required this.online,
+    required this.onRetry,
+    this.error,
+    this.onSignIn,
   });
 
   final PlayFrame frame;
-  final Ranked ranked;
+
+  /// Nula sem conta ou enquanto o servidor não responde.
+  final Ranked? ranked;
+
+  /// Existe servidor de duelos.
+  final bool online;
+  final DuelError? error;
+  final VoidCallback onRetry;
+  final VoidCallback? onSignIn;
   final Exercise exercise;
   final ValueChanged<Exercise> onExercise;
   final VoidCallback onDuel;
@@ -66,11 +78,49 @@ class RankedPanel extends StatelessWidget {
     if (picked != null) onExercise(picked);
   }
 
+  /// O que vale agora, ou por que as runas não aparecem.
+  Widget _note(BuildContext context) => switch (error) {
+    _ when !online => const PlayCaption(
+      'Este aplicativo ainda não está ligado ao servidor: só treino',
+    ),
+    DuelError.signedOut => const PlayCaption(
+      'Entre na conta para acender runas',
+    ),
+    null => const PlayCaption(
+      'Vitória +${Ranked.winRunes} · Derrota -${Ranked.lossRunes} · Empate 0',
+    ),
+    final error => TextButton(
+      onPressed: onRetry,
+      child: Text(
+        '${error.message} Tocar para atualizar.',
+        textAlign: TextAlign.center,
+      ),
+    ),
+  };
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    // Sem resposta do servidor, a torre aparece no começo, sem número.
+    final known = this.ranked;
+    final ranked = known ?? const Ranked();
     final next = ranked.next;
-    final left = ranked.duelsLeft;
+    final signIn = error == DuelError.signedOut ? onSignIn : null;
+    final (title, detail, action) = switch (known) {
+      _ when !online => ('TREINAR', 'Rival simulado', onDuel),
+      _ when signIn != null => ('ENTRAR', 'Sua conta guarda as runas', signIn),
+      Ranked(duelsLeft: 0, :final weekOver) => (
+        'TREINAR',
+        weekOver ? 'A cota da semana acabou' : 'A cota de hoje acabou',
+        onDuel,
+      ),
+      Ranked(:final duelsLeft) => (
+        'BATALHAR',
+        '${duelsLeft == 1 ? 'Resta' : 'Restam'} $duelsLeft de ${Ranked.duelsPerDay} hoje',
+        onDuel,
+      ),
+      null => ('BATALHAR', '60 segundos', onDuel),
+    };
     return frame.build(
       context,
       background: Image.asset(
@@ -88,7 +138,7 @@ class RankedPanel extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const GameIcon(GameSymbol.shield, size: 32),
+                  const GameIcon(GameSymbol.rune, size: 32),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -98,7 +148,7 @@ class RankedPanel extends StatelessWidget {
                           spacing: 12,
                           children: [
                             Text(
-                              '${ranked.shields} escudos',
+                              known == null ? 'Runas' : '${ranked.runes} runas',
                               style: text.labelLarge?.copyWith(fontSize: 14),
                             ),
                             Text(
@@ -119,7 +169,7 @@ class RankedPanel extends StatelessWidget {
                       children: [
                         PrizeIcon(next.prize, size: 34),
                         Text(
-                          'faltam ${next.shields - ranked.shields}',
+                          'faltam ${next.runes - ranked.runes}',
                           style: text.labelLarge?.copyWith(
                             fontSize: 12,
                             color: AppColors.ice,
@@ -131,9 +181,7 @@ class RankedPanel extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              const SampleNotice(
-                text: 'Números de exemplo: ainda não vale escudos',
-              ),
+              _note(context),
             ],
           ),
         ),
@@ -148,13 +196,7 @@ class RankedPanel extends StatelessWidget {
             label: _name(exercise),
             onTap: () => unawaited(_pick(context)),
           ),
-          main: GameButton(
-            title: left > 0 ? 'BATALHAR' : 'TREINAR',
-            detail: left > 0
-                ? 'Restam $left de ${Ranked.duelsPerDay} hoje'
-                : 'A cota de hoje acabou',
-            onTap: onDuel,
-          ),
+          main: GameButton(title: title, detail: detail, onTap: action),
           right: GameTile(
             icon: const Icon(
               Icons.stairs_outlined,

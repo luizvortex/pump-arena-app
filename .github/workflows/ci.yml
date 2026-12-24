@@ -36,7 +36,12 @@ jobs:
         with:
           flutter-version: 3.41.4
           cache: true
-      - run: flutter build apk --debug --target-platform android-arm64
+      # Endereço e chave pública do Supabase: podem aparecer, quem protege os
+      # dados são as regras do banco. Nunca pôr aqui a chave secreta.
+      - run: >-
+          flutter build apk --debug --target-platform android-arm64
+          --dart-define=SUPABASE_URL=https://iazrqvlpixvisfmkyesj.supabase.co
+          --dart-define=SUPABASE_KEY=sb_publishable_DhB9IGcmCLrNiEOpBgimOA_Gd2gzeBe
       - uses: actions/upload-artifact@v4
         with:
           name: pump-arena-debug-apk

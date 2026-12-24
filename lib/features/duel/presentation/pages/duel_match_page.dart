@@ -165,12 +165,12 @@ class _DuelMatchPageState extends State<DuelMatchPage> {
       DuelMatchState(phase: DuelPhase.finishing || DuelPhase.done) => (
         'Sair sem ver o resultado?',
         widget.duel.training
-            ? 'O treino já terminou e não vale pontos.'
+            ? 'O treino já terminou e não vale runas.'
             : 'Vale o último placar que chegou ao servidor.',
       ),
       _ when widget.duel.training => (
         'Sair do treino?',
-        'O duelo de treino termina aqui. Você não perde pontos.',
+        'O duelo de treino termina aqui. Você não perde runas.',
       ),
       _ => (
         'Sair do duelo?',

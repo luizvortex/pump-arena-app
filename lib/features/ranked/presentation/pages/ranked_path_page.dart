@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/sample/sample_data.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/ranked.dart';
 import '../widgets/prize_icon.dart';
@@ -70,8 +69,8 @@ class _RankedPathPageState extends State<RankedPathPage> {
                             for (final (i, stage)
                                 in Ranked.stages.indexed.toList().reversed) ...[
                               _Rung(
-                                filled: ranked.shields >= stage.shields,
-                                number: stage.shields,
+                                filled: ranked.runes >= stage.runes,
+                                number: stage.runes,
                                 child: stage.prize == StagePrize.floor
                                     ? _FloorGate(
                                         i ~/ Ranked.stagesPerFloor + 2,
@@ -85,10 +84,10 @@ class _RankedPathPageState extends State<RankedPathPage> {
                                       ),
                               ),
                               // Entre o último degrau alcançado e o próximo.
-                              if (ranked.shields < stage.shields &&
-                                  ranked.shields >=
-                                      stage.shields - Ranked.shieldsPerStage)
-                                _Me(ranked.shields, key: _me),
+                              if (ranked.runes < stage.runes &&
+                                  ranked.runes >=
+                                      stage.runes - Ranked.runesPerStage)
+                                _Me(ranked.runes, key: _me),
                             ],
                             const _Rung(
                               filled: true,
@@ -101,12 +100,6 @@ class _RankedPathPageState extends State<RankedPathPage> {
                     ),
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(20, 10, 20, 10),
-                  child: SampleNotice(
-                    text: 'Modelo: prêmios e escudos de exemplo',
-                  ),
-                ),
               ],
             ),
           ),
@@ -116,7 +109,7 @@ class _RankedPathPageState extends State<RankedPathPage> {
   }
 }
 
-/// Trecho da subida: a barra, a marca de escudos e o prêmio.
+/// Trecho da subida: a barra, a marca de runas e o prêmio.
 class _Rung extends StatelessWidget {
   const _Rung({
     required this.filled,
@@ -182,9 +175,9 @@ class _Rail extends StatelessWidget {
 
 /// Onde a pessoa está agora.
 class _Me extends StatelessWidget {
-  const _Me(this.shields, {super.key});
+  const _Me(this.runes, {super.key});
 
-  final int shields;
+  final int runes;
 
   @override
   Widget build(BuildContext context) => IntrinsicHeight(
@@ -206,7 +199,7 @@ class _Me extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'Você · $shields',
+                'Você · $runes',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   fontSize: 14,
                   color: AppColors.ink,
@@ -232,7 +225,7 @@ class _StageCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final received = ranked.received(stage);
     final next = stage == ranked.next;
-    final missing = stage.shields - ranked.shields;
+    final missing = stage.runes - ranked.runes;
     return Opacity(
       opacity: received ? 0.75 : 1,
       child: Container(
@@ -278,7 +271,9 @@ class _StageCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    received
+                    received && stage.prize.kept
+                        ? 'Guardado: abre quando os itens chegarem'
+                        : received
                         ? 'Recebido'
                         : next
                         ? 'Próximo prêmio: faltam $missing'
@@ -343,7 +338,7 @@ class _FloorGate extends StatelessWidget {
                   style: text.displayLarge?.copyWith(fontSize: 34),
                 ),
                 Text(
-                  open ? 'Conquistado' : 'Chegue a ${stage.shields} escudos',
+                  open ? 'Conquistado' : 'Chegue a ${stage.runes} runas',
                   style: text.labelLarge?.copyWith(fontSize: 13, color: color),
                 ),
               ],

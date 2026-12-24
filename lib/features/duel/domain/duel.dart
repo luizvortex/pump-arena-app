@@ -1,6 +1,7 @@
 import '../../hunter/domain/avatar.dart';
 import '../../hunter/domain/hunter_class.dart';
 import '../../pose/domain/exercise.dart';
+import '../../ranked/domain/ranked.dart';
 
 /// O que o rival vê de cada um. Nada de vídeo, e-mail ou dado de saúde.
 class DuelCard {
@@ -37,24 +38,21 @@ class DuelCard {
 }
 
 class DuelPlayer {
-  const DuelPlayer({required this.card, required this.rating});
+  const DuelPlayer(this.card);
 
   final DuelCard card;
-  final int rating;
 }
 
 /// Histórico de quem joga.
 class DuelRecord {
   const DuelRecord({
-    this.rating = startRating,
+    this.ranked = const Ranked(),
     this.wins = 0,
     this.losses = 0,
     this.draws = 0,
   });
 
-  static const startRating = 1000;
-
-  final int rating;
+  final Ranked ranked;
   final int wins;
   final int losses;
   final int draws;
@@ -84,7 +82,7 @@ class Duel {
   /// No relógio deste aparelho, já descontada a diferença para o servidor.
   final DateTime startsAt;
 
-  /// Contra um rival simulado: não vale pontos.
+  /// Contra um rival simulado: não vale runas.
   final bool training;
 
   DateTime get endsAt => startsAt.add(length);
@@ -111,14 +109,20 @@ class DuelResult {
   const DuelResult({
     required this.score,
     required this.outcome,
-    required this.rating,
-    required this.change,
+    this.change = 0,
+    this.stage,
+    this.ranked,
   });
 
   final DuelScore score;
   final DuelOutcome outcome;
 
-  /// Pontos depois do duelo, e quanto mudou. Mudança zero no treino.
-  final int rating;
+  /// Runas acesas ou apagadas.
   final int change;
+
+  /// Etapa alcançada pela primeira vez, se houve.
+  final Stage? stage;
+
+  /// A torre depois do duelo; nula no treino.
+  final Ranked? ranked;
 }
