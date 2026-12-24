@@ -41,8 +41,10 @@ enum Exercise {
     singular: 'flexão',
     plural: 'flexões',
     damage: 3,
-    // Há folga: com a câmera e o cotovelo aberto, 90 graus reais medem um pouco mais.
-    thresholds: RepThresholds(bent: 95, extended: 150, power: 90, full: 65),
+    // Há folga: com a câmera e o cotovelo aberto, 90 graus reais medem um pouco
+    // mais, e nem todos travam o braço em cima. Em vídeo real, com o peito no
+    // chão o cotovelo mede de 41 a 50 graus.
+    thresholds: RepThresholds(bent: 95, extended: 145, power: 90, full: 45),
     posture: Posture.lying,
     // Ângulo do cotovelo.
     left: [BodyPoint.leftShoulder, BodyPoint.leftElbow, BodyPoint.leftWrist],

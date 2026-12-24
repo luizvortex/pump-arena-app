@@ -3,6 +3,7 @@ import 'dart:math';
 import 'arm_reach.dart';
 import 'exercise.dart';
 import 'pose_frame.dart';
+import 'planted_hands.dart';
 import 'pose_geometry.dart';
 import 'rep_counter.dart';
 
@@ -27,7 +28,7 @@ class ExerciseReading {
 class ExerciseAnalyzer {
   ExerciseAnalyzer(this.exercise) : counter = RepCounter(exercise);
 
-  static const minLikelihood = 0.6;
+  static const minLikelihood = 0.5;
 
   /// Inclinação máxima do tronco para contar como deitado. Evita contar quem
   /// só dobra o braço ou levanta o joelho em pé.
@@ -40,8 +41,16 @@ class ExerciseAnalyzer {
   /// de frente.
   static const _minFacingWidth = 0.3;
 
+  /// Ângulo mínimo entre tronco e coxa na flexão. De quatro no chão, se
+  /// ajeitando, ele fica perto de 90.
+  static const _minStraightBody = 125.0;
+
+  /// Só troca de braço se o outro estiver bem mais visível: alternar a cada
+  /// imagem parece movimento.
+  static const _sideMargin = 0.15;
+
   /// Falhas mais curtas que isso não cancelam a repetição em andamento.
-  static const lostTolerance = Duration(milliseconds: 1000);
+  static const lostTolerance = Duration(milliseconds: 1500);
 
   /// Suaviza por tempo, não por quantidade: em celular lento, três imagens
   /// já apagariam o fundo da repetição.
@@ -54,6 +63,8 @@ class ExerciseAnalyzer {
   final RepCounter counter;
   final List<({Duration at, double angle})> _recent = [];
   final _arm = ArmReach();
+  final _hands = PlantedHands();
+  bool _usesLeft = true;
   Duration? _lastTracked;
 
   ExerciseReading analyze(PoseFrame frame) {
@@ -74,7 +85,11 @@ class ExerciseAnalyzer {
     }
 
     // De um dos lados o corpo fica encoberto: usa o mais visível.
-    final useLeft = left >= right;
+    final useLeft = _usesLeft
+        ? left >= minLikelihood && right - left < _sideMargin
+        : right < minLikelihood || left - right >= _sideMargin;
+    final switched = useLeft != _usesLeft;
+    _usesLeft = useLeft;
     var raw = _angle(frame, useLeft ? exercise.left : exercise.right);
     // O cotovelo aberto aponta para a câmera e engana o ângulo.
     if (exercise == Exercise.pushUp) {
@@ -82,6 +97,7 @@ class ExerciseAnalyzer {
         for (final p in useLeft ? exercise.left : exercise.right)
           frame.points[p]!,
       ];
+      if (switched) _arm.reset();
       raw = _arm.elbow(raw, shoulder, elbow, wrist, frame);
     }
     // Agachar dobra as duas pernas. Com ambas à vista vale a mais esticada,
@@ -99,12 +115,19 @@ class ExerciseAnalyzer {
             frame.aspectRatio,
           );
     final inPosition = switch (exercise.posture) {
-      Posture.lying => torso <= maxLyingInclination,
+      Posture.lying =>
+        torso <= maxLyingInclination &&
+            (facing || _straightBody(frame, useLeft)),
       Posture.lyingAtStart =>
         torso <= maxLyingInclination || raw <= exercise.thresholds.extended,
       Posture.standing => torso >= minStandingInclination,
     };
     if (!inPosition) return _lost(frame, PoseStatus.notInPosition);
+
+    if (exercise == Exercise.pushUp) {
+      final wrist = (useLeft ? exercise.left : exercise.right).last;
+      if (_hands.moved(wrist, _arm.length, frame)) counter.interrupt();
+    }
 
     _lastTracked = frame.timestamp;
     _recent
@@ -115,7 +138,11 @@ class ExerciseAnalyzer {
     return ExerciseReading(
       PoseStatus.tracking,
       angle: angle,
-      rep: counter.update(angle, frame.timestamp),
+      rep: counter.update(
+        angle,
+        frame.timestamp,
+        valid: exercise != Exercise.pushUp || _hands.settledAt(frame.timestamp),
+      ),
     );
   }
 
@@ -125,8 +152,18 @@ class ExerciseAnalyzer {
       counter.interrupt();
       _recent.clear();
       _arm.reset();
+      _hands.reset();
     }
     return ExerciseReading(status);
+  }
+
+  /// Tronco e coxas em linha. Sem ver o joelho, vale o resto do corpo.
+  bool _straightBody(PoseFrame frame, bool left) {
+    final joints = left ? Exercise.sitUp.left : Exercise.sitUp.right;
+    if ((frame.points[joints.last]?.likelihood ?? 0) < minLikelihood) {
+      return true;
+    }
+    return _angle(frame, joints) >= _minStraightBody;
   }
 
   /// Em flexão, de frente para o celular no chão: os dois braços à vista, os

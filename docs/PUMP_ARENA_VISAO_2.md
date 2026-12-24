@@ -514,7 +514,7 @@ no Higgsfield, com chão, sombra e luz do próprio cenário, **depois da base pr
 ```
 dano = base × (1 + amplitude) × combo × (crítico ? 2 : 1) × (1 + Força + classe)
 base = 4 no agachamento, 3 na flexão, 2 no abdominal
-crítico = 5% + 35% × amplitude + Foco
+crítico = 2% + 13% × amplitude² + Foco   (no máximo 15% antes do Foco)
 combo = +10% por repetição seguida, até +50%; zera após 5 s + Agilidade parado
 ```
 

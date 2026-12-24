@@ -18,9 +18,9 @@ void main() {
 
   test('regra combinada: dano 3 a 6 e crítico de 5% a 40%', () {
     expect([damage(0), damage(0.5), damage(1)], [3, 4.5, 6]);
-    expect(CombatEngine.critChance(0), closeTo(0.05, 1e-9));
-    expect(CombatEngine.critChance(0.5), closeTo(0.225, 1e-9));
-    expect(CombatEngine.critChance(1), closeTo(0.40, 1e-9));
+    expect(CombatEngine.critChance(0), closeTo(0.02, 1e-9));
+    expect(CombatEngine.critChance(0.5), closeTo(0.0525, 1e-9));
+    expect(CombatEngine.critChance(1), closeTo(0.15, 1e-9));
     expect(damage(1, critical: true), 12);
   });
 
@@ -48,7 +48,7 @@ void main() {
     final hits = engine.stateAt(Duration.zero).hits;
     expect(
       hits.where((h) => h.critical).length / hits.length,
-      closeTo(0.4, 0.03),
+      closeTo(0.15, 0.02),
     );
   });
 

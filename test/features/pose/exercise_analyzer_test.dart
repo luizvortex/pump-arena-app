@@ -80,6 +80,69 @@ void main() {
     expect(count(frames), 5);
   });
 
+  group('se ajeitando para começar', () {
+    test('mexer as mãos dobrando os braços não conta', () {
+      final frames = session(
+        10,
+        change: (f) {
+          // A cada dobra as mãos vão para outro lugar, e o corpo vai junto.
+          final step = sin(pi * f.timestamp.inMilliseconds / 1000) * 0.09;
+          return withPoints(f, {
+            for (final MapEntry(:key, :value) in f.points.entries)
+              key: Keypoint(value.x + step, value.y, value.likelihood),
+          });
+        },
+      );
+      expect(count(frames), 0);
+    });
+
+    test('de quatro no chão não conta', () {
+      final frames = session(
+        10,
+        change: (f) => withPoints(f, {
+          ...f.points,
+          for (final side in ['left', 'right'])
+            BodyPoint.values.byName('${side}Knee'): () {
+              final hip = f.points[BodyPoint.values.byName('${side}Hip')]!;
+              return Keypoint(hip.x, 0.74, hip.likelihood);
+            }(),
+        }),
+      );
+      expect(count(frames), 0);
+    });
+
+    test('a primeira flexão depois de firmar as mãos conta', () {
+      final frames = session(
+        10.3,
+        change: (f) {
+          final ms = f.timestamp.inMilliseconds;
+          final step = ms < 2000 ? sin(pi * ms / 1000) * 0.09 : 0.0;
+          return withPoints(f, {
+            for (final MapEntry(:key, :value) in f.points.entries)
+              key: Keypoint(value.x + step, value.y, value.likelihood),
+          });
+        },
+      );
+      expect(count(frames), 4);
+    });
+  });
+
+  test('cotovelo fora do lugar em imagens soltas não perde a contagem', () {
+    var i = 0;
+    final frames = session(
+      20.3,
+      change: (f) {
+        if (i++ % 25 > 1) return f;
+        final elbow = f.points[BodyPoint.leftElbow]!;
+        return withPoints(f, {
+          ...f.points,
+          BodyPoint.leftElbow: Keypoint(elbow.x + 0.2, elbow.y, 0.9),
+        });
+      },
+    );
+    expect(count(frames), 10);
+  });
+
   test('não conta meia flexão', () {
     expect(count(session(10, maxDepth: 0.6)), 0);
   });

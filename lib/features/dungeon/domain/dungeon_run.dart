@@ -123,7 +123,8 @@ class DungeonRun {
   final Random _random;
   final List<Hit> _previousHits = [];
 
-  /// Repetições feitas enquanto o inimigo caía; atingem o próximo.
+  /// Repetições feitas enquanto o inimigo caía ou se apresentava; atingem o
+  /// próximo. Quem está no chão não vê a tela: nenhuma pode ser perdida.
   final List<double> _queued = [];
 
   late HunterHealth _health = HunterHealth.full(power);
@@ -151,16 +152,15 @@ class DungeonRun {
   List<Enemy> get _enemies => dungeon.floors[floorIndex].enemies;
   bool get _isLast => _enemyIndex == _enemies.length - 1;
 
-  /// O chefe tem apresentação; os demais entram direto.
-  bool get _nextEntersNow => !_isLast && !_enemies[_enemyIndex + 1].isBoss;
-
   /// O exercício que vale agora.
   Exercise get exercise => _engine.stateAt(_now).exercise;
 
   bool get acceptsReps => switch (_phase) {
-    RunPhase.intro || RunPhase.switching || RunPhase.fallen => false,
-    RunPhase.fighting => true,
-    RunPhase.cleared => _nextEntersNow,
+    // Na troca de exercício, a repetição ainda pode ser do anterior.
+    RunPhase.switching || RunPhase.fallen => false,
+    RunPhase.intro || RunPhase.fighting => true,
+    RunPhase.cleared =>
+      !_isLast && _enemies[_enemyIndex + 1].exercises.first == exercise,
   };
 
   /// Avança o relógio; chamar a cada quadro.
@@ -197,7 +197,7 @@ class DungeonRun {
 
   void attack(double amplitude) {
     if (!acceptsReps) return;
-    if (_phase == RunPhase.cleared) {
+    if (_phase != RunPhase.fighting) {
       _queued.add(amplitude);
       return;
     }

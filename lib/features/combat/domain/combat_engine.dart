@@ -62,8 +62,9 @@ class CombatEngine {
   /// Amplitude máxima dobra o dano base.
   static const amplitudeBonus = 1.0;
 
-  static const baseCritChance = 0.05;
-  static const amplitudeCritChance = 0.35;
+  /// Raro de propósito: só a repetição bem funda chega perto de 15%.
+  static const baseCritChance = 0.02;
+  static const amplitudeCritChance = 0.13;
   static const critMultiplier = 2.0;
 
   /// +10% por repetição seguida, até +50%.
@@ -87,7 +88,7 @@ class CombatEngine {
   Duration _lastUpdate = Duration.zero;
 
   static double critChance(double amplitude, {double bonus = 0}) =>
-      baseCritChance + amplitudeCritChance * amplitude + bonus;
+      baseCritChance + amplitudeCritChance * amplitude * amplitude + bonus;
 
   /// Tempo parado que o Caçador aguenta sem consequência.
   Duration get window => (rule?.window ?? comboWindow) + power.comboBonus;

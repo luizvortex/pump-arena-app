@@ -93,13 +93,14 @@ void main() {
     }
   });
 
-  test('flexão durante a apresentação não conta', () {
+  test('flexão durante a apresentação espera o início da luta', () {
     open();
-    run.attack(1);
+    run.attack(0);
     expect(run.state.battle.hits, isEmpty);
     pass(DungeonRun.introTime);
-    run.attack(1);
     expect(run.state.battle.hits, hasLength(1));
+    run.attack(0);
+    expect(run.state.battle.hits, hasLength(2));
   });
 
   test(
@@ -144,10 +145,13 @@ void main() {
     open(floor: 4, startAt: 4);
     pass(DungeonRun.introTime);
     defeat();
-    expect(run.acceptsReps, isFalse);
+    run.attack(1);
     pass(DungeonRun.clearedTime);
     expect(run.state.enemy, Enemy.chefeGoblin);
     expect(run.state.phase, RunPhase.intro);
+    expect(run.state.battle.hits, isEmpty);
+    pass(DungeonRun.introTime);
+    expect(run.state.battle.hits, hasLength(1));
   });
 
   group('chefe', () {

@@ -27,10 +27,10 @@ void main() {
     final limits = Exercise.pushUp.thresholds;
     expect(limits.amplitude(120), 0);
     expect(limits.amplitude(90), 0);
-    expect(limits.amplitude(77.5), 0.5);
-    expect(limits.amplitude(65), 1);
-    expect(limits.amplitude(50), 1);
-    expect(feed([170, 77.5, 170]).single.amplitude, 0.5);
+    expect(limits.amplitude(67.5), 0.5);
+    expect(limits.amplitude(45), 1);
+    expect(limits.amplitude(40), 1);
+    expect(feed([170, 67.5, 170]).single.amplitude, 0.5);
   });
 
   test('não conta descida incompleta', () {
@@ -38,7 +38,7 @@ void main() {
   });
 
   test('não conta subida incompleta', () {
-    expect(feed([170, 80, 150, 80, 150]), isEmpty);
+    expect(feed([170, 80, 140, 80, 140]), isEmpty);
   });
 
   test('quem começa embaixo só conta depois de estender', () {

@@ -106,8 +106,8 @@ PoseFrame pushUpFrame({
   const forearm = 0.125;
   const bodyLength = 0.66;
 
-  // Distância ombro-pulso para o cotovelo ir de ~172 a ~72 graus.
-  final elbowAngle = (172 - 100 * depth) * pi / 180;
+  // Distância ombro-pulso para o cotovelo ir de ~172 a ~52 graus.
+  final elbowAngle = (172 - 120 * depth) * pi / 180;
   final reach = sqrt(
     upperArm * upperArm +
         forearm * forearm -

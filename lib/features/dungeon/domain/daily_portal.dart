@@ -63,7 +63,7 @@ class DailyPortal {
         // O crítico triplo encurta a luta. Já na horda, cada inimigo a mais
         // desperdiça a sobra de um golpe.
         switch (rule) {
-          BattleRule.critical => 1.2,
+          BattleRule.critical => 1.07,
           BattleRule.horde => 0.85,
           _ => 1,
         };

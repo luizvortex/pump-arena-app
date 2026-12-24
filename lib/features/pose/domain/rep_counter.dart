@@ -48,7 +48,8 @@ class RepCounter {
   int get reps => _reps;
 
   /// Alimenta com um novo ângulo; devolve o evento se fechou uma repetição.
-  RepEvent? update(double angle, Duration timestamp) {
+  /// Com [valid] falso o movimento é acompanhado, mas não conta.
+  RepEvent? update(double angle, Duration timestamp, {bool valid = true}) {
     final thresholds = exercise.thresholds;
     final extended = angle > thresholds.extended;
 
@@ -71,7 +72,7 @@ class RepCounter {
           final duration = timestamp - _leftTopAt;
           _phase = RepPhase.extended;
           _leftTopAt = timestamp;
-          if (duration < minDuration) return null;
+          if (duration < minDuration || !valid) return null;
           return RepEvent(
             exercise: exercise,
             number: ++_reps,
