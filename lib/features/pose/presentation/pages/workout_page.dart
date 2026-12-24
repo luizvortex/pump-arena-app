@@ -485,7 +485,10 @@ class _Panel extends StatelessWidget {
       if (battle.healing) return 'ELE ESTÁ SE CURANDO!';
     }
     return switch (state.status) {
-      PoseStatus.notVisible => 'Apareça inteiro, de lado',
+      PoseStatus.notVisible =>
+        state.exercise == Exercise.pushUp
+            ? 'Apareça inteiro na câmera'
+            : 'Apareça inteiro, de lado',
       PoseStatus.notInPosition => state.exercise.positionHint,
       PoseStatus.tracking => switch (state.phase) {
         RepPhase.waiting => state.exercise.startHint,

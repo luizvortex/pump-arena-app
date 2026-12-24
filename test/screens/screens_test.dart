@@ -1412,6 +1412,7 @@ void main() {
       Dungeon.cavernaDosGoblins,
       const DungeonProgress(cleared: 2, defeated: {2: 3}),
     );
+    await HunterStore().save(const Hunter(name: 'Luiz'));
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -1421,8 +1422,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     await shot(tester, '3-torre-andamento');
-    await tester.tap(find.text('ANDAR 4'));
+    await tapSeen(tester, find.text('ANDAR 4'));
+    await tester.ensureVisible(find.text('Músculos trabalhados'));
     await tester.pumpAndSettle();
+    await shot(tester, '3-torre-base');
     expect(find.text('CONTINUAR NO ANDAR 3'), findsOneWidget);
     await setScreen(tester, portrait.flipped);
     await tester.pumpAndSettle();
@@ -2011,7 +2014,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('Sem acesso à câmera'), findsNothing);
-    expect(find.text('Apareça inteiro, de lado'), findsOneWidget);
+    expect(find.text('Apareça inteiro na câmera'), findsOneWidget);
   });
 
   testWidgets('voltar ou minimizar no meio não perde o treino', (tester) async {

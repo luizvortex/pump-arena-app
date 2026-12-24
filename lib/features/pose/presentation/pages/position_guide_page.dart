@@ -188,7 +188,9 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
                   ),
                   _Tip(
                     icon: Icons.switch_account_outlined,
-                    title: 'Fique de lado para a câmera',
+                    title: _exercise == Exercise.pushUp
+                        ? 'De lado ou de frente'
+                        : 'Fique de lado para a câmera',
                     text: _exercise.cameraTip,
                   ),
                   const _Tip(

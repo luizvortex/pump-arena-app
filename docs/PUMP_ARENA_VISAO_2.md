@@ -808,7 +808,7 @@ a coluna da direita diz o que nelas ainda é **número de exemplo**.
 |---|---|---|
 | **Início** | Nível, ouro, portal atual, missões de hoje, dias seguidos | Nada: funciona |
 | **Missões** | Baú do dia, treino, rotina, tarefas pessoais, semana | Nada: funciona |
-| **Portais** | Escolha do portal e treino livre | Nada: funciona |
+| **Portais** | Escolha do portal e treino livre. Dentro de cada um, a torre: seu Caçador no andar em que está, tempo e músculos, sem revelar o que há nos andares | Nada: funciona |
 | **Caçador** 🎯 | Corpo inteiro com o equipamento dos lados e a força de luta em cima; embaixo, Atributos (onde se distribuem os pontos), Mochila, Forja e Treinos | Itens da mochila e do corpo; a forja está "Em breve" |
 | **Mercado** | Comprar, anunciar e vender itens, com o mercador na barraca | Itens e ouro são de teste |
 

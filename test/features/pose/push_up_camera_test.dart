@@ -122,6 +122,57 @@ void main() {
     }
   });
 
+  test('conta de frente e em qualquer giro, e não conta meia flexão', () {
+    for (final turn in [60.0, 70.0, 80.0, 90.0, 100.0]) {
+      for (final flare in [0.0, 30.0, 60.0]) {
+        final where = 'giro $turn, cotovelo $flare';
+        expect(
+          _count(turn: turn, flare: flare),
+          10,
+          reason: where,
+        );
+        expect(
+          _count(turn: turn, flare: flare, bottom: 112),
+          0,
+          reason: where,
+        );
+      }
+    }
+  });
+
+  test('de frente, dobrar os braços em pé não conta', () {
+    final analyzer = ExerciseAnalyzer(Exercise.pushUp);
+    for (var ms = 0; ms <= 20000; ms += 60) {
+      // As mãos sobem do quadril ao ombro, como em uma rosca.
+      final lift = (1 - cos(2 * pi * ms / 2000)) / 2;
+      Keypoint at(double x, double y) => Keypoint(x, y, 0.95);
+      analyzer.analyze(
+        PoseFrame(
+          aspectRatio: 9 / 16,
+          timestamp: Duration(milliseconds: ms),
+          points: {
+            BodyPoint.nose: at(0.5, 0.18),
+            for (final (side, x) in [('left', 1), ('right', -1)]) ...{
+              BodyPoint.values.byName('${side}Shoulder'): at(
+                0.5 + x * 0.14,
+                0.28,
+              ),
+              BodyPoint.values.byName('${side}Elbow'): at(0.5 + x * 0.17, 0.40),
+              BodyPoint.values.byName('${side}Wrist'): at(
+                0.5 + x * 0.17,
+                0.52 - 0.22 * lift,
+              ),
+              BodyPoint.values.byName('${side}Hip'): at(0.5 + x * 0.09, 0.52),
+              BodyPoint.values.byName('${side}Knee'): at(0.5 + x * 0.09, 0.70),
+              BodyPoint.values.byName('${side}Ankle'): at(0.5 + x * 0.09, 0.88),
+            },
+          },
+        ),
+      );
+    }
+    expect(analyzer.counter.reps, 0);
+  });
+
   test('conta em celular lento, até em ritmo rápido', () {
     for (final fps in [5, 7, 10, 15, 30]) {
       for (final seconds in [0.8, 1.2, 2.0]) {
