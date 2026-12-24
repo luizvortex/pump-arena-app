@@ -45,12 +45,28 @@ class ExerciseAnalyzer {
   /// ajeitando, ele fica perto de 90.
   static const _minStraightBody = 125.0;
 
+  /// De frente, com os braços dobrados, quanto o joelho pode ficar abaixo do
+  /// quadril, em larguras de ombro. Em vídeo real, embaixo na flexão dá até
+  /// 0,2; de quatro, 0,5 ou mais.
+  static const _maxThighDrop = 0.35;
+
+  /// Bem de frente, o quadril aparece atrás dos ombros: o desvio lateral, em
+  /// larguras de ombro, é menor que isso.
+  static const _maxFrontalOffset = 0.6;
+
+  /// Só troca entre lado e frente se a mudança durar isso.
+  static const _viewHold = Duration(milliseconds: 300);
+
   /// Só troca de braço se o outro estiver bem mais visível: alternar a cada
   /// imagem parece movimento.
   static const _sideMargin = 0.15;
 
   /// Falhas mais curtas que isso não cancelam a repetição em andamento.
   static const lostTolerance = Duration(milliseconds: 1500);
+
+  /// Fora da posição por mais que isso não é falha da detecção: a pessoa está
+  /// se ajeitando ou se levantando, e o que vinha antes não fecha repetição.
+  static const _outTolerance = Duration(milliseconds: 400);
 
   /// Suaviza por tempo, não por quantidade: em celular lento, três imagens
   /// já apagariam o fundo da repetição.
@@ -66,10 +82,15 @@ class ExerciseAnalyzer {
   final _hands = PlantedHands();
   bool _usesLeft = true;
   Duration? _lastTracked;
+  Duration? _outSince;
+
+  /// Vista atual: de frente, de lado ou, nulo, ainda sem saber.
+  bool? _facing;
+  Duration? _viewChangeSince;
 
   ExerciseReading analyze(PoseFrame frame) {
     // De frente o peito encobre o quadril: bastam os braços.
-    final facing = exercise == Exercise.pushUp && _facingPushUp(frame);
+    final facing = exercise == Exercise.pushUp && _holdView(frame);
     final left = _confidence(
       frame,
       exercise.left,
@@ -117,16 +138,29 @@ class ExerciseAnalyzer {
     final inPosition = switch (exercise.posture) {
       Posture.lying =>
         torso <= maxLyingInclination &&
-            (facing || _straightBody(frame, useLeft)),
+            (facing && !_kneeling(frame, raw) ||
+                !facing &&
+                    _straightBody(frame, useLeft) &&
+                    _onHands(frame, useLeft)),
       Posture.lyingAtStart =>
         torso <= maxLyingInclination || raw <= exercise.thresholds.extended,
       Posture.standing => torso >= minStandingInclination,
     };
     if (!inPosition) return _lost(frame, PoseStatus.notInPosition);
+    _outSince = null;
 
+    var handAway = false;
     if (exercise == Exercise.pushUp) {
       final wrist = (useLeft ? exercise.left : exercise.right).last;
-      if (_hands.moved(wrist, _arm.length, frame)) counter.interrupt();
+      final wasAway = _hands.away;
+      if (_hands.moved(wrist, _arm.length, frame)) {
+        // Braço esticado continua valendo: a descida já pode ter começado.
+        if (counter.phase == RepPhase.bent) counter.interrupt();
+      } else if (wasAway && !_hands.away) {
+        // Voltou ao lugar: o que se viu nesse meio-tempo não era o braço.
+        _recent.clear();
+      }
+      handAway = _hands.away;
     }
 
     _lastTracked = frame.timestamp;
@@ -134,25 +168,32 @@ class ExerciseAnalyzer {
       ..removeWhere((r) => frame.timestamp - r.at > _smoothing)
       ..add((at: frame.timestamp, angle: raw));
     final angle = _recent.fold(0.0, (sum, r) => sum + r.angle) / _recent.length;
+    // Mão no rosto ou pontos em outra pessoa também "dobram" o braço.
+    if (handAway) return ExerciseReading(PoseStatus.tracking, angle: angle);
 
+    final valid =
+        exercise != Exercise.pushUp || _hands.settledAt(frame.timestamp);
     return ExerciseReading(
       PoseStatus.tracking,
       angle: angle,
-      rep: counter.update(
-        angle,
-        frame.timestamp,
-        valid: exercise != Exercise.pushUp || _hands.settledAt(frame.timestamp),
-      ),
+      rep: counter.update(angle, frame.timestamp, valid: valid),
     );
   }
 
   ExerciseReading _lost(PoseFrame frame, PoseStatus status) {
     final last = _lastTracked;
-    if (last == null || frame.timestamp - last > lostTolerance) {
+    final now = frame.timestamp;
+    final out =
+        exercise == Exercise.pushUp && status == PoseStatus.notInPosition;
+    if (last == null ||
+        now - last > lostTolerance ||
+        out && now - (_outSince ??= now) >= _outTolerance) {
       counter.interrupt();
       _recent.clear();
       _arm.reset();
       _hands.reset();
+      _facing = null;
+      _viewChangeSince = null;
     }
     return ExerciseReading(status);
   }
@@ -166,33 +207,83 @@ class ExerciseAnalyzer {
     return _angle(frame, joints) >= _minStraightBody;
   }
 
-  /// Em flexão, de frente para o celular no chão: os dois braços à vista, os
-  /// ombros abertos e as mãos mais embaixo na imagem que os joelhos. Em pé ou
-  /// sentado, os joelhos ficam abaixo das mãos.
-  static bool _facingPushUp(PoseFrame frame) {
-    const arms = [
-      BodyPoint.leftShoulder,
-      BodyPoint.rightShoulder,
-      BodyPoint.leftElbow,
-      BodyPoint.rightElbow,
-      BodyPoint.leftWrist,
-      BodyPoint.rightWrist,
+  /// Apoiado, a mão fica sempre abaixo do ombro.
+  bool _onHands(PoseFrame frame, bool left) {
+    final [shoulder, _, wrist] = left ? exercise.left : exercise.right;
+    return frame.points[wrist]!.y > frame.points[shoulder]!.y;
+  }
+
+  /// De frente o ângulo do quadril não diz nada, mas de quatro a coxa segue em
+  /// pé quando os braços dobram. Na flexão, até de joelhos, o quadril desce.
+  bool _kneeling(PoseFrame frame, double elbow) {
+    if (elbow > exercise.thresholds.bent) return false;
+    final [ls, rs, lh, rh, lk, rk] = [
+      for (final p in const [
+        BodyPoint.leftShoulder,
+        BodyPoint.rightShoulder,
+        BodyPoint.leftHip,
+        BodyPoint.rightHip,
+        BodyPoint.leftKnee,
+        BodyPoint.rightKnee,
+      ])
+        frame.points[p],
     ];
-    if (arms.any((p) => (frame.points[p]?.likelihood ?? 0) < minLikelihood)) {
-      return false;
+    if (ls == null || rs == null || lh == null || rh == null) return false;
+    if (lk == null || rk == null) return false;
+    // De quatro os joelhos aparecem; na flexão ficam encobertos, e o palpite
+    // sobre eles não pode custar uma repetição.
+    if (max(lk.likelihood, rk.likelihood) < minLikelihood) return false;
+    // De costas para a câmera (ombros trocados) o joelho perto engana.
+    final width = (ls.x - rs.x) * frame.aspectRatio;
+    if (width <= 0) return false;
+    // Na diagonal os ombros parecem estreitos: ali a medida é o braço.
+    final offset = (ls.x + rs.x - lh.x - rh.x).abs() / 2 * frame.aspectRatio;
+    final unit = offset < width * _maxFrontalOffset ? width : _arm.length;
+    return (lk.y + rk.y - lh.y - rh.y) / 2 > unit * _maxThighDrop;
+  }
+
+  /// Vista da câmera, sem trocar no meio da repetição nem por uma falha.
+  bool _holdView(PoseFrame frame) {
+    final seen = _facingPushUp(frame);
+    final facing = _facing ??= seen;
+    if (seen == facing || counter.phase == RepPhase.bent) {
+      _viewChangeSince = null;
+      return facing;
     }
-    final [ls, rs, _, _, lw, rw] = [for (final p in arms) frame.points[p]!];
+    final now = frame.timestamp;
+    if (now - (_viewChangeSince ??= now) < _viewHold) return facing;
+    _viewChangeSince = null;
+    return _facing = seen;
+  }
+
+  /// Em flexão, de frente para o celular no chão: os ombros abertos e as mãos
+  /// mais embaixo na imagem que os joelhos. Em pé ou sentado, os joelhos ficam
+  /// abaixo das mãos. Uma das mãos pode estar fora do quadro.
+  bool _facingPushUp(PoseFrame frame) {
+    bool visible(BodyPoint p) =>
+        (frame.points[p]?.likelihood ?? 0) >= minLikelihood;
+    final left = Exercise.pushUp.left, right = Exercise.pushUp.right;
+    if (!visible(left.first) || !visible(right.first)) return false;
+    final hands = [
+      for (final arm in [left, right])
+        if (arm.every(visible)) frame.points[arm.last]!.y,
+    ];
     // Os joelhos podem estar encobertos: vale a posição estimada.
     final knees = [
-      ?frame.points[BodyPoint.leftKnee],
-      ?frame.points[BodyPoint.rightKnee],
+      ?frame.points[BodyPoint.leftKnee]?.y,
+      ?frame.points[BodyPoint.rightKnee]?.y,
     ];
-    if (knees.length < 2) return false;
+    if (hands.isEmpty || knees.length < 2) return false;
+    // Encoberto, o joelho às vezes é chutado longe: não desfaz a vista.
+    final kneesSeen =
+        visible(BodyPoint.leftKnee) || visible(BodyPoint.rightKnee);
+    final ls = frame.points[left.first]!, rs = frame.points[right.first]!;
     final width = (ls.x - rs.x).abs() * frame.aspectRatio;
-    final height = min(lw.y, rw.y) - max(ls.y, rs.y);
+    final hand = hands.reduce(min);
+    final height = hand - max(ls.y, rs.y);
     return height > 0 &&
         width > height * _minFacingWidth &&
-        min(lw.y, rw.y) > max(knees.first.y, knees.last.y);
+        (hand > knees.reduce(max) || _facing == true && !kneesSeen);
   }
 
   double _angle(PoseFrame frame, List<BodyPoint> joints) {
