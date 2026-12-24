@@ -24,6 +24,7 @@ import 'features/home/presentation/pages/home_page.dart';
 import 'features/hunter/data/hunter_store.dart';
 import 'features/hunter/domain/hunter.dart';
 import 'features/onboarding/presentation/pages/onboarding_page.dart';
+import 'features/opening/app_opening_page.dart';
 import 'features/progress/data/progress_store.dart';
 import 'features/reminders/data/device_reminders.dart';
 import 'features/reminders/domain/reminder_scheduler.dart';
@@ -39,6 +40,7 @@ void main() {
   final accounts = SupabaseGateway.fromEnvironment();
   runApp(
     PumpArenaApp(
+      opening: true,
       accounts: accounts,
       // Os duelos usam o mesmo servidor e a mesma sessão da conta.
       duels: accounts == null ? null : SupabaseDuelGateway(),
@@ -49,6 +51,7 @@ void main() {
 class PumpArenaApp extends StatefulWidget {
   const PumpArenaApp({
     super.key,
+    this.opening = false,
     this.openFaceCamera = DeviceFaceCamera.new,
     this.openFoodCamera = DeviceFoodCamera.new,
     this.reminders,
@@ -57,6 +60,8 @@ class PumpArenaApp extends StatefulWidget {
     this.duels,
   });
 
+  /// Mostra a abertura antes da primeira tela.
+  final bool opening;
   final FaceCamera Function() openFaceCamera;
   final FoodCamera Function() openFoodCamera;
 
@@ -89,6 +94,7 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
   ]);
   AppLifecycleListener? _lifecycle;
 
+  late bool _opening = widget.opening;
   bool _loading = true;
   bool _replaying = false;
   Hunter? _hunter;
@@ -198,24 +204,31 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
     title: 'Pump Arena',
     debugShowCheckedModeBanner: false,
     theme: AppTheme.darkTheme,
-    home: switch (_hunter) {
-      _ when _loading => const Scaffold(backgroundColor: AppColors.ink),
-      final hunter? when !_replaying => HomePage(
-        hunter: hunter,
-        onReplayIntro: () => setState(() => _replaying = true),
-        openFoodCamera: widget.openFoodCamera,
-        reminders: _reminders,
-        account: _account,
-        duels: widget.duels,
-      ),
-      final hunter => OnboardingPage(
-        initial: hunter,
-        onDone: _register,
-        openFaceCamera: widget.openFaceCamera,
-        random: widget.random,
-        // Quem está refazendo o registro já entra pela aba Caçador.
-        onSignIn: _account == null || hunter != null ? null : _openAccount,
-      ),
-    },
+    home: AnimatedSwitcher(
+      duration: const Duration(milliseconds: 500),
+      child: _opening
+          ? AppOpeningPage(onDone: () => setState(() => _opening = false))
+          : KeyedSubtree(key: const ValueKey('app'), child: _firstPage),
+    ),
   );
+
+  Widget get _firstPage => switch (_hunter) {
+    _ when _loading => const Scaffold(backgroundColor: AppColors.ink),
+    final hunter? when !_replaying => HomePage(
+      hunter: hunter,
+      onReplayIntro: () => setState(() => _replaying = true),
+      openFoodCamera: widget.openFoodCamera,
+      reminders: _reminders,
+      account: _account,
+      duels: widget.duels,
+    ),
+    final hunter => OnboardingPage(
+      initial: hunter,
+      onDone: _register,
+      openFaceCamera: widget.openFaceCamera,
+      random: widget.random,
+      // Quem está refazendo o registro já entra pela aba Caçador.
+      onSignIn: _account == null || hunter != null ? null : _openAccount,
+    ),
+  };
 }

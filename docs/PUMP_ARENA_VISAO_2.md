@@ -534,6 +534,16 @@ dungeon, em média, sem atributos (500 lutas simuladas por andar):
 A classe soma 5% no exercício dela (seção 3.3). Falta o equipamento 💡: até +50%, somando
 tudo.
 
+### Como a flexão é contada ✅
+
+- **De lado ou de frente, sozinho:** a pessoa não escolhe o ângulo. O celular pode ficar em pé
+  ou deitado. O ângulo só troca com os braços esticados.
+- **Só conta em posição:** mãos firmes no chão e corpo esticado. Ajeitar-se, ficar de quatro ou
+  tirar a mão do chão não vira golpe.
+- **Nada se perde:** a flexão feita durante a apresentação do inimigo vale quando a luta começa.
+- **Conferida com dois vídeos reais**, um de cada ângulo: 7 de 7 nos dois. Falta conferir no
+  celular, com mais pessoas e lugares. Ainda pode enganar quem deita e ergue só o peito.
+
 ## 5.2 Dungeon evolui junto 💡
 
 Equipamento melhor não pode significar **menos exercício**. Cada rank tem uma versão da
@@ -835,6 +845,12 @@ O fim do treino mostra XP, nível, ouro e atributo de verdade; no andar vencido,
 - O corpo usa o rosto e a roupa do avatar, com a luz da classe atrás. A espada aparece quando
   há arma equipada; a arte de cada item entra com o pacote de itens.
 - O Início não mostra monstros: o que há nos andares é surpresa.
+
+## 10.0 Abertura do app 💡
+
+A torre surge no escuro, as anilhas do símbolo batem uma contra a outra e a pancada ergue a
+espada, com o nome embaixo. Dura 3,4 segundos, um toque pula, e quem pediu menos movimento no
+aparelho vai direto ao app. Fica em `lib/features/opening`.
 
 ## 10.1 Visual ✅ 🎯
 

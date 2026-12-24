@@ -256,6 +256,11 @@ void main() {
     await loadSprites(tester);
   }
 
+  /// Inimigo com [full] de vida que já levou golpe. O dano exato é conferido
+  /// nos testes da luta.
+  Finder hurt(int full) =>
+      find.textContaining(RegExp('^(?!$full )[0-9,]+ / $full\$'));
+
   // Sem críticos, a menos que o teste peça.
   Widget dungeonPage({
     List<List<Enemy>> waves = const [
@@ -1459,7 +1464,7 @@ void main() {
     );
     await advance(tester, 1200);
     await shot(tester, 'b1-andar');
-    await until(tester, find.text('16,3 / 30'));
+    await until(tester, hurt(30));
     await advance(tester, 300);
     await shot(tester, 'b2-dupla');
     await until(tester, find.text('DERROTADO!'));
@@ -1491,7 +1496,7 @@ void main() {
       ),
     );
     await loadSprites(tester);
-    await until(tester, find.text('9,3 / 18'));
+    await until(tester, hurt(18));
     await advance(tester, 900);
     await shot(tester, 'b7-trio');
     await tester.pumpWidget(const SizedBox());
@@ -1841,7 +1846,7 @@ void main() {
     await loadSprites(tester);
     await advance(tester, 1200);
     await shot(tester, 'b5-andar-deitado');
-    await until(tester, find.text('13,3 / 22'));
+    await until(tester, hurt(22));
     await advance(tester, 300);
     await shot(tester, 'b6-luta-deitado');
     await tester.pumpWidget(const SizedBox());
