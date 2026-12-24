@@ -11,6 +11,8 @@ import 'features/account/data/supabase_gateway.dart';
 import 'features/account/domain/account.dart';
 import 'features/account/domain/account_gateway.dart';
 import 'features/account/presentation/pages/account_page.dart';
+import 'features/clan/data/supabase_clan_gateway.dart';
+import 'features/clan/domain/clan_gateway.dart';
 import 'features/duel/data/supabase_duel_gateway.dart';
 import 'features/duel/domain/duel_gateway.dart';
 import 'features/dungeon/data/dungeon_progress_store.dart';
@@ -42,8 +44,9 @@ void main() {
     PumpArenaApp(
       opening: true,
       accounts: accounts,
-      // Os duelos usam o mesmo servidor e a mesma sessão da conta.
+      // Duelos e clãs usam o mesmo servidor e a mesma sessão da conta.
       duels: accounts == null ? null : SupabaseDuelGateway(),
+      clans: accounts == null ? null : SupabaseClanGateway(),
     ),
   );
 }
@@ -58,6 +61,7 @@ class PumpArenaApp extends StatefulWidget {
     this.random,
     this.accounts,
     this.duels,
+    this.clans,
   });
 
   /// Mostra a abertura antes da primeira tela.
@@ -74,6 +78,9 @@ class PumpArenaApp extends StatefulWidget {
 
   /// Servidor dos duelos; nulo para só treinar com rival simulado.
   final DuelGateway? duels;
+
+  /// Servidor dos clãs; nulo enquanto o app não tem servidor.
+  final ClanGateway? clans;
 
   @override
   State<PumpArenaApp> createState() => _PumpArenaAppState();
@@ -221,6 +228,7 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
       reminders: _reminders,
       account: _account,
       duels: widget.duels,
+      clans: widget.clans,
     ),
     final hunter => OnboardingPage(
       initial: hunter,

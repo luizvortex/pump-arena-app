@@ -1,0 +1,418 @@
+{
+    "me": {
+        "role": "leader",
+        "member": "e1d67a7c-8621-42b1-ba87-d41257f4bc75",
+        "ask_wait_s": 27000,
+        "gifts_left": 3
+    },
+    "now": "2026-12-24T22:29:23.457555+00:00",
+    "clan": {
+        "id": "b3b1fa67-10f0-4922-a6b8-a247063d9f21",
+        "xp": 6,
+        "max": 30,
+        "tag": "#AW33Z9",
+        "asks": [
+            {
+                "ask": "d0084717-434e-454a-a50c-777a050d3a34",
+                "got": 0,
+                "card": {
+                    "name": "Rafa",
+                    "class": "warrior",
+                    "avatar": {
+                        "body": "male",
+                        "eyes": "steady",
+                        "face": "oval",
+                        "hair": "spiky",
+                        "skin": 1,
+                        "eyeColor": 0,
+                        "hairColor": 0
+                    }
+                },
+                "mine": true,
+                "want": 1,
+                "given": false,
+                "ends_in_s": 27000
+            },
+            {
+                "ask": "8dc084b4-db52-4d4f-89c4-44a35d6bc1af",
+                "got": 1,
+                "card": {
+                    "name": "Duda",
+                    "class": "monk",
+                    "avatar": {
+                        "body": "male",
+                        "eyes": "steady",
+                        "face": "oval",
+                        "hair": "spiky",
+                        "skin": 1,
+                        "eyeColor": 0,
+                        "hairColor": 0
+                    }
+                },
+                "mine": false,
+                "want": 2,
+                "given": false,
+                "ends_in_s": 26400
+            }
+        ],
+        "name": "Lobos do Norte",
+        "rift": {
+            "hp": 2160,
+            "boss": 5,
+            "mine": {
+                "days": 4,
+                "blows": 192,
+                "today": 48,
+                "enough": true
+            },
+            "goals": [
+                40,
+                70,
+                100
+            ],
+            "damage": 2160,
+            "reached": 3,
+            "ends_in_s": 275437
+        },
+        "wall": [
+            {
+                "at": "2026-12-24T22:24:23.380875+00:00",
+                "id": "f61fc4e0-ec74-43e4-a496-71910b71c276",
+                "who": "Igor",
+                "kind": "left",
+                "value": null,
+                "member": null
+            },
+            {
+                "at": "2026-12-24T22:19:23.380875+00:00",
+                "id": "35a9dab2-08c3-40f0-afc8-a81ddc635313",
+                "who": "Nanda",
+                "kind": "phrase",
+                "value": 3,
+                "member": "47029134-5f3d-494b-886c-20160fcc89cb"
+            },
+            {
+                "at": "2026-12-24T21:59:23.380875+00:00",
+                "id": "5764dc6e-a3bd-486d-9573-5267fbfd0917",
+                "who": "Caio",
+                "kind": "gift",
+                "value": 1,
+                "member": "7b0cd2cb-31a6-4633-b508-0a5b68ecaef4"
+            },
+            {
+                "at": "2026-12-24T13:00:00+00:00",
+                "id": "9939ee15-0f83-42c1-b8f0-96d81e389f34",
+                "who": null,
+                "kind": "goal",
+                "value": 100,
+                "member": null
+            },
+            {
+                "at": "2026-12-23T13:00:00+00:00",
+                "id": "790b528e-4b28-4a29-9d36-3e2ef5605bbb",
+                "who": null,
+                "kind": "goal",
+                "value": 70,
+                "member": null
+            },
+            {
+                "at": "2026-12-22T13:00:00+00:00",
+                "id": "57d410bc-d5ab-4226-bc7a-f62ce011ed92",
+                "who": null,
+                "kind": "goal",
+                "value": 40,
+                "member": null
+            },
+            {
+                "at": "2026-12-16T22:29:23.380875+00:00",
+                "id": "a0485609-7645-44bf-85db-b8d798254ac5",
+                "who": "Léo",
+                "kind": "promoted",
+                "value": 1,
+                "member": "fc357131-914e-4cbe-9f7c-cc5ffd47e7ad"
+            },
+            {
+                "at": "2026-12-16T22:29:23.380875+00:00",
+                "id": "27c3be91-1ffb-449f-bc77-f610b2b3272f",
+                "who": "Bia",
+                "kind": "promoted",
+                "value": 2,
+                "member": "5b19c438-ec21-404c-9e14-8075e3490ad7"
+            },
+            {
+                "at": "2026-12-16T22:29:23.380875+00:00",
+                "id": "efef03b1-9e88-4824-9a77-f4164515044c",
+                "who": "Bia",
+                "kind": "promoted",
+                "value": 1,
+                "member": "5b19c438-ec21-404c-9e14-8075e3490ad7"
+            },
+            {
+                "at": "2026-12-16T07:29:23.380875+00:00",
+                "id": "f8574426-dd87-4483-b973-ff6277847366",
+                "who": "Igor",
+                "kind": "joined",
+                "value": null,
+                "member": null
+            },
+            {
+                "at": "2026-12-16T06:29:23.380875+00:00",
+                "id": "99476af2-a37f-498b-8feb-aa8ef61e09de",
+                "who": "Lia",
+                "kind": "joined",
+                "value": null,
+                "member": "18dd8725-59ea-4b6c-ae18-a3c73c10dadd"
+            },
+            {
+                "at": "2026-12-16T05:29:23.380875+00:00",
+                "id": "d026eff7-62e8-4e3d-bc4d-fd393ad07fb6",
+                "who": "Téo",
+                "kind": "joined",
+                "value": null,
+                "member": "8fce6ee7-03a0-4cad-8886-5d773d0e1683"
+            },
+            {
+                "at": "2026-12-16T04:29:23.380875+00:00",
+                "id": "a7564774-95a0-457e-a79e-921a9fd8f6b3",
+                "who": "Nanda",
+                "kind": "joined",
+                "value": null,
+                "member": "47029134-5f3d-494b-886c-20160fcc89cb"
+            },
+            {
+                "at": "2026-12-16T03:29:23.380875+00:00",
+                "id": "6b1ce7c7-850c-489a-b18b-84ebd2a49c88",
+                "who": "Caio",
+                "kind": "joined",
+                "value": null,
+                "member": "7b0cd2cb-31a6-4633-b508-0a5b68ecaef4"
+            },
+            {
+                "at": "2026-12-16T02:29:23.380875+00:00",
+                "id": "f4868601-fd62-4979-885c-44ac26fc8486",
+                "who": "Duda",
+                "kind": "joined",
+                "value": null,
+                "member": "7ade8d45-6c21-4a37-84a7-858c683e6c89"
+            },
+            {
+                "at": "2026-12-16T01:29:23.380875+00:00",
+                "id": "4f77857f-4178-449c-be6c-6134c84990e4",
+                "who": "Léo",
+                "kind": "joined",
+                "value": null,
+                "member": "fc357131-914e-4cbe-9f7c-cc5ffd47e7ad"
+            },
+            {
+                "at": "2026-12-16T00:29:23.380875+00:00",
+                "id": "d3069b3c-87da-487d-835c-eb8293edef6e",
+                "who": "Bia",
+                "kind": "joined",
+                "value": null,
+                "member": "5b19c438-ec21-404c-9e14-8075e3490ad7"
+            },
+            {
+                "at": "2026-12-14T22:29:23.380875+00:00",
+                "id": "ac743524-e33f-426a-9467-0d3ba6654e6e",
+                "who": "Rafa",
+                "kind": "founded",
+                "value": null,
+                "member": "e1d67a7c-8621-42b1-ba87-d41257f4bc75"
+            }
+        ],
+        "count": 8,
+        "crest": {
+            "field": 2,
+            "frame": 4,
+            "shape": 1,
+            "colorA": 5,
+            "colorB": 6,
+            "colorC": 63,
+            "symbol": 3
+        },
+        "entry": "request",
+        "level": 2,
+        "members": [
+            {
+                "card": {
+                    "name": "Rafa",
+                    "class": "warrior",
+                    "avatar": {
+                        "body": "male",
+                        "eyes": "steady",
+                        "face": "oval",
+                        "hair": "spiky",
+                        "skin": 1,
+                        "eyeColor": 0,
+                        "hairColor": 0
+                    }
+                },
+                "role": "leader",
+                "blows": 192,
+                "runes": 270,
+                "member": "e1d67a7c-8621-42b1-ba87-d41257f4bc75"
+            },
+            {
+                "card": {
+                    "name": "Bia",
+                    "class": "barbarian",
+                    "avatar": {
+                        "body": "male",
+                        "eyes": "steady",
+                        "face": "oval",
+                        "hair": "spiky",
+                        "skin": 1,
+                        "eyeColor": 0,
+                        "hairColor": 0
+                    }
+                },
+                "role": "vice",
+                "blows": 240,
+                "runes": 340,
+                "member": "5b19c438-ec21-404c-9e14-8075e3490ad7"
+            },
+            {
+                "card": {
+                    "name": "Léo",
+                    "class": "warrior",
+                    "avatar": {
+                        "body": "male",
+                        "eyes": "steady",
+                        "face": "oval",
+                        "hair": "spiky",
+                        "skin": 1,
+                        "eyeColor": 0,
+                        "hairColor": 0
+                    }
+                },
+                "role": "captain",
+                "blows": 288,
+                "runes": 410,
+                "member": "fc357131-914e-4cbe-9f7c-cc5ffd47e7ad"
+            },
+            {
+                "card": {
+                    "name": "Lia",
+                    "class": "barbarian",
+                    "avatar": {
+                        "body": "male",
+                        "eyes": "steady",
+                        "face": "oval",
+                        "hair": "spiky",
+                        "skin": 1,
+                        "eyeColor": 0,
+                        "hairColor": 0
+                    }
+                },
+                "role": "hunter",
+                "blows": 0,
+                "runes": 760,
+                "member": "18dd8725-59ea-4b6c-ae18-a3c73c10dadd"
+            },
+            {
+                "card": {
+                    "name": "Téo",
+                    "class": "monk",
+                    "avatar": {
+                        "body": "male",
+                        "eyes": "steady",
+                        "face": "oval",
+                        "hair": "spiky",
+                        "skin": 1,
+                        "eyeColor": 0,
+                        "hairColor": 0
+                    }
+                },
+                "role": "hunter",
+                "blows": 480,
+                "runes": 690,
+                "member": "8fce6ee7-03a0-4cad-8886-5d773d0e1683"
+            },
+            {
+                "card": {
+                    "name": "Nanda",
+                    "class": "warrior",
+                    "avatar": {
+                        "body": "male",
+                        "eyes": "steady",
+                        "face": "oval",
+                        "hair": "spiky",
+                        "skin": 1,
+                        "eyeColor": 0,
+                        "hairColor": 0
+                    }
+                },
+                "role": "hunter",
+                "blows": 432,
+                "runes": 620,
+                "member": "47029134-5f3d-494b-886c-20160fcc89cb"
+            },
+            {
+                "card": {
+                    "name": "Caio",
+                    "class": "barbarian",
+                    "avatar": {
+                        "body": "male",
+                        "eyes": "steady",
+                        "face": "oval",
+                        "hair": "spiky",
+                        "skin": 1,
+                        "eyeColor": 0,
+                        "hairColor": 0
+                    }
+                },
+                "role": "hunter",
+                "blows": 384,
+                "runes": 550,
+                "member": "7b0cd2cb-31a6-4633-b508-0a5b68ecaef4"
+            },
+            {
+                "card": {
+                    "name": "Duda",
+                    "class": "monk",
+                    "avatar": {
+                        "body": "male",
+                        "eyes": "steady",
+                        "face": "oval",
+                        "hair": "spiky",
+                        "skin": 1,
+                        "eyeColor": 0,
+                        "hairColor": 0
+                    }
+                },
+                "role": "hunter",
+                "blows": 336,
+                "runes": 480,
+                "member": "7ade8d45-6c21-4a37-84a7-858c683e6c89"
+            }
+        ],
+        "requests": [
+            {
+                "card": {
+                    "name": "Malu",
+                    "class": "monk",
+                    "avatar": {
+                    }
+                },
+                "runes": 920,
+                "request": "e8acd5b9-a228-49ba-a65d-61fbfe83181b"
+            },
+            {
+                "card": {
+                    "name": "Gui",
+                    "class": "barbarian",
+                    "avatar": {
+                    }
+                },
+                "runes": 990,
+                "request": "11dcb632-1562-484c-8f54-b14eb30afb6c"
+            }
+        ],
+        "min_runes": 200,
+        "description": "Treino todo dia, sem desculpa."
+    },
+    "gold": 250,
+    "wait_s": 0,
+    "requests_sent": [
+    ]
+}

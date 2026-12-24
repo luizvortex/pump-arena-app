@@ -110,6 +110,30 @@ void main() {
     expect(progress.trainedThisWeek(now), {0, 2});
   });
 
+  test('soma o dia por exercício, para o clã', () {
+    final progress = after([
+      workout(10),
+      workout(5, minute: 9),
+      workout(8, minute: 20, exercise: Exercise.squat),
+      workout(30, daysAgo: 1),
+    ]);
+    expect(progress.countsOn(now), {Exercise.pushUp: 15, Exercise.squat: 8});
+    expect(progress.countsOn(DateTime(2026, 12, 24)), isEmpty);
+  });
+
+  test('o ouro do clã soma ao saldo e volta a zero', () async {
+    final store = ProgressStore();
+    await store.setTowerGold(100);
+    await store.setClanGold(125);
+    final progress = await store.load();
+    expect(progress.clanGold, 125);
+    expect(progress.gold, 225);
+    // Um treino novo não perde o que veio do servidor.
+    expect(progress.add(workout(5)).clanGold, 125);
+    await store.setClanGold(0);
+    expect((await store.load()).gold, 100);
+  });
+
   group('guardado no aparelho', () {
     test('volta igual', () async {
       final store = ProgressStore();

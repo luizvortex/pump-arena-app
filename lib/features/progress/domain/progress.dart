@@ -27,6 +27,7 @@ class Progress {
     this.routine = const Routine(),
     this.seenRank,
     this.towerGold = 0,
+    this.clanGold = 0,
   });
 
   static const xpPerRep = 2;
@@ -72,6 +73,9 @@ class Progress {
   /// Ouro das etapas da torre ranqueada, como o servidor informou.
   final int towerGold;
 
+  /// Ouro que os clãs já deram, como o servidor informou.
+  final int clanGold;
+
   Progress _with({
     List<Workout>? workouts,
     Map<Attribute, int>? spent,
@@ -83,6 +87,7 @@ class Progress {
     routine: routine,
     seenRank: seenRank,
     towerGold: towerGold,
+    clanGold: clanGold,
   );
 
   int get xp => _trainingXp + min(_routineXp, _routineLimit);
@@ -105,6 +110,7 @@ class Progress {
 
   int get gold =>
       towerGold +
+      clanGold +
       workouts
           .where((w) => w.floorCredited)
           .fold<int>(
@@ -140,6 +146,18 @@ class Progress {
     return workouts
         .where((w) => w.day == day)
         .fold<int>(0, (sum, w) => sum + w.total);
+  }
+
+  /// Todas as repetições do dia, por exercício.
+  Map<Exercise, int> countsOn(DateTime at) {
+    final day = Workout.dayOf(at);
+    final counts = <Exercise, int>{};
+    for (final w in workouts.where((w) => w.day == day)) {
+      for (final MapEntry(:key, :value) in w.reps.entries) {
+        counts[key] = (counts[key] ?? 0) + value;
+      }
+    }
+    return counts;
   }
 
   /// Repetições da missão do dia. Parte da experiência e sobe só com as

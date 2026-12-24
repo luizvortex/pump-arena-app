@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/sample/sample_data.dart';
 import '../../../account/domain/account.dart';
 import '../../../account/presentation/pages/account_page.dart';
+import '../../../clan/domain/clan_gateway.dart';
+import '../../../clan/domain/clan_hall.dart';
 import '../../../clan/presentation/clan_page.dart';
 import '../../../duel/domain/duel.dart';
 import '../../../duel/domain/duel_gateway.dart';
@@ -38,6 +40,7 @@ class HomePage extends StatefulWidget {
     required this.reminders,
     this.account,
     this.duels,
+    this.clans,
   });
 
   final Hunter hunter;
@@ -48,6 +51,9 @@ class HomePage extends StatefulWidget {
 
   /// Servidor dos duelos; nulo para só treinar com rival simulado.
   final DuelGateway? duels;
+
+  /// Servidor dos clãs; nulo enquanto o app não tem servidor.
+  final ClanGateway? clans;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -70,6 +76,14 @@ class _HomePageState extends State<HomePage> {
   int _towerRequest = 0;
   late Exercise _exercise = widget.hunter.hunterClass.specialty;
   late final AppLifecycleListener _lifecycle;
+
+  late final ClanHall? _clan = switch (widget.clans) {
+    final gateway? => ClanHall(
+      gateway,
+      onGold: (gold) => unawaited(_store.setClanGold(gold)),
+    ),
+    null => null,
+  };
 
   /// A casca está à vista, sem outra tela ou aviso por cima.
   bool _onTop = false;
@@ -102,6 +116,11 @@ class _HomePageState extends State<HomePage> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _showRank());
       // Um duelo ou a entrada na conta pode ter mudado as runas.
       if (_ranked) unawaited(_loadTower());
+      if (_tab == MainTab.clan) {
+        unawaited(_openClan());
+      } else {
+        unawaited(_strike());
+      }
     }
   }
 
@@ -109,6 +128,7 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     ProgressStore.saves.removeListener(_load);
     _lifecycle.dispose();
+    _clan?.dispose();
     super.dispose();
   }
 
@@ -181,6 +201,24 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  DuelCard get _card => DuelCard(
+    name: widget.hunter.name,
+    avatar: widget.hunter.avatar,
+    hunterClass: widget.hunter.hunterClass,
+  );
+
+  Future<void> _openClan() async {
+    final reps = (await _store.load()).countsOn(DateTime.now());
+    if (mounted) await _clan?.open(_card, reps);
+  }
+
+  /// De volta de um treino: os golpes vão para o clã, se houver um.
+  Future<void> _strike() async {
+    if (_clan == null) return;
+    final reps = (await _store.load()).countsOn(DateTime.now());
+    if (mounted) await _clan.strike(reps);
+  }
+
   void _setMode({required bool ranked}) {
     setState(() => _ranked = ranked);
     if (ranked) unawaited(_loadTower());
@@ -233,7 +271,12 @@ class _HomePageState extends State<HomePage> {
     ).where((m) => !m.complete).length,
   };
 
-  void _open(MainTab tab) => setState(() => _tab = tab);
+  void _open(MainTab tab) {
+    setState(() => _tab = tab);
+    if (tab == MainTab.clan) unawaited(_openClan());
+    // Um fôlego doado no clã muda o da ranqueada.
+    if (tab == MainTab.play && _ranked) unawaited(_loadTower());
+  }
 
   @override
   Widget build(BuildContext context) => PopScope(
@@ -262,7 +305,17 @@ class _HomePageState extends State<HomePage> {
           onReplayIntro: widget.onReplayIntro,
           onAccount: _openAccount,
         ),
-        MainTab.clan => const ClanPage(),
+        MainTab.clan => ClanPage(
+          hall: _clan,
+          card: _card,
+          gold: _progress.gold,
+          onSignIn: _openAccount,
+          onRetry: () => unawaited(_openClan()),
+          onTrain: () => setState(() {
+            _ranked = false;
+            _tab = MainTab.play;
+          }),
+        ),
         MainTab.missions => MissionsPage(
           hunter: widget.hunter,
           progress: _progress,

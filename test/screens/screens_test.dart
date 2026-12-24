@@ -626,7 +626,7 @@ void main() {
 
     await tester.tap(find.text('Clã'));
     await tester.pumpAndSettle();
-    expect(find.text('EM BREVE'), findsOneWidget);
+    expect(find.text('AINDA SEM SERVIDOR'), findsOneWidget);
     await shot(tester, 'h1e-cla');
 
     await tester.tap(find.text('Missões'));

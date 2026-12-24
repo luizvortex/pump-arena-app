@@ -20,8 +20,9 @@ class ProgressStore {
   static const _routineKey = 'rotina';
   static const _rankKey = 'rank';
 
-  /// Fica fora da cópia da conta: o valor certo está no servidor.
+  /// Ficam fora da cópia da conta: o valor certo está no servidor.
   static const _towerGoldKey = 'ouro-torre';
+  static const _clanGoldKey = 'ouro-cla';
 
   /// Muda a cada gravação, para outras telas se atualizarem.
   static final saves = ValueNotifier(0);
@@ -51,6 +52,7 @@ class ProgressStore {
       routine: Routine.fromJson(await _readMap(_routineKey)),
       seenRank: Rank.values.where((r) => r.name == rank).firstOrNull,
       towerGold: await _prefs.getInt(_towerGoldKey) ?? 0,
+      clanGold: await _prefs.getInt(_clanGoldKey) ?? 0,
     );
   }
 
@@ -117,9 +119,14 @@ class ProgressStore {
   });
 
   /// O total que a torre ranqueada já deu, sempre o do servidor.
-  Future<void> setTowerGold(int gold) => _enqueue(() async {
-    if ((await _prefs.getInt(_towerGoldKey) ?? 0) == gold) return;
-    await _prefs.setInt(_towerGoldKey, gold);
+  Future<void> setTowerGold(int gold) => _setGold(_towerGoldKey, gold);
+
+  /// O total que os clãs já deram, sempre o do servidor.
+  Future<void> setClanGold(int gold) => _setGold(_clanGoldKey, gold);
+
+  Future<void> _setGold(String key, int gold) => _enqueue(() async {
+    if ((await _prefs.getInt(key) ?? 0) == gold) return;
+    await _prefs.setInt(key, gold);
     saves.value++;
   });
 

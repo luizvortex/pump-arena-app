@@ -15,7 +15,7 @@ typedef DuelRpc =
 
 /// Duelos no Supabase. As regras ficam em supabase/migrations.
 class SupabaseDuelGateway implements DuelGateway {
-  SupabaseDuelGateway({DuelRpc rpc = _supabase, DateTime Function()? now})
+  SupabaseDuelGateway({DuelRpc rpc = supabase, DateTime Function()? now})
     : _rpc = rpc,
       _now = now ?? DateTime.now;
 
@@ -176,11 +176,12 @@ class SupabaseDuelGateway implements DuelGateway {
       final reply = await _rpc(function, params).timeout(timeout);
       return read(reply as Map<String, Object?>);
     } on Object catch (error, stack) {
-      Error.throwWithStackTrace(DuelFailure(_errorOf(error)), stack);
+      Error.throwWithStackTrace(DuelFailure(errorOf(error)), stack);
     }
   }
 
-  static DuelError _errorOf(Object error) => switch (error) {
+  /// O que deu errado, dito para a pessoa.
+  static DuelError errorOf(Object error) => switch (error) {
     DuelFailure(:final error) => error,
     TimeoutException() ||
     IOException() ||
@@ -216,7 +217,8 @@ class SupabaseDuelGateway implements DuelGateway {
     _ => DuelError.unknown,
   };
 
-  static Future<Object?> _supabase(
+  /// Chama o servidor com a sessão da conta.
+  static Future<Object?> supabase(
     String function,
     Map<String, Object?> params,
   ) async {
