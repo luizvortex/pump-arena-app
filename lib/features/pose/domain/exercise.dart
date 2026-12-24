@@ -58,7 +58,8 @@ enum Exercise {
     bendHint: 'DESÇA',
     extendHint: 'SUBA',
     deeperHint: 'Desça mais para acender o fogo',
-    cameraTip: 'É assim que ela enxerga o cotovelo dobrar.',
+    cameraTip:
+        'O app reconhece sozinho. Deixe os dois braços à vista de frente.',
   ),
 
   /// Com os joelhos dobrados, deitado o quadril mede de 120 a 135 graus. Por

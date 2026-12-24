@@ -177,7 +177,9 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
                   const _Tip(
                     icon: Icons.stay_current_portrait,
                     title: 'Celular no chão, apoiado',
-                    text: 'Encoste em algo firme, com a tela virada para você.',
+                    text:
+                        'Em pé ou deitado, encostado em algo firme, com a tela '
+                        'virada para você.',
                   ),
                   _Tip(
                     icon: Icons.straighten,
