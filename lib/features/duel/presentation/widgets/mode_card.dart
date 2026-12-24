@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_icons.dart';
-import '../../../pose/data/simulated_pose_source.dart';
 import '../../../pose/domain/exercise.dart';
 import '../../../pose/domain/muscle.dart';
-import '../../../pose/presentation/widgets/skeleton_painter.dart';
+import '../../../pose/presentation/widgets/exercise_figure.dart';
 import '../../../ranked/domain/ranked.dart';
 import '../../../ranked/presentation/mode_style.dart';
 
@@ -67,21 +66,12 @@ class ModeCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  child: ClipRect(
-                    child: OverflowBox(
-                      maxWidth: _figure,
-                      maxHeight: _figure,
-                      child: CustomPaint(
-                        size: const Size.square(_figure),
-                        painter: SkeletonPainter(
-                          frame: exerciseFrame(
-                            exercise,
-                            depth: 0.7,
-                            aspectRatio: 1,
-                          ),
-                          color: color,
-                        ),
-                      ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: ExerciseFigure(
+                      exercise,
+                      color: color,
+                      size: _figure,
                     ),
                   ),
                 ),
