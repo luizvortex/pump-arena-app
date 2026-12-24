@@ -1392,6 +1392,19 @@ void main() {
     expect(find.text('ENTRAR NO ANDAR 2'), findsOneWidget);
   });
 
+  testWidgets('a entrada do duelo fica no alto dos portais', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
+    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Portais'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'v1-portais-duelo');
+    await tester.tap(find.text('ENFRENTE UM RIVAL'));
+    await tester.pumpAndSettle();
+    expect(find.text('Duelo online ainda não disponível'), findsOneWidget);
+  });
+
   testWidgets('um toque pula a abertura', (tester) async {
     await setScreen(tester, portrait);
     await HunterStore().save(const Hunter(name: 'Luiz'));

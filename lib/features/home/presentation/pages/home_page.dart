@@ -164,9 +164,9 @@ class _HomePageState extends State<HomePage> {
     online: widget.duels,
     onSignIn: switch (widget.account) {
       final account? => () => unawaited(
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => AccountPage(account)),
-        ),
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => AccountPage(account))),
       ),
       null => null,
     },

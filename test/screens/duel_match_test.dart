@@ -298,7 +298,7 @@ void main() {
     await advance(tester, 8000);
     await tester.tap(find.text('SAIR'));
     await advance(tester, 400);
-    expect(find.textContaining('conta como derrota'), findsOneWidget);
+    expect(find.textContaining('Vale só o que você já fez'), findsOneWidget);
     await shot(tester, '07-sair');
     await tester.tap(find.text('Ficar'));
     await advance(tester, 400);

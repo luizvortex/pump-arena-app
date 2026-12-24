@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pump_arena/core/theme/app_theme.dart';
+import 'package:pump_arena/features/duel/data/training_duel_gateway.dart';
 import 'package:pump_arena/features/duel/presentation/duel_flow.dart';
 import 'package:pump_arena/features/hunter/domain/hunter.dart';
 import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
@@ -22,10 +23,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     var now = DateTime(2026, 12, 24, 12);
-    // FLOW
     final flow = DuelFlow(
       hunter: const Hunter(name: 'Luiz'),
       training: TrainingDuelGateway(now: () => now),
+      now: () => now,
       openSource: (exercise) => SimulatedPoseSource(exercise: () => exercise),
     );
     await tester.pumpWidget(
@@ -51,12 +52,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('TREINAR COM RIVAL SIMULADO'));
     await until(find.text('DUELAR DE NOVO'));
+    await tester.pumpAndSettle();
     expect(find.text('Treino: não vale pontos'), findsOneWidget);
 
     // Outro duelo, sem passar pela escolha.
     await tester.tap(find.text('DUELAR DE NOVO'));
-    await until(find.text('PROCURANDO RIVAL'));
+    await until(find.text('PREPARANDO RIVAL'));
+    // O resultado anterior termina de sair da tela.
+    await tester.pump(const Duration(seconds: 1));
     await until(find.text('DUELAR DE NOVO'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sair'));
     await tester.pumpAndSettle();
     expect(find.text('TREINAR COM RIVAL SIMULADO'), findsOneWidget);

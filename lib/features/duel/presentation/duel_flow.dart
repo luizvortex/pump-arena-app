@@ -24,6 +24,7 @@ class DuelFlow {
     DuelGateway? training,
     this.openSource = _camera,
     this.onSignIn,
+    this.now = DateTime.now,
   }) : training = training ?? TrainingDuelGateway();
 
   final Hunter hunter;
@@ -33,6 +34,9 @@ class DuelFlow {
   final DuelGateway training;
   final PoseSource Function(Exercise exercise) openSource;
   final VoidCallback? onSignIn;
+
+  /// Relógio, para os testes.
+  final DateTime Function() now;
 
   // O ML Kit não existe na web, então lá só há a simulação.
   static PoseSource _camera(Exercise exercise) => kIsWeb
@@ -74,6 +78,7 @@ class DuelFlow {
         gateway: gateway,
         duel: duel,
         source: source,
+        now: now,
         record: source is! SimulatedPoseSource,
         onResult: (context, result) => _result(context, gateway, duel, result),
       ),

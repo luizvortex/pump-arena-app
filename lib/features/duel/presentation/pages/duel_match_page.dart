@@ -166,13 +166,16 @@ class _DuelMatchPageState extends State<DuelMatchPage> {
         'Sair sem ver o resultado?',
         widget.duel.training
             ? 'O treino já terminou e não vale pontos.'
-            : 'Se o placar não chegar ao servidor, o duelo conta como derrota.',
+            : 'Vale o último placar que chegou ao servidor.',
       ),
       _ when widget.duel.training => (
         'Sair do treino?',
         'O duelo de treino termina aqui. Você não perde pontos.',
       ),
-      _ => ('Sair do duelo?', 'Sair agora conta como derrota.'),
+      _ => (
+        'Sair do duelo?',
+        'Vale só o que você já fez, e o rival continua até o fim.',
+      ),
     };
     final leave = await showDialog<bool>(
       context: context,
