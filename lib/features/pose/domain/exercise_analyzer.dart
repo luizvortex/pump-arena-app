@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'arm_reach.dart';
+import 'camera_view.dart';
 import 'exercise.dart';
 import 'pose_frame.dart';
 import 'planted_hands.dart';
@@ -26,7 +27,7 @@ class ExerciseReading {
 
 /// Transforma imagens analisadas em repetições de um exercício.
 class ExerciseAnalyzer {
-  ExerciseAnalyzer(this.exercise) : counter = RepCounter(exercise);
+  ExerciseAnalyzer(this.exercise, {this.view}) : counter = RepCounter(exercise);
 
   static const minLikelihood = 0.5;
 
@@ -60,6 +61,9 @@ class ExerciseAnalyzer {
   static const _rightTorso = [BodyPoint.rightShoulder, BodyPoint.rightHip];
 
   final Exercise exercise;
+
+  /// Só vale na flexão. Nulo: descobre pela imagem.
+  final CameraView? view;
   final RepCounter counter;
   final List<({Duration at, double angle})> _recent = [];
   final _arm = ArmReach();
@@ -69,7 +73,10 @@ class ExerciseAnalyzer {
 
   ExerciseReading analyze(PoseFrame frame) {
     // De frente o peito encobre o quadril: bastam os braços.
-    final facing = exercise == Exercise.pushUp && _facingPushUp(frame);
+    final facing =
+        exercise == Exercise.pushUp &&
+        view != CameraView.side &&
+        _facingPushUp(frame);
     final left = _confidence(
       frame,
       exercise.left,
@@ -80,6 +87,14 @@ class ExerciseAnalyzer {
       exercise.right,
       facing ? const [] : _rightTorso,
     );
+    if (exercise == Exercise.pushUp && view == CameraView.front && !facing) {
+      return _lost(
+        frame,
+        max(left, right) < minLikelihood
+            ? PoseStatus.notVisible
+            : PoseStatus.notInPosition,
+      );
+    }
     if (max(left, right) < minLikelihood) {
       return _lost(frame, PoseStatus.notVisible);
     }
