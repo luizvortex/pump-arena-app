@@ -1459,7 +1459,7 @@ void main() {
     );
     await advance(tester, 1200);
     await shot(tester, 'b1-andar');
-    await until(tester, find.text('25,5 / 30'));
+    await until(tester, find.text('16,3 / 30'));
     await advance(tester, 300);
     await shot(tester, 'b2-dupla');
     await until(tester, find.text('DERROTADO!'));
@@ -1491,7 +1491,7 @@ void main() {
       ),
     );
     await loadSprites(tester);
-    await until(tester, find.text('13,5 / 18'));
+    await until(tester, find.text('9,3 / 18'));
     await advance(tester, 900);
     await shot(tester, 'b7-trio');
     await tester.pumpWidget(const SizedBox());
@@ -1780,7 +1780,7 @@ void main() {
         waves: const [
           [Enemy.goblinDardo, Enemy.goblinBerserker],
         ],
-        isResting: (s) => s >= 14.4,
+        isResting: (s) => s >= 12,
         onDefeated: saved.add,
       ),
     );
@@ -1841,7 +1841,7 @@ void main() {
     await loadSprites(tester);
     await advance(tester, 1200);
     await shot(tester, 'b5-andar-deitado');
-    await until(tester, find.text('17,5 / 22'));
+    await until(tester, find.text('13,3 / 22'));
     await advance(tester, 300);
     await shot(tester, 'b6-luta-deitado');
     await tester.pumpWidget(const SizedBox());

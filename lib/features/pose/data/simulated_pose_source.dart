@@ -18,7 +18,7 @@ class SimulatedPoseSource implements PoseSource {
   static const _repSeconds = 2.4;
 
   /// Começa rasa e vai aprofundando, para mostrar a zona de poder e o fogo.
-  static const _depths = [0.88, 0.95, 0.98, 1.0, 1.03, 1.06];
+  static const _depths = [0.775, 0.88, 0.925, 0.955, 1.0, 1.04];
 
   final double aspectRatio;
 
