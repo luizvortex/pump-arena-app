@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -9,7 +10,7 @@ import '../../domain/crest.dart';
 import '../widgets/crest_view.dart';
 
 /// Monta o brasão do clã, peça por peça. Devolve o [Crest] ao salvar, ou
-/// nulo se a pessoa voltar sem salvar.
+/// nulo se a pessoa sair sem salvar.
 class CrestEditorPage extends StatefulWidget {
   const CrestEditorPage({super.key, this.initial = const Crest()});
 
@@ -47,26 +48,62 @@ class _CrestEditorPageState extends State<CrestEditorPage> {
 
   void _save() => Navigator.of(context).pop(_crest);
 
+  /// Nulo se a pessoa fechar a pergunta sem escolher: continua editando.
+  Future<void> _confirmLeave() async {
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Salvar o brasão?'),
+        content: const Text('Você mudou o brasão e ainda não salvou.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+            child: const Text('Descartar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Salvar'),
+          ),
+        ],
+      ),
+    );
+    if (save == null || !mounted) return;
+    Navigator.of(context).pop(save ? _crest : null);
+  }
+
+  /// O símbolo se confunde com alguma cor do campo que aparece.
+  bool get _faint => [
+    _crest.colorA,
+    if (_crest.field != CrestField.plain) _crest.colorB,
+  ].any((color) => color.contrast(_crest.colorC) < Crest.minContrast);
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final wide = size.width > size.height && size.width >= 640;
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.ink,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        toolbarHeight: wide ? 48 : null,
-        title: Text(
-          'BRASÃO DO CLÃ',
-          style: Theme.of(
-            context,
-          ).textTheme.displayLarge?.copyWith(fontSize: 30, height: 1),
+    return PopScope(
+      canPop: _crest == widget.initial,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_confirmLeave());
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: AppColors.ink,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: false,
+          toolbarHeight: wide ? 48 : null,
+          title: Text(
+            'BRASÃO DO CLÃ',
+            style: Theme.of(
+              context,
+            ).textTheme.displayLarge?.copyWith(fontSize: 30, height: 1),
+          ),
         ),
+        body: wide ? _wide() : _tall(),
       ),
-      body: wide ? _wide() : _tall(),
     );
   }
 
@@ -232,7 +269,17 @@ class _CrestEditorPageState extends State<CrestEditorPage> {
       (value) => _crest.copyWith(frame: value),
       side,
     ),
-    _Tab.colors => _colors(side),
+    _Tab.colors => Column(
+      children: [
+        Expanded(child: _colors(side)),
+        // Fora da rolagem: aparece sempre e não empurra as cores.
+        if (_faint)
+          Padding(
+            padding: EdgeInsets.fromLTRB(side, 8, side, 8),
+            child: const _FaintNotice(),
+          ),
+      ],
+    ),
   };
 
   /// Cada opção mostra o brasão atual já com aquela peça.
@@ -398,6 +445,30 @@ class _Option extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// Aviso de cores parecidas. Só orienta: dá para salvar assim mesmo.
+class _FaintNotice extends StatelessWidget {
+  const _FaintNotice();
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const Icon(Icons.contrast, size: 18, color: AppColors.gold),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Semantics(
+          liveRegion: true,
+          child: Text(
+            'Símbolo e campo com pouco contraste.',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(fontSize: 14, height: 1.3),
+          ),
+        ),
+      ),
+    ],
   );
 }
 

@@ -132,22 +132,27 @@ final _rightHalf = _p('M50 -20 L120 -20 L120 120 L50 120 Z');
 
 List<CrestPart> _sword() => [
   CrestPart(
-    _p('M45.5 66 L54.5 66 L54 88 L46 88 Z'),
-    lines: _p('M45 74 L55 71 M45 80 L55 77 M45 86 L55 83'),
-  ),
-  CrestPart(_circle(50, 92, 7), shade: _circle(54, 96, 7)),
-  CrestPart(
-    _p('M50 -2 L62 14 L60 64 L40 64 L38 14 Z'),
+    _p('M43 72 L57 72 L56 92 L44 92 Z'),
     shade: _rightHalf,
-    light: _p('M50 -2 L38 14 L40 64 L44 64 L43 15 Z'),
-    lines: _p('M50 16 L50 58'),
+    lines: _p('M42 82 L58 78 M42 89 L58 85'),
+  ),
+  CrestPart(_circle(50, 97, 8), shade: _circle(55, 102, 9)),
+  CrestPart(
+    _p('M50 -7 L65 13 L62 68 L38 68 L35 13 Z'),
+    shade: _rightHalf,
+    light: _p('M50 -7 L35 13 L38 68 L43 68 L41 14 Z'),
+    ink: _p('M50 15 L53 21 L52.3 60 L47.7 60 L47 21 Z'),
   ),
   CrestPart(
     _p(
-      'M22 56 C30 63 40 60 50 60 C60 60 70 63 78 56 L82 64 '
-      'C74 75 62 71 50 72 C38 71 26 75 18 64 Z',
+      'M11 56 C23 66 36 62 50 62 C64 62 77 66 89 56 L94 66 '
+      'C83 80 66 76 50 79 C34 76 17 80 6 66 Z',
     ),
-    light: _p('M22 56 C30 63 40 60 50 60 C60 60 70 63 78 56 L78 62 L22 62 Z'),
+    light: _p(
+      'M11 56 C23 66 36 62 50 62 C64 62 77 66 89 56 L91 61 '
+      'C77 71 64 67 50 67 C36 67 23 71 9 61 Z',
+    ),
+    ink: _p('M50 65 L55 70.5 L50 76 L45 70.5 Z'),
   ),
 ];
 
@@ -391,43 +396,65 @@ List<CrestPart> _tower() => [
   ),
 ];
 
-List<CrestPart> _portal() => [
-  for (final part in [
-    // Energia no vão.
+List<CrestPart> _portal() {
+  // Dois braços escuros girando na energia que enche o vão.
+  final swirl = _union([
+    for (final turn in const [0.0, math.pi]) _arm(turn),
+  ]);
+  return [
     CrestPart(
-      _p(
-        'M50 24 C53 46 57 52 72 58 C57 63 53 70 50 94 '
-        'C47 70 43 63 28 58 C43 52 47 46 50 24 Z',
-      ),
-      light: _p('M50 40 L55 58 L50 78 L45 58 Z'),
+      _p('M18 88 L18 46 C18 -6 82 -6 82 46 L82 88 Z'),
+      light: _circle(50, 47, 13),
+      ink: swirl,
     ),
     CrestPart(
       _cut(
-        _p('M10 99 L10 46 C10 -14 90 -14 90 46 L90 99 Z'),
-        _p('M27 110 L27 48 C27 12 73 12 73 48 L73 110 Z'),
+        _p('M7 90 L7 46 C7 -18 93 -18 93 46 L93 90 Z'),
+        _p('M22 100 L22 48 C22 4 78 4 78 48 L78 100 Z'),
       ),
       shade: _p(
-        'M73 48 L73 110 L81 110 L81 44 C80 20 66 8 50 6 L50 -10 '
-        'L100 -10 L100 110 L73 110 Z',
+        'M78 100 L78 48 C78 26 64 15 50 15 L50 6 C72 6 85 22 85 46 '
+        'L85 -20 L110 -20 L110 100 Z',
       ),
       light: _p(
-        'M10 110 L10 46 C10 -14 60 -10 70 8 C40 -4 16 14 16 46 L16 110 Z',
+        'M7 100 L7 46 C7 -18 60 -10 74 4 C40 -8 13 12 13 46 '
+        'L13 100 Z',
       ),
       lines: _p(
-        'M9 72 L28 72 M72 72 L91 72 M10 45 L28 47 M90 45 L72 47 '
-        'M20 15 L34 28 M80 15 L66 28',
+        'M5 70 L23 70 M77 70 L95 70 M5 46 L23 48 M95 46 L77 48 '
+        'M15 18 L30 28 M85 18 L70 28',
       ),
       lineWidth: 3,
     ),
+    CrestPart(_p('M40 -6 L60 -6 L57 12 L50 16 L43 12 Z'), shade: _rightHalf),
+    // Degraus de pedra.
     CrestPart(
-      _p('M50 -4 L61 5 L58 26 L50 32 L42 26 L39 5 Z'),
-      shade: _rightHalf,
+      _p('M4 82 L96 82 L96 92 L4 92 Z'),
+      light: _p('M3 82 L97 82 L97 85 L3 85 Z'),
     ),
-    CrestPart(_p('M4 90 L31 90 L31 101 L4 101 Z')),
-    CrestPart(_p('M69 90 L96 90 L96 101 L69 101 Z')),
-  ])
-    part.moved(_turn(0, scale: 0.93)),
-];
+    CrestPart(
+      _p('M-1 91 L101 91 L101 101 L-1 101 Z'),
+      shade: _p('M-4 97 L104 97 L104 104 L-4 104 Z'),
+    ),
+  ];
+}
+
+/// Braço de espiral, mais grosso no meio e fino nas pontas.
+Path _arm(double turn) {
+  Offset at(double t, double side) {
+    final angle = turn + t * 1.5 * math.pi;
+    final radius = 4 + 25 * t + side * (1.5 + 3.8 * math.sin(math.pi * t));
+    return Offset(
+      50 + math.cos(angle) * radius,
+      47 + math.sin(angle) * radius * 1.2,
+    );
+  }
+
+  return Path()..addPolygon([
+    for (var i = 0; i <= 24; i++) at(i / 24, 1),
+    for (var i = 24; i >= 0; i--) at(i / 24, -1),
+  ], true);
+}
 
 List<CrestPart> _rune() => [
   CrestPart(
@@ -441,8 +468,8 @@ List<CrestPart> _rune() => [
     ),
     light: _p('M52 -1 L34 6 L20 24 L15 56 L21 54 L26 27 L37 13 L68 18 Z'),
     ink: _p(
-      'M45 17 L53 17 L53 34 L67 25 L67 35 L53 45 L53 57 L67 66 L67 76 '
-      'L53 67 L53 85 L45 85 L45 58 L31 49 L31 39 L45 48 Z',
+      'M42 13 L55 13 L55 28 L71 18 L71 33 L55 44 L55 54 L71 64 L71 79 '
+      'L55 69 L55 88 L42 88 L42 62 L26 52 L26 37 L42 47 Z',
     ),
   ),
 ];

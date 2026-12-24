@@ -28,6 +28,9 @@ const _initial = Crest(
   colorB: CrestColor.coal,
 );
 
+bool _isCrimsonSymbol(Widget widget) =>
+    widget is Semantics && widget.properties.label == 'Símbolo: Carmim';
+
 void main() {
   setUpAll(() async {
     GoogleFonts.config.allowRuntimeFetching = false;
@@ -161,13 +164,70 @@ void main() {
     expect(await result, drawn);
   });
 
-  testWidgets('voltar sem salvar não devolve nada', (tester) async {
+  testWidgets('sem mudança, voltar sai direto', (tester) async {
     setScreen(tester);
     final result = await open(tester);
+    // Mudar e desfazer também conta como sem mudança.
     await choose(tester, find.text('Redondo'));
+    await choose(tester, find.text('Clássico'));
     await tester.pageBack();
     await tester.pumpAndSettle();
+    expect(find.byType(CrestEditorPage), findsNothing);
     expect(await result, isNull);
+  });
+
+  testWidgets('com mudança, voltar pergunta antes de sair', (tester) async {
+    setScreen(tester);
+    var result = await open(tester);
+    await choose(tester, find.text('Redondo'));
+    // Botão da tela; tocar fora da pergunta continua a edição.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Salvar o brasão?'), findsOneWidget);
+    await shot(tester, 'brasao-sair');
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('Salvar o brasão?'), findsNothing);
+    expect(shown(tester).shape, CrestShape.round);
+    // Botão do Android.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Descartar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CrestEditorPage), findsNothing);
+    expect(await result, isNull);
+
+    result = await open(tester);
+    await choose(tester, find.text('Redondo'));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+    expect(await result, _initial.copyWith(shape: CrestShape.round));
+  });
+
+  testWidgets('avisa do pouco contraste e deixa salvar', (tester) async {
+    final semantics = tester.ensureSemantics();
+    setScreen(tester);
+    final result = await open(tester);
+    final notice = find.textContaining('pouco contraste');
+    await openTab(tester, 'CORES');
+    expect(notice, findsNothing);
+    // Parecido só com a segunda cor também avisa.
+    await choose(tester, find.bySemanticsLabel('Segunda cor: Gelo'));
+    expect(notice, findsOneWidget);
+    await shot(tester, 'brasao-aviso');
+    // No campo liso a segunda cor não aparece, então não conta.
+    await openTab(tester, 'CAMPO');
+    await choose(tester, find.text('Liso'));
+    await openTab(tester, 'CORES');
+    expect(notice, findsNothing);
+    await choose(tester, find.bySemanticsLabel('Símbolo: Carmim'));
+    expect(notice, findsOneWidget);
+    await tester.tap(find.text('SALVAR'));
+    await tester.pumpAndSettle();
+    expect((await result)?.colorC, CrestColor.crimson);
+    semantics.dispose();
   });
 
   testWidgets('campo liso esconde a segunda cor', (tester) async {
@@ -194,6 +254,10 @@ void main() {
         await openTab(tester, tab);
         await shot(tester, 'brasao-$name-$i');
       }
+      // O aviso também precisa caber.
+      await choose(tester, find.byWidgetPredicate(_isCrimsonSymbol));
+      expect(find.textContaining('pouco contraste'), findsOneWidget);
+      await shot(tester, 'brasao-$name-aviso');
       // Com as animações desligadas, a troca é na hora.
       await tester.tap(find.text('Sortear'));
       await tester.pump();
