@@ -59,7 +59,7 @@ class ModeCard extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: RadialGradient(
-                      radius: 0.62,
+                      radius: 0.5,
                       colors: [
                         color.withValues(alpha: selected ? 0.26 : 0.12),
                         color.withValues(alpha: 0),
