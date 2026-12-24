@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../../../pose/data/simulated_pose_source.dart';
 import '../../../pose/domain/exercise.dart';
-import '../../../pose/presentation/widgets/skeleton_painter.dart';
+import '../../../pose/presentation/widgets/exercise_figure.dart';
+import '../../../ranked/presentation/mode_style.dart';
 
 /// Mostra a regra do jogo: cada repetição golpeia, e a completa golpeia mais.
 /// Passa pelos três exercícios, com uma repetição curta e uma completa de cada.
@@ -81,9 +81,15 @@ class _StrikeDemoState extends State<StrikeDemo>
       fit: StackFit.expand,
       children: [
         Align(
-          alignment: const Alignment(0, -0.75),
+          // Onde a figura deixa espaço: acima dela ou, no agachamento, à
+          // frente.
+          alignment: switch (exercise) {
+            Exercise.pushUp => const Alignment(0, -0.96),
+            Exercise.sitUp => const Alignment(0.3, -0.8),
+            Exercise.squat => const Alignment(1, -0.75),
+          },
           child: FractionallySizedBox(
-            heightFactor: 0.58,
+            heightFactor: 0.5,
             child: Transform.translate(
               offset: Offset(shake, 0),
               child: Image.asset(
@@ -97,10 +103,23 @@ class _StrikeDemoState extends State<StrikeDemo>
             ),
           ),
         ),
-        CustomPaint(
-          painter: SkeletonPainter(
-            frame: exerciseFrame(exercise, depth: depth, aspectRatio: 0.95),
-            color: theme.colorScheme.secondary,
+        Padding(
+          padding: const EdgeInsets.only(bottom: 44),
+          child: Align(
+            alignment: exercise == Exercise.squat
+                ? Alignment.bottomLeft
+                : Alignment.bottomCenter,
+            child: FractionallySizedBox(
+              widthFactor: exercise == Exercise.sitUp ? 0.94 : 0.8,
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: ExerciseFigure(
+                  exercise,
+                  color: exercise.color,
+                  depth: depth,
+                ),
+              ),
+            ),
           ),
         ),
         if (hit)

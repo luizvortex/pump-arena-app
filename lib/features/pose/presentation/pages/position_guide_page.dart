@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -13,10 +14,11 @@ import '../../../hunter/domain/hunter_class.dart';
 import '../../../progress/data/progress_store.dart';
 import '../../../progress/domain/attribute_effect.dart';
 import '../../../hunter/presentation/widgets/class_emblem.dart';
+import '../../../ranked/presentation/mode_style.dart';
 import '../../data/camera_pose_source.dart';
 import '../../data/simulated_pose_source.dart';
 import '../../domain/exercise.dart';
-import '../widgets/skeleton_painter.dart';
+import '../widgets/exercise_figure.dart';
 import 'workout_page.dart';
 
 /// Ensina a posicionar o celular antes de abrir a câmera.
@@ -149,27 +151,31 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
                   ],
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: AspectRatio(
-                      aspectRatio: 1.5,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset(
-                            'assets/game/scenes/'
-                            '${widget.dungeon?.floors.first.scene ?? 'caverna-goblins.webp'}',
-                            fit: BoxFit.cover,
-                          ),
-                          CustomPaint(
-                            painter: SkeletonPainter(
-                              frame: exerciseFrame(
-                                _exercise,
-                                depth: _exercise == Exercise.pushUp ? 0 : 0.7,
-                                aspectRatio: 1.5,
-                              ),
-                              color: theme.colorScheme.secondary,
+                    child: LayoutBuilder(
+                      builder: (context, box) => SizedBox(
+                        // Deitado, a figura inteira cabe acima do botão.
+                        height: min(
+                          box.maxWidth / 1.5,
+                          MediaQuery.sizeOf(context).height * 0.6,
+                        ),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.asset(
+                              'assets/game/scenes/'
+                              '${widget.dungeon?.floors.first.scene ?? 'caverna-goblins.webp'}',
+                              fit: BoxFit.cover,
                             ),
-                          ),
-                        ],
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: ExerciseFigure(
+                                _exercise,
+                                color: _exercise.color,
+                                depth: 0,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
