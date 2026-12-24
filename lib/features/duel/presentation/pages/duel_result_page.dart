@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/game_icons.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../ranked/domain/breath.dart';
 import '../../../ranked/domain/ranked.dart';
@@ -12,6 +11,7 @@ import '../../../ranked/presentation/widgets/breath_clock.dart';
 import '../../../ranked/presentation/widgets/prize_icon.dart';
 import '../../domain/duel.dart';
 import '../widgets/hex_avatar.dart';
+import '../widgets/rune_change.dart';
 import '../widgets/versus_bolt.dart';
 
 /// Fim do duelo: quem venceu, por quanto e o que mudou nas runas.
@@ -306,75 +306,50 @@ class _Rating extends StatelessWidget {
         ),
       );
     }
-    final color = change > 0
-        ? AppColors.good
-        : change < 0
-        ? AppColors.danger
-        : AppColors.muted;
-    final runes = SurfaceCard(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-      child: MergeSemantics(
-        child: Row(
-          children: [
-            GameIcon(GameSymbol.rune, size: 30, color: duel.exercise.color),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Runas de ${duel.exercise.singular}',
-                style: text.labelLarge,
-              ),
-            ),
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : const Duration(milliseconds: 1400),
-              // Espera um pouco para a pessoa ver de onde saiu.
-              curve: const Interval(0.3, 1, curve: Curves.easeOut),
-              builder: (context, t, _) => Text(
-                '${(ranked.runes - change * (1 - t)).round()}',
-                style: text.displayLarge?.copyWith(fontSize: 36, height: 1.1),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                change > 0 ? '+$change' : '$change',
-                style: text.labelLarge?.copyWith(fontSize: 18, color: color),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final many = change.abs();
+    final runes = RuneChange(
+      label: 'Runas de ${duel.exercise.singular}',
+      detail: switch (result.outcome) {
+        _ when change > 0 => 'Você acendeu $many',
+        _ when change < 0 => many == 1 ? '1 se apagou' : '$many se apagaram',
+        DuelOutcome.win => 'Todas já estão acesas',
+        DuelOutcome.loss => 'Nenhuma se apagou: seu andar está seguro',
+        DuelOutcome.draw => 'Empate não muda as runas',
+      },
+      runes: ranked.runes,
+      change: change,
+      color: duel.exercise.color,
     );
     if (stage == null) return runes;
     return Column(
       children: [
         runes,
         const SizedBox(height: 10),
-        SurfaceCard(
-          border: AppColors.gold,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          child: Row(
-            children: [
-              PrizeIcon(stage.prize, size: 40),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(switch (stage.prize) {
-                  StagePrize.floor when stage.runes == Ranked.top =>
-                    'Você chegou ao topo da torre!',
-                  StagePrize.floor => 'O andar ${ranked.floor} se abriu!',
-                  final prize when prize.kept =>
-                    '${prize.label}: guardado para quando os itens chegarem',
-                  final prize => 'Prêmio da etapa: ${prize.label}',
-                }, style: text.labelLarge?.copyWith(color: AppColors.gold)),
-              ),
-            ],
+        // O prêmio aparece quando a última runa pousa.
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: RuneChange.durationOf(context, change),
+          curve: const Interval(0.88, 1),
+          builder: (context, t, child) => Opacity(opacity: t, child: child),
+          child: SurfaceCard(
+            border: AppColors.gold,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            child: Row(
+              children: [
+                PrizeIcon(stage.prize, size: 40),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(switch (stage.prize) {
+                    StagePrize.floor when stage.runes == Ranked.top =>
+                      'Você chegou ao topo da torre!',
+                    StagePrize.floor => 'O andar ${ranked.floor} se abriu!',
+                    final prize when prize.kept =>
+                      '${prize.label}: guardado para quando os itens chegarem',
+                    final prize => 'Prêmio da etapa: ${prize.label}',
+                  }, style: text.labelLarge?.copyWith(color: AppColors.gold)),
+                ),
+              ],
+            ),
           ),
         ),
       ],

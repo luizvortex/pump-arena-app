@@ -953,6 +953,8 @@ servidor (`supabase/migrations`, `ranqueada` e `ranqueada_modos`); o app só mos
 - **Prêmios:** 50 de ouro na etapa 1 e 100 na 4, já no saldo. Os baús das etapas 2 e 3 ficam
   guardados até existirem itens de verdade.
 - Vitória: +30. Derrota: -20, sem nunca cair de andar nem perder prêmio recebido. Empate: 0 💡.
+- No fim do duelo, mini runas voam do placar até o total, que sobe uma a uma 🎯. Na derrota, elas
+  se soltam do número e se apagam.
 - **Itens e atributos não contam** 🎯: vale só a repetição.
 - **Fôlego** 🎯: 5 duelos seguidos, somando os três modos. Cada duelo gasta 1, e volta 1 a cada
   15 minutos, até 5. Sem fôlego, só treino. É gasto quando o rival é combinado, então sair no

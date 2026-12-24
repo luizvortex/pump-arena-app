@@ -461,6 +461,7 @@ void main() {
       Breath breath = const Breath(),
       Stage? stage,
       bool training = false,
+      bool settle = true,
       VoidCallback? onAgain,
       VoidCallback? onClose,
     }) async {
@@ -481,7 +482,39 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      if (settle) await tester.pumpAndSettle();
+    }
+
+    for (final (outcome, change) in [
+      (DuelOutcome.win, 30),
+      (DuelOutcome.loss, -20),
+    ]) {
+      testWidgets('as runas contam uma a uma: ${outcome.name}', (tester) async {
+        await setScreen(tester);
+        await open(
+          tester,
+          const DuelScore(mine: 27, rival: 22),
+          outcome,
+          change: change,
+          settle: false,
+        );
+        int shown() => tester
+            .widgetList<Text>(find.byType(Text))
+            .map((text) => int.tryParse(text.data ?? ''))
+            .nonNulls
+            .firstWhere((n) => n > 600);
+        expect(shown(), 655);
+        final seen = <int>{};
+        for (var i = 0; i < 200; i++) {
+          await tester.pump(const Duration(milliseconds: 20));
+          seen.add(shown());
+          if (i == 70) await shot(tester, 'd15-runas-${outcome.name}');
+        }
+        // Passa por todos os números, sem pular.
+        expect(seen, hasLength(change.abs() + 1));
+        expect(seen.last, 655 + change);
+        expect(tester.hasRunningAnimations, isFalse);
+      });
     }
 
     testWidgets('vitória', (tester) async {
@@ -496,7 +529,7 @@ void main() {
         onClose: () => closed++,
       );
       expect(find.text('VITÓRIA'), findsOneWidget);
-      expect(find.text('+30'), findsOneWidget);
+      expect(find.text('Você acendeu 30'), findsOneWidget);
       expect(find.text('685'), findsOneWidget);
       expect(find.textContaining('5\u00A0flexões a mais'), findsOneWidget);
       await shot(tester, 'd10-vitoria');
@@ -514,7 +547,7 @@ void main() {
         change: -20,
       );
       expect(find.text('DERROTA'), findsOneWidget);
-      expect(find.text('-20'), findsOneWidget);
+      expect(find.text('20 se apagaram'), findsOneWidget);
       expect(find.text('635'), findsOneWidget);
       expect(find.textContaining('número a bater'), findsOneWidget);
       await shot(tester, 'd11-derrota');
@@ -528,7 +561,8 @@ void main() {
         DuelOutcome.draw,
       );
       expect(find.text('EMPATE'), findsOneWidget);
-      expect(find.text('0'), findsOneWidget);
+      expect(find.text('Empate não muda as runas'), findsOneWidget);
+      expect(find.text('655'), findsOneWidget);
       await shot(tester, 'd12-empate');
     });
 

@@ -21,6 +21,47 @@ class GameIcon extends StatelessWidget {
   );
 }
 
+/// Pedra talhada, com o sinal aceso por dentro, em uma grade de 48 por 48.
+void paintRune(Canvas canvas, Color stone, {double opacity = 1}) {
+  void fill(List<Offset> points, Color color) => canvas.drawPath(
+    Path()..addPolygon(points, true),
+    Paint()..color = color.withValues(alpha: opacity),
+  );
+  fill(const [
+    Offset(24, 2),
+    Offset(38, 9),
+    Offset(42, 27),
+    Offset(34, 43),
+    Offset(18, 46),
+    Offset(7, 36),
+    Offset(8, 13),
+  ], stone);
+  fill(const [
+    Offset(24, 2),
+    Offset(24, 45),
+    Offset(18, 46),
+    Offset(7, 36),
+    Offset(8, 13),
+  ], Color.lerp(stone, Colors.white, 0.45)!);
+  final mark = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 4
+    ..strokeCap = StrokeCap.square
+    ..strokeJoin = StrokeJoin.miter
+    ..color = AppColors.ink.withValues(alpha: opacity);
+  canvas
+    ..drawLine(const Offset(19, 12), const Offset(19, 37), mark)
+    ..drawPath(
+      Path()..addPolygon(const [
+        Offset(19, 13),
+        Offset(31, 20),
+        Offset(19, 27),
+        Offset(31, 35),
+      ], false),
+      mark,
+    );
+}
+
 /// Em uma grade de 48 por 48.
 class _SymbolPainter extends CustomPainter {
   const _SymbolPainter(this.symbol, this.color);
@@ -67,31 +108,7 @@ class _SymbolPainter extends CustomPainter {
         ], AppColors.text);
         fill([(23, 21), (25, 21), (25, 26), (23, 26)], AppColors.ink);
       case GameSymbol.rune:
-        // Pedra talhada, com o sinal aceso por dentro.
-        final stone = color ?? AppColors.ice;
-        fill([
-          (24, 2), (38, 9), (42, 27), (34, 43), (18, 46), (7, 36), (8, 13), //
-        ], stone);
-        fill([
-          (24, 2), (24, 45), (18, 46), (7, 36), (8, 13), //
-        ], Color.lerp(stone, Colors.white, 0.45)!);
-        final mark = Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
-          ..strokeCap = StrokeCap.square
-          ..strokeJoin = StrokeJoin.miter
-          ..color = AppColors.ink;
-        canvas
-          ..drawLine(const Offset(19, 12), const Offset(19, 37), mark)
-          ..drawPath(
-            Path()..addPolygon(const [
-              Offset(19, 13),
-              Offset(31, 20),
-              Offset(19, 27),
-              Offset(31, 35),
-            ], false),
-            mark,
-          );
+        paintRune(canvas, color ?? AppColors.ice);
       case GameSymbol.portal:
         const area = Rect.fromLTRB(12, 5, 36, 43);
         canvas
