@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/pick_time.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/segments.dart';
 import '../../../../core/widgets/surface_card.dart';
@@ -11,6 +12,7 @@ import '../../../hunter/domain/hunter.dart';
 import '../../../progress/domain/progress.dart';
 import '../../../progress/presentation/widgets/held_xp_card.dart';
 import '../../../rank/presentation/widgets/first_missions_card.dart';
+import '../../../reminders/presentation/widgets/reminders_panel.dart';
 import '../../domain/day_log.dart';
 import '../../domain/habit.dart';
 import '../../domain/mission.dart';
@@ -29,6 +31,7 @@ class MissionsPage extends StatefulWidget {
     required this.onRoutine,
     required this.onTrain,
     required this.onFood,
+    required this.onAllowReminders,
   });
 
   final Hunter hunter;
@@ -37,6 +40,7 @@ class MissionsPage extends StatefulWidget {
   final ValueChanged<Routine> onRoutine;
   final VoidCallback onTrain;
   final VoidCallback onFood;
+  final Future<bool> Function() onAllowReminders;
 
   @override
   State<MissionsPage> createState() => _MissionsPageState();
@@ -168,23 +172,13 @@ class _MissionsPageState extends State<MissionsPage> {
   );
 
   Future<void> _pickBedtime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(
-        hour: _routine.bedtime ~/ 60,
-        minute: _routine.bedtime % 60,
-      ),
-      initialEntryMode: TimePickerEntryMode.dialOnly,
-      helpText: 'Hora de dormir',
-      cancelText: 'Cancelar',
-      confirmText: 'Salvar',
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
+    final picked = await pickTime(
+      context,
+      _routine.bedtime,
+      help: 'Hora de dormir',
     );
     if (picked == null || !mounted) return;
-    widget.onRoutine(_routine.withBedtime(picked.hour * 60 + picked.minute));
+    widget.onRoutine(_routine.withBedtime(picked));
   }
 
   List<Widget> _week(Week week) => [
@@ -235,6 +229,14 @@ class _MissionsPageState extends State<MissionsPage> {
         ),
       ),
     if (!_routine.isFull) ...[const SizedBox(height: 16), _newTask()],
+    const SectionTitle('Lembretes'),
+    const SizedBox(height: 4),
+    RemindersPanel(
+      routine: _routine,
+      onChanged: (reminders) =>
+          widget.onRoutine(_routine.withReminders(reminders)),
+      onAllow: widget.onAllowReminders,
+    ),
   ];
 
   Widget _newTask() => OutlinedButton.icon(

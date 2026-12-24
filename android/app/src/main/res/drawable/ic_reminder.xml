@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Símbolo do app em uma cor só, para a barra de status. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48.6,2 L48.6,58 L39,58 L39,20 Z M51.4,2 L61,20 L61,58 L51.4,58 Z M9,62 L91,62 L91,69 L9,69 Z M29,49 L21,46 L21,85 L29,82 Z M18,54 L12,56.5 L12,74.5 L18,77 Z M71,49 L79,46 L79,85 L71,82 Z M82,54 L88,56.5 L88,74.5 L82,77 Z M45,72 L55,72 L55,87 L45,87 Z M50,89 L56,94 L50,99 L44,94 Z"/>
+</vector>

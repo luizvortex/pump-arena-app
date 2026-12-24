@@ -23,7 +23,7 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
 | Câmera e contagem dos três exercícios | ✅ Pronto; **nunca calibrado em celular** |
 | Três dungeons, 15 andares, 76 inimigos | ✅ Pronto; os inimigos atacam quem para |
 | XP, nível, atributos, sequência | ✅ Pronto |
-| Missões, rotina, tarefas, baús e ouro | ✅ Pronto; faltam lembretes, e o ouro não compra nada |
+| Missões, rotina, tarefas, baús e ouro | ✅ Pronto; falta testar os lembretes em celular, e o ouro não compra nada |
 | Alimentação com foto do prato | ✅ Pronto; falta testar com comida de verdade |
 | Mercado | Comprar, anunciar e vender funcionam, com ouro e itens de teste; falta a conta para ligar os jogadores |
 | Itens e forja | Só o desenho das telas, com itens de exemplo |
@@ -347,7 +347,12 @@ O bônus aparece no sorteio, na escolha paga, na aba Caçador e antes do andar q
 - **Engano:** tudo o que se marca pode ser desmarcado; o prêmio volta atrás junto.
 - **Atributos:** +1 em Vitalidade a cada 10 hábitos cumpridos; +1 em Foco a cada 10 tarefas
   ou baús do dia.
-- **Falta:** lembretes, missões surpresa e de história, item no baú da semana e o bônus de
+- **Lembretes** ✅: treino na hora escolhida, água às 10h, 14h e 17h, e meia hora antes de
+  dormir. Ficam em Missões › Minhas e começam desligados; a permissão só é pedida ao ligar.
+  O que já foi cumprido não avisa, nem o treino em dia de descanso ou depois dos dias
+  prometidos na semana. São agendados 7 dias à frente, sem servidor: quem para de abrir o
+  app deixa de ser avisado. Horas da água e antecedência são sugestões 💡.
+- **Falta:** missões surpresa e de história, item no baú da semana e o bônus de
   XP da sequência (seção 4.5). O ouro ainda não compra nada.
 
 ## 4.1 Níveis de prova 💡
@@ -842,7 +847,7 @@ Cada etapa termina com algo que dá para usar e com imagens para você validar.
 |---|---|---|
 | **1. Dungeons** | Abdominal e agachamento, Cripta, Covil | Feita; falta calibrar em celular |
 | **2. O Sistema** | Conta, perfil, nível, rank, atributos, missões do dia | Falta a conta |
-| **3. Rotina** | Água, refeição, tarefas pessoais, sono, lembretes | Faltam lembretes |
+| **3. Rotina** | Água, refeição, tarefas pessoais, sono, lembretes | ✅ Pronta; falta testar em celular |
 | **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Só as telas; precisa da conta |
 | **5. Forja e classes** | Forja e melhoria | Depois da etapa 4 |
 | **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Tela e regras prontas; o resto depois das etapas 4 e 5 |

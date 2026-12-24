@@ -1,4 +1,6 @@
+import '../../../core/utils/pick_time.dart';
 import '../../food/domain/protein_goal.dart';
+import '../../reminders/domain/reminders.dart';
 import 'day_log.dart';
 
 /// O que a pessoa escolheu para o seu dia a dia.
@@ -7,6 +9,7 @@ class Routine {
     this.tasks = const [],
     this.bedtime = defaultBedtime,
     this.protein,
+    this.reminders = const Reminders(),
   });
 
   factory Routine.fromJson(Map<String, Object?> json) => Routine(
@@ -22,6 +25,10 @@ class Routine {
       final int grams => ProteinGoal.clamp(grams),
       _ => null,
     },
+    reminders: switch (json['reminders']) {
+      final Map<String, Object?> saved => Reminders.fromJson(saved),
+      _ => const Reminders(),
+    },
   );
 
   static const defaultBedtime = 22 * 60 + 30;
@@ -35,16 +42,21 @@ class Routine {
 
   /// Meta de proteína escolhida, em gramas; nula para seguir a sugerida.
   final int? protein;
+  final Reminders reminders;
 
-  Routine _with({List<String>? tasks, int? bedtime, int? protein}) => Routine(
+  Routine _with({
+    List<String>? tasks,
+    int? bedtime,
+    int? protein,
+    Reminders? reminders,
+  }) => Routine(
     tasks: tasks ?? this.tasks,
     bedtime: bedtime ?? this.bedtime,
     protein: protein ?? this.protein,
+    reminders: reminders ?? this.reminders,
   );
 
-  String get bedtimeLabel =>
-      '${'${bedtime ~/ 60}'.padLeft(2, '0')}:'
-      '${'${bedtime % 60}'.padLeft(2, '0')}';
+  String get bedtimeLabel => timeLabel(bedtime);
 
   bool get isFull => tasks.length >= DayLog.maxTasks;
 
@@ -63,11 +75,13 @@ class Routine {
   );
 
   Routine withBedtime(int minutes) => _with(bedtime: minutes);
+  Routine withReminders(Reminders reminders) => _with(reminders: reminders);
   Routine withProtein(int grams) => _with(protein: grams);
 
   Map<String, Object?> toJson() => {
     'tasks': tasks,
     'bedtime': bedtime,
     'protein': protein,
+    'reminders': reminders.toJson(),
   };
 }

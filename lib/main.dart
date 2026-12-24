@@ -17,6 +17,8 @@ import 'features/home/presentation/pages/home_page.dart';
 import 'features/hunter/data/hunter_store.dart';
 import 'features/hunter/domain/hunter.dart';
 import 'features/onboarding/presentation/pages/onboarding_page.dart';
+import 'features/reminders/data/device_reminders.dart';
+import 'features/reminders/domain/reminder_scheduler.dart';
 
 void main() {
   // As fontes vão dentro do app: ele precisa funcionar sem internet.
@@ -34,11 +36,15 @@ class PumpArenaApp extends StatefulWidget {
     super.key,
     this.openFaceCamera = DeviceFaceCamera.new,
     this.openFoodCamera = DeviceFoodCamera.new,
+    this.reminders,
     this.random,
   });
 
   final FaceCamera Function() openFaceCamera;
   final FoodCamera Function() openFoodCamera;
+
+  /// Nulo para usar os avisos do aparelho.
+  final ReminderScheduler? reminders;
   final Random? random;
 
   @override
@@ -48,6 +54,7 @@ class PumpArenaApp extends StatefulWidget {
 class _PumpArenaAppState extends State<PumpArenaApp> {
   final _navigator = GlobalKey<NavigatorState>();
   final _store = HunterStore();
+  late final _reminders = widget.reminders ?? DeviceReminders();
 
   bool _loading = true;
   bool _replaying = false;
@@ -102,6 +109,7 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
         hunter: hunter,
         onReplayIntro: () => setState(() => _replaying = true),
         openFoodCamera: widget.openFoodCamera,
+        reminders: _reminders,
       ),
       final hunter => OnboardingPage(
         initial: hunter,

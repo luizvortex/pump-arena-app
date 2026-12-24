@@ -16,6 +16,8 @@ import '../../../progress/data/progress_store.dart';
 import '../../../progress/domain/progress.dart';
 import '../../../progress/presentation/widgets/change_dialog.dart';
 import '../../../rank/presentation/pages/rank_page.dart';
+import '../../../reminders/domain/reminder_plan.dart';
+import '../../../reminders/domain/reminder_scheduler.dart';
 import '../widgets/main_menu.dart';
 import 'start_page.dart';
 
@@ -26,11 +28,13 @@ class HomePage extends StatefulWidget {
     required this.hunter,
     required this.onReplayIntro,
     required this.openFoodCamera,
+    required this.reminders,
   });
 
   final Hunter hunter;
   final VoidCallback onReplayIntro;
   final FoodCamera Function() openFoodCamera;
+  final ReminderScheduler reminders;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -54,7 +58,12 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     ProgressStore.saves.addListener(_load);
     // O dia pode ter virado com o app em segundo plano.
-    _lifecycle = AppLifecycleListener(onResume: () => setState(() {}));
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        setState(() {});
+        _remind();
+      },
+    );
     unawaited(_load());
   }
 
@@ -115,8 +124,16 @@ class _HomePageState extends State<HomePage> {
     final progress = await _store.load();
     if (!mounted) return;
     setState(() => _progress = progress);
+    _remind();
     unawaited(_showRank());
   }
+
+  /// Refaz os avisos: o que já foi cumprido sai do plano.
+  void _remind() => unawaited(
+    widget.reminders.replace(
+      planReminders(widget.hunter, _progress, DateTime.now()),
+    ),
+  );
 
   void _openFood() => unawaited(
     Navigator.of(context).push(
@@ -156,6 +173,7 @@ class _HomePageState extends State<HomePage> {
           onRoutine: (routine) => unawaited(_store.saveRoutine(routine)),
           onTrain: () => _open(MainTab.portals),
           onFood: _openFood,
+          onAllowReminders: widget.reminders.allow,
         ),
         MainTab.portals => const PortalsPage(),
         MainTab.hunter => HunterPage(

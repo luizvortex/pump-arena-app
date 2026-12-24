@@ -48,6 +48,8 @@ import 'package:pump_arena/features/progress/data/progress_store.dart';
 import 'package:pump_arena/features/progress/domain/attribute.dart';
 import 'package:pump_arena/features/progress/domain/progress.dart';
 import 'package:pump_arena/features/progress/domain/workout.dart';
+import 'package:pump_arena/features/reminders/domain/reminder_plan.dart';
+import 'package:pump_arena/features/reminders/domain/reminder_scheduler.dart';
 import 'package:pump_arena/features/rank/domain/rank.dart';
 import 'package:pump_arena/features/rank/presentation/pages/rank_page.dart';
 import 'package:pump_arena/main.dart';
@@ -104,6 +106,17 @@ class _Draw implements Random {
   double nextDouble() => throw UnimplementedError();
   @override
   bool nextBool() => throw UnimplementedError();
+}
+
+class _FakeReminders implements ReminderScheduler {
+  bool allowed = true;
+  List<PlannedReminder> plan = const [];
+
+  @override
+  Future<bool> allow() async => allowed;
+
+  @override
+  Future<void> replace(List<PlannedReminder> plan) async => this.plan = plan;
 }
 
 class _FakeFoodCamera implements FoodCamera {
@@ -305,7 +318,11 @@ void main() {
     await setScreen(tester, portrait);
     final camera = _FakeFaceCamera();
     await tester.pumpWidget(
-      PumpArenaApp(openFaceCamera: () => camera, random: _Draw(2)),
+      PumpArenaApp(
+        openFaceCamera: () => camera,
+        reminders: _FakeReminders(),
+        random: _Draw(2),
+      ),
     );
     await tester.pump();
     Future<void> next(String label) async {
@@ -471,7 +488,7 @@ void main() {
 
     // Quem já se registrou abre direto no início.
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
     expect(find.textContaining('Luiz'), findsOneWidget);
     await shot(tester, 'o16-inicio');
@@ -508,7 +525,7 @@ void main() {
         ),
       );
     }
-    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
     // O portal do Início mostra o progresso de verdade.
     expect(find.text('Andar 3 de 5 · Flexão'), findsOneWidget);
@@ -620,6 +637,51 @@ void main() {
     expect(find.text('CONTINUAR NO ANDAR 3'), findsOneWidget);
   });
 
+  testWidgets('missões: lembretes só ligam com a permissão', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
+    final reminders = _FakeReminders()..allowed = false;
+    await tester.pumpWidget(PumpArenaApp(reminders: reminders));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Missões'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Minhas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lembretes'), findsOneWidget);
+    await shot(tester, 'm7-lembretes');
+
+    // Permissão negada: explica e continua desligado.
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Libere as notificações'), findsOneWidget);
+    expect(reminders.plan, isEmpty);
+    await shot(tester, 'm7b-sem-permissao');
+    ScaffoldMessenger.of(
+      tester.element(find.text('Lembretes')),
+    ).removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+
+    reminders.allowed = true;
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byType(Switch).at(i));
+      await tester.pumpAndSettle();
+    }
+    await shot(tester, 'm7c-ligados');
+    expect(
+      {for (final r in reminders.plan) r.title},
+      {'Hora do treino', 'Um copo de água', 'Hora de desacelerar'},
+    );
+    expect((await ProgressStore().load()).routine.reminders.sleep, isTrue);
+
+    // Desligar tira do plano na hora.
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(
+      {for (final r in reminders.plan) r.title},
+      {'Um copo de água', 'Hora de desacelerar'},
+    );
+  });
+
   testWidgets('missões: cumprir o dia abre o baú', (tester) async {
     await setScreen(tester, portrait);
     await HunterStore().save(const Hunter(name: 'Luiz'));
@@ -631,7 +693,7 @@ void main() {
         cleared: true,
       ),
     );
-    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Missões'));
     await tester.pumpAndSettle();
@@ -727,7 +789,7 @@ void main() {
         ),
       );
     }
-    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await until(tester, find.text('O SISTEMA RECONHECE SUA FORÇA'));
     await tester.pumpAndSettle();
     expect(find.text('RANK D'), findsOneWidget);
@@ -743,7 +805,7 @@ void main() {
 
     // Reabrir o app não repete.
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
     expect(find.text('RANK D'), findsNothing);
   });
@@ -761,7 +823,7 @@ void main() {
     for (var i = 60; i > 0; i--) {
       await store.log(DateTime(now.year, now.month, now.day - i, 9), full);
     }
-    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
     expect(find.textContaining('Nível 10'), findsOneWidget);
     expect(find.textContaining('XP guardados'), findsOneWidget);
@@ -859,6 +921,7 @@ void main() {
     await HunterStore().save(const Hunter(name: 'Luiz'));
     await tester.pumpWidget(
       PumpArenaApp(
+        reminders: _FakeReminders(),
         openFoodCamera: () => _FakeFoodCamera({Food.chicken, Food.rice}),
       ),
     );
@@ -976,7 +1039,7 @@ void main() {
   testWidgets('missões: dia de descanso e hora de dormir', (tester) async {
     await setScreen(tester, portrait);
     await HunterStore().save(const Hunter(name: 'Luiz', daysPerWeek: 4));
-    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Missões'));
     await tester.pumpAndSettle();
@@ -1017,7 +1080,7 @@ void main() {
     await ProgressStore().record(
       Workout(startedAt: DateTime.now(), reps: const {Exercise.pushUp: 30}),
     );
-    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
     for (final tab in ['Início', 'Missões', 'Portais', 'Mercado', 'Caçador']) {
       await tester.tap(find.text(tab));
@@ -1046,7 +1109,7 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     // Sem animações, tudo fica parado e pronto de imediato.
     await tester.pumpAndSettle();
     await tester.tap(find.text('COMEÇAR'));
@@ -1152,7 +1215,7 @@ void main() {
   testWidgets('abertura, primeiro andar, sair e continuar', (tester) async {
     await setScreen(tester, portrait);
     await HunterStore().save(const Hunter(name: 'Luiz'));
-    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
     await shot(tester, '1-inicio');
 
@@ -1196,7 +1259,7 @@ void main() {
   testWidgets('um toque pula a abertura', (tester) async {
     await setScreen(tester, portrait);
     await HunterStore().save(const Hunter(name: 'Luiz'));
-    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Portais'));
     await tester.pumpAndSettle();
@@ -1666,7 +1729,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = portrait;
     await HunterStore().save(const Hunter(name: 'Luiz'));
-    await tester.pumpWidget(const PumpArenaApp());
+    await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Portais'));
     await tester.pumpAndSettle();
