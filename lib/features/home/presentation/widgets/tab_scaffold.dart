@@ -85,15 +85,13 @@ class GoldAmount extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.gold, width: size * 2 / 7),
-          ),
+        Image.asset(
+          'assets/game/market/moeda.webp',
+          width: size * 1.35,
+          height: size * 1.35,
+          filterQuality: FilterQuality.medium,
         ),
-        SizedBox(width: size / 2),
+        SizedBox(width: size * 0.4),
         Text(
           '$gold',
           style: Theme.of(context).textTheme.labelLarge?.copyWith(

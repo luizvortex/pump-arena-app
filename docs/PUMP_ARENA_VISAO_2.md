@@ -152,7 +152,8 @@ Como a história conversa com o jogo:
   peças são artes no estilo dos monstros e combinam entre si; pele, cabelo e olhos são
   guardados só como luz e sombra, e o app aplica a cor. O corpo inteiro usa o mesmo rosto.
 - Peça nova: gerar no mesmo enquadramento, sobre fundo verde, e rodar
-  `tool/prepare_avatar.py`, que separa as camadas.
+  `tool/prepare_avatar.py`, que separa as camadas. Os originais ficam em `assets/avatar`
+  e, os do mercado, em `assets/market`.
 - Um retrato criado por IA generativa ficaria mais parecido, mas exige servidor, custo por
   imagem e consentimento para enviar a foto ⚖️. Fica para depois.
 

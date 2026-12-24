@@ -20,10 +20,15 @@ class MarketBackdrop extends StatelessWidget {
               : const Duration(milliseconds: 350),
           child: SizedBox.expand(
             key: ValueKey(selling),
-            child: Image.asset(
-              'assets/game/market/${selling ? 'barraca' : 'rua'}.webp',
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
+            // Sobe a rua, para as barracas e o portal passarem do balcão. O
+            // que sobra embaixo já está no escuro.
+            child: FractionalTranslation(
+              translation: Offset(0, selling ? 0 : -0.27),
+              child: Image.asset(
+                'assets/game/market/${selling ? 'barraca' : 'rua'}.webp',
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+              ),
             ),
           ),
         ),
@@ -32,7 +37,7 @@ class MarketBackdrop extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0x8807090F), Color(0x2207090F), Color(0xE607090F)],
+              colors: [Color(0x6607090F), Color(0x1107090F), Color(0xE607090F)],
               stops: [0, 0.2, 0.62],
             ),
           ),
@@ -48,7 +53,7 @@ class MarketScene extends StatelessWidget {
 
   final String line;
 
-  static const _height = 250.0;
+  static const _height = 270.0;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -57,21 +62,22 @@ class MarketScene extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Positioned(
-          right: -12,
-          top: 4,
-          bottom: 26,
+          right: -8,
+          top: 0,
+          bottom: 62,
           child: Image.asset(
             'assets/game/market/mercador.webp',
             excludeFromSemantics: true,
           ),
         ),
+        // O tampo cobre o mercador; a lanterna e a balança ficam nas pontas.
         Positioned(
           left: -20,
           right: -20,
           bottom: 0,
           child: Image.asset(
             'assets/game/market/balcao.webp',
-            height: 104,
+            height: 136,
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,
             excludeFromSemantics: true,
@@ -79,8 +85,8 @@ class MarketScene extends StatelessWidget {
         ),
         Positioned(
           left: 0,
-          top: 14,
-          width: 172,
+          top: 8,
+          width: 168,
           child: Semantics(
             liveRegion: true,
             child: CustomPaint(
