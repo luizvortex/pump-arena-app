@@ -590,7 +590,7 @@ diferente. Reaproveita a arte pronta e fecha à meia-noite.
 
 | Regra 💡 | O que muda |
 |---|---|
-| Só golpe fundo | Repetição com menos de 60% de amplitude não causa dano, mas mantém o ritmo |
+| Só golpe fundo | Repetição com menos de 40% de amplitude (72 graus na flexão) não causa dano, mas mantém o ritmo |
 | Sem trégua | O inimigo ataca a cada 4 segundos parado, em vez de 5 |
 | Crítico triplo | O crítico causa o triplo do dano, em vez do dobro |
 | Horda | Mais inimigos, em trios, com metade da vida |

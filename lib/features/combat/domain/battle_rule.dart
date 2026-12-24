@@ -4,8 +4,10 @@ import 'combat_engine.dart';
 enum BattleRule {
   depth(
     'Só golpe fundo',
-    'Repetição com menos de 60% de amplitude não causa dano.',
-    minAmplitude: 0.6,
+    'Repetição com menos de 40% de amplitude não causa dano.',
+    // O mesmo ponto que acende o fogo: 72 graus na flexão, 88 no agachamento
+    // e 68 no abdominal. Pede mais que o comum, sem exigir o peito no chão.
+    minAmplitude: 0.4,
   ),
   hurry(
     'Sem trégua',
