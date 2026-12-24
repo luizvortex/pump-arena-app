@@ -1,21 +1,28 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/game_icons.dart';
 import '../../../pose/data/simulated_pose_source.dart';
 import '../../../pose/domain/exercise.dart';
 import '../../../pose/domain/muscle.dart';
 import '../../../pose/presentation/widgets/skeleton_painter.dart';
+import '../../../ranked/domain/ranked.dart';
+import '../../../ranked/presentation/mode_style.dart';
 
-/// Um exercício para duelar.
+/// Um modo da ranqueada: o exercício, na cor dele, e as runas que já tem.
 class ModeCard extends StatelessWidget {
   const ModeCard({
     super.key,
     required this.exercise,
     required this.selected,
     required this.onTap,
+    this.ranked,
   });
 
   final Exercise exercise;
+
+  /// Nula enquanto o servidor não responde.
+  final Ranked? ranked;
   final bool selected;
   final VoidCallback onTap;
 
@@ -24,18 +31,19 @@ class ModeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final color = exercise.color;
     final radius = BorderRadius.circular(18);
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
         color: selected
-            ? Color.lerp(AppColors.surface, AppColors.ice, 0.1)
+            ? Color.lerp(AppColors.surface, color, 0.12)
             : AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(
-            color: selected ? AppColors.ice : AppColors.line,
+            color: selected ? color : color.withValues(alpha: 0.35),
             width: selected ? 2 : 1.5,
           ),
         ),
@@ -54,8 +62,8 @@ class ModeCard extends StatelessWidget {
                     gradient: RadialGradient(
                       radius: 0.62,
                       colors: [
-                        AppColors.ice.withValues(alpha: selected ? 0.24 : 0.08),
-                        AppColors.ice.withValues(alpha: 0),
+                        color.withValues(alpha: selected ? 0.26 : 0.12),
+                        color.withValues(alpha: 0),
                       ],
                     ),
                   ),
@@ -71,7 +79,7 @@ class ModeCard extends StatelessWidget {
                             depth: 0.7,
                             aspectRatio: 1,
                           ),
-                          color: selected ? AppColors.ice : AppColors.muted,
+                          color: color,
                         ),
                       ),
                     ),
@@ -95,6 +103,7 @@ class ModeCard extends StatelessWidget {
                                 exercise.singular.toUpperCase(),
                                 style: text.displayLarge?.copyWith(
                                   fontSize: 27,
+                                  color: color,
                                 ),
                               ),
                             ),
@@ -109,13 +118,36 @@ class ModeCard extends StatelessWidget {
                                 height: 1.3,
                               ),
                             ),
+                            if (ranked case final ranked?) ...[
+                              const SizedBox(height: 6),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  children: [
+                                    GameIcon(
+                                      GameSymbol.rune,
+                                      size: 17,
+                                      color: color,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '${ranked.runes} runas · '
+                                      'Andar ${ranked.floor}',
+                                      style: text.labelLarge?.copyWith(
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
                       const SizedBox(width: 8),
                       Icon(
                         selected ? Icons.check_circle : Icons.circle_outlined,
-                        color: selected ? AppColors.ice : AppColors.line,
+                        color: selected ? color : AppColors.line,
                       ),
                     ],
                   ),

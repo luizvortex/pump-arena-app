@@ -4,10 +4,16 @@ import '../../../../core/theme/app_theme.dart';
 
 /// Onde a pessoa está: linha pequena e nome grande.
 class PlayTitle extends StatelessWidget {
-  const PlayTitle({super.key, required this.above, required this.title});
+  const PlayTitle({
+    super.key,
+    required this.above,
+    required this.title,
+    this.color = AppColors.ice,
+  });
 
   final String above;
   final String title;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +27,7 @@ class PlayTitle extends StatelessWidget {
           style: text.labelLarge?.copyWith(
             fontSize: 13,
             letterSpacing: 2,
-            color: AppColors.ice,
+            color: color,
             shadows: shadows,
           ),
         ),

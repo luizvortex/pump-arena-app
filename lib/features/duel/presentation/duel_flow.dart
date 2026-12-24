@@ -49,8 +49,8 @@ class DuelFlow {
     hunterClass: hunter.hunterClass,
   );
 
-  /// [exercise] já vem escolhido; nulo sugere o da classe.
-  void open(BuildContext context, {Exercise? exercise}) => unawaited(
+  /// [exercise] é o modo escolhido na tela Jogar.
+  void open(BuildContext context, {required Exercise exercise}) => unawaited(
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => DuelLobbyPage(
@@ -101,8 +101,10 @@ class DuelFlow {
         onAgain: () => _replace(
           context,
           DuelSearchPage(
-            // Sem cota, o próximo é treino.
-            gateway: result.ranked?.duelsLeft == 0 ? training : gateway,
+            // Sem fôlego, o próximo é treino.
+            gateway: result.breath?.left(DateTime.now()) == 0
+                ? training
+                : gateway,
             training: training,
             exercise: duel.exercise,
             card: _card,

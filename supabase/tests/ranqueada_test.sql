@@ -14,6 +14,7 @@ alter default privileges in schema public grant execute on functions to anon, au
 \ir ../migrations/20261224120000_conta.sql
 \ir ../migrations/20261224150000_duelos.sql
 \ir ../migrations/20261224210000_ranqueada.sql
+\ir ../migrations/20261224230000_ranqueada_modos.sql
 
 create schema teste;
 grant usage on schema teste to authenticated;
@@ -28,17 +29,19 @@ language plpgsql security definer as $$ begin
 end $$;
 create function teste.runas(quem text, agora int, melhor int) returns void
 language sql security definer as $$
-  insert into public.ranked values (teste.id(quem), agora, melhor)
-  on conflict (user_id) do update set runes = agora, best = melhor $$;
+  insert into public.ranked (user_id, exercise, runes, best)
+  values (teste.id(quem), 'squat', agora, melhor)
+  on conflict (user_id, exercise) do update set runes = agora, best = melhor $$;
 create function teste.descansa() returns void language sql security definer
-  as $$ delete from public.ranked_days $$;
+  as $$ delete from public.ranked_breath $$;
 -- x contra y, com os totais de cada um. Devolve a resposta final de x.
-create function teste.duela(x text, y text, rx int, ry int) returns jsonb
+create function teste.duela(
+  x text, y text, rx int, ry int, modo text default 'squat') returns jsonb
 language plpgsql as $$
 declare id uuid; begin
-  perform teste.sou(x); perform public.duel_find('squat', '{}');
+  perform teste.sou(x); perform public.duel_find(modo, '{}');
   perform teste.sou(y);
-  id := (public.duel_find('squat', '{}')->'duel'->>'id')::uuid;
+  id := (public.duel_find(modo, '{}')->'duel'->>'id')::uuid;
   assert id is not null, 'não combinou';
   perform teste.passa('66 seconds');
   perform public.duel_finish(id, ry);
@@ -46,8 +49,10 @@ declare id uuid; begin
   perform public.duel_finish(id, rx);
   return public.duel_finish(id, rx); -- repetida, devolve o mesmo
 end $$;
-create function teste.estado() returns jsonb language sql as $$
-  select public.duel_record()->'ranked' $$;
+create function teste.estado(modo text default 'squat') returns jsonb language sql as $$
+  select public.duel_record()->'modes'->modo $$;
+create function teste.folego() returns text language sql as $$
+  select public.duel_record()->'breath'->>'left' $$;
 
 insert into auth.users select teste.id(n) from unnest('{a,b,c,d}'::text[]) n;
 
@@ -55,14 +60,14 @@ insert into auth.users select teste.id(n) from unnest('{a,b,c,d}'::text[]) n;
 set role authenticated;
 select teste.sou('a');
 do $$ declare f text; begin
-  foreach f in array array['ranked', 'ranked_days'] loop
+  foreach f in array array['ranked', 'ranked_breath'] loop
     begin execute 'select 1 from public.' || f; assert false, 'leu ' || f;
     exception when insufficient_privilege then null; end;
     begin execute 'delete from public.' || f; assert false, 'mexeu em ' || f;
     exception when insufficient_privilege then null; end;
   end loop;
-  foreach f in array array['ranked_state(auth.uid())', 'ranked_check(auth.uid())',
-    'ranked_add(auth.uid(), 2000)'] loop
+  foreach f in array array['ranked_state(auth.uid(), ''squat'')', 'ranked_breath_state(auth.uid())', 'ranked_check(auth.uid())',
+    'ranked_add(auth.uid(), ''squat'', true)'] loop
     begin execute 'select public.' || f; assert false, 'chamou ' || f;
     exception when insufficient_privilege then null; end;
   end loop;
@@ -80,13 +85,14 @@ set role authenticated;
 do $$ declare r jsonb; begin
   perform teste.sou('a');
   assert teste.estado() =
-    '{"runes":0,"best":0,"today":0,"days":0,"left":5,"gold":0}', 'começo';
+    '{"runes":0,"best":0,"wins":0,"losses":0,"draws":0,"gold":0}', 'começo';
   r := teste.duela('a', 'b', 20, 10);
   assert r->>'runes' = '30' and r->'stage' = 'null', 'vitória: ' || r::text;
   assert r->'ranked' =
-    '{"runes":30,"best":30,"today":1,"days":1,"left":4,"gold":0}', 'depois';
+    '{"runes":30,"best":30,"wins":1,"losses":0,"draws":0,"gold":0}', 'depois';
   perform teste.sou('b');
   assert teste.estado()->>'runes' = '0', 'derrota não passa de zero';
+  assert teste.estado()->>'losses' = '1', 'conta a derrota';
   -- Segunda vitória cruza a etapa 1: 50 de ouro, uma vez só.
   r := teste.duela('a', 'b', 20, 10);
   assert r->>'stage' = '1' and r->'ranked'->>'gold' = '50', 'etapa 1: ' || r::text;
@@ -99,6 +105,22 @@ do $$ declare r jsonb; begin
   perform teste.runas('a', 25, 60);
   r := teste.duela('a', 'b', 20, 10);
   assert r->'stage' = 'null' and r->'ranked'->>'gold' = '50', 'prêmio repetido';
+end $$;
+
+\echo modos separados
+do $$ declare r jsonb; begin
+  perform teste.descansa();
+  perform teste.runas('a', 300, 300);
+  r := teste.duela('a', 'b', 20, 10, 'pushUp');
+  assert r->'ranked'->>'runes' = '30' and r->'ranked'->>'wins' = '1',
+    'flexão começa do zero: ' || r::text;
+  r := teste.duela('a', 'b', 10, 10, 'sitUp');
+  assert r->'ranked'->>'draws' = '1' and r->'ranked'->>'wins' = '0', 'abdominal';
+  assert teste.estado('pushUp')->>'runes' = '30'
+    and teste.estado('squat')->>'runes' = '300', 'uma torre não mexe na outra';
+  -- O fôlego é um só.
+  assert teste.folego() = '3', 'fôlego somado';
+  assert r->'breath'->>'left' = '3', 'fôlego no fim do duelo';
 end $$;
 
 \echo andares e topo
@@ -120,20 +142,20 @@ do $$ declare r jsonb; begin
   assert r->'ranked'->>'runes' = '1980', 'desce do topo no andar 10';
 end $$;
 
-\echo cota
+\echo fôlego
 do $$ begin
   -- Já foram cinco duelos hoje.
   perform teste.sou('a');
-  assert teste.estado()->>'left' = '0', 'cota do dia';
-  begin perform public.duel_find('squat', '{}'); assert false, 'passou da cota';
+  assert teste.folego() = '0', 'cinco seguidos';
+  begin perform public.duel_find('squat', '{}'); assert false, 'duelou sem fôlego';
   exception when sqlstate 'PA001' then null; end;
   -- Nem com um rival à espera.
   perform teste.sou('c'); perform public.duel_find('squat', '{}');
   perform teste.sou('a');
-  begin perform public.duel_find('squat', '{}'); assert false, 'combinou sem cota';
+  begin perform public.duel_find('squat', '{}'); assert false, 'combinou sem fôlego';
   exception when sqlstate 'PA001' then null; end;
   perform teste.sou('c');
-  assert teste.estado()->>'today' = '0', 'esperar não gasta';
+  assert teste.folego() = '5', 'esperar não gasta';
   perform public.duel_leave();
 end $$;
 do $$ declare id text; r jsonb; begin
@@ -143,27 +165,27 @@ do $$ declare id text; r jsonb; begin
   id := public.duel_find('squat', '{}')->'duel'->>'id';
   assert id is not null, 'combina';
   assert public.duel_find('squat', '{}')->'duel'->>'id' = id, 'resposta perdida';
-  assert teste.estado()->>'today' = '1', 'gasta uma vez só';
+  assert teste.folego() = '4', 'gasta uma vez só';
 end $$;
 reset role;
--- O último duelo da cota precisa chegar mesmo se a primeira resposta se perder.
-update public.ranked_days set duels = 5;
+-- O último duelo do fôlego precisa chegar mesmo se a primeira resposta se perder.
+update public.ranked_breath set full_at = clock_timestamp() + interval '75 minutes';
 set role authenticated;
 do $$ begin
   perform teste.sou('c');
   assert public.duel_find('squat', '{}')->'duel' <> 'null', 'último duelo';
 end $$;
 reset role;
--- A semana vai de segunda a domingo, no horário de Brasília.
-delete from public.ranked_days;
-insert into public.ranked_days
-  select teste.id('c'), '2027-01-04'::date + n, 1 from generate_series(0, 4) n;
+-- Volta um a cada 15 minutos, até cinco.
+delete from public.ranked_breath;
+insert into public.ranked_breath values (teste.id('c'), '2027-01-04 12:00-03'::timestamptz + interval '75 minutes');
 do $$ declare c uuid := teste.id('c'); begin
-  assert public.ranked_state(c, '2027-01-08 12:00-03')->>'left' = '4', 'quinto dia';
-  assert public.ranked_state(c, '2027-01-08 23:59-03')->>'left' = '4', 'fim do dia';
-  assert public.ranked_state(c, '2027-01-09 00:00-03')->>'left' = '0', 'sexto dia';
-  assert public.ranked_state(c, '2027-01-10 23:59-03')->>'left' = '0', 'domingo';
-  assert public.ranked_state(c, '2027-01-11 00:00-03')->>'left' = '5', 'segunda';
+  assert public.ranked_breath_state(c, '2027-01-04 12:00-03') = '{"left":0,"full_in":4500}', 'vazio';
+  assert public.ranked_breath_state(c, '2027-01-04 12:14:59-03')->>'left' = '0', 'quase';
+  assert public.ranked_breath_state(c, '2027-01-04 12:15-03')->>'left' = '1', '15 minutos';
+  assert public.ranked_breath_state(c, '2027-01-04 12:30-03')->>'left' = '2', '30 minutos';
+  assert public.ranked_breath_state(c, '2027-01-04 13:15-03') = '{"left":5,"full_in":0}', 'cheio';
+  assert public.ranked_breath_state(c, '2027-01-05 12:00-03')->>'left' = '5', 'não passa de cinco';
 end $$;
 
 \echo conta apagada

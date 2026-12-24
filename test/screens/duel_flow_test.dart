@@ -8,6 +8,7 @@ import 'package:pump_arena/features/duel/data/training_duel_gateway.dart';
 import 'package:pump_arena/features/duel/presentation/duel_flow.dart';
 import 'package:pump_arena/features/hunter/domain/hunter.dart';
 import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
+import 'package:pump_arena/features/pose/domain/exercise.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -34,7 +35,7 @@ void main() {
         theme: AppTheme.darkTheme,
         home: Builder(
           builder: (context) => TextButton(
-            onPressed: () => flow.open(context),
+            onPressed: () => flow.open(context, exercise: Exercise.squat),
             child: const Text('abrir'),
           ),
         ),

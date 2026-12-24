@@ -437,7 +437,7 @@ informada, fica para depois 💡.
   itens seguirão o mesmo limite. Depois, só diversão.
 - Aviso para parar em caso de dor ou tontura ✅. Perguntas de saúde antes do primeiro treino:
   ainda não existem.
-- Ranqueada: 5 duelos por dia valendo runas, em até 5 dias por semana 💡 (seção 11.3).
+- Ranqueada: 5 duelos seguidos valendo runas; depois, volta 1 a cada 15 minutos 🎯 (seção 11.3).
 - O app não é orientação médica nem nutricional, e isso fica escrito nele.
 
 ---
@@ -844,7 +844,7 @@ jogos de arena; o visual é o nosso. A coluna da direita diz o que ainda é **ex
 |---|---|---|
 | **Mercado** | Loja do dia, compra entre Caçadores e venda, com o mercador na barraca | Itens e ouro são de teste |
 | **Caçador** 🎯 | Corpo inteiro com o equipamento dos lados e a força de luta em cima; embaixo, Atributos (onde se distribuem os pontos), Mochila, Forja e Treinos | Itens da mochila e do corpo; a forja está "Em breve" |
-| **Jogar** 🎯 | Abre o app. No alto, a troca entre **Campanha** (portais, andares e treino livre) e **Ranqueada** (torre, runas, etapas e duelo); dos lados, o portal do dia e o baú do dia | A classificação |
+| **Jogar** 🎯 | Abre o app. No alto, a troca entre **Campanha** (portais, andares e treino livre) e **Ranqueada** (modo, torre, runas, etapas e duelo); dos lados, o portal do dia e o baú do dia | A classificação |
 | **Missões** | Baú do dia, treino, rotina, tarefas pessoais, semana e sequência | Nada: funciona |
 | **Clã** | "Em breve" 🎯 | Tudo |
 
@@ -929,7 +929,7 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 
 # 11.2 Duelo ao vivo, um contra um
 
-- Escolhe-se o exercício (flexão, abdominal ou agachamento); a fila é separada por exercício e
+- O modo (flexão, abdominal ou agachamento) é escolhido na tela Jogar; a fila é separada por exercício e
   procura quem tem pontos parecidos.
 - 60 segundos. Quem fizer mais repetições vence; repetições iguais são empate.
 - Todos começam com 1000 pontos, que não aparecem no app. Vencer alguém mais forte vale mais; perder tira na mesma medida.
@@ -942,8 +942,10 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 # 11.3 Torre ranqueada 🎯
 
 A mesma torre da história, agora contra outros Caçadores. Quem calcula tudo é o
-servidor (`supabase/migrations`, `ranqueada`); o app só mostra.
+servidor (`supabase/migrations`, `ranqueada` e `ranqueada_modos`); o app só mostra.
 
+- **Três modos, três torres** 🎯: flexão (azul), abdominal (roxo) e agachamento (verde). Runas,
+  andar, prêmios, vitórias e derrotas são separados. O ouro das três se soma.
 - **10 andares** por enquanto. Sobe-se com **runas**, separadas do rank E a S. As portas da
   torre são seladas: vencer acende runas, perder apaga algumas, e com 200 a porta seguinte abre.
 - Cada andar tem 200 runas, em **5 etapas** de 40 💡, cada uma com um prêmio. A quinta abre o
@@ -952,11 +954,9 @@ servidor (`supabase/migrations`, `ranqueada`); o app só mostra.
   guardados até existirem itens de verdade.
 - Vitória: +30. Derrota: -20, sem nunca cair de andar nem perder prêmio recebido. Empate: 0 💡.
 - **Itens e atributos não contam** 🎯: vale só a repetição.
-- **Cota de saúde** 💡: 5 duelos por dia valendo runas, em até 5 dias por semana. Depois, só
-  treino. Foi preferida a abrir dia sim, dia não, que esvazia a fila e pune quem só pode
-  treinar em certos dias. Falta o dono do produto confirmar os números.
-- O dia vira à meia-noite de Brasília e a semana, na segunda. A cota é gasta quando o rival é
-  combinado, então sair no meio também conta.
+- **Fôlego** 🎯: 5 duelos seguidos, somando os três modos. Cada duelo gasta 1, e volta 1 a cada
+  15 minutos, até 5. Sem fôlego, só treino. É gasto quando o rival é combinado, então sair no
+  meio também conta. Não há limite por dia nem por semana.
 - Os pontos que começam em 1000 (seção 11.2) seguem escondidos, só para achar rivais parecidos.
 - Depois: classificação e temporadas.
 

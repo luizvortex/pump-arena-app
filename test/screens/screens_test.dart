@@ -61,6 +61,7 @@ import 'package:pump_arena/features/reminders/domain/reminder_plan.dart';
 import 'package:pump_arena/features/reminders/domain/reminder_scheduler.dart';
 import 'package:pump_arena/features/rank/domain/rank.dart';
 import 'package:pump_arena/features/rank/presentation/pages/rank_page.dart';
+import 'package:pump_arena/features/ranked/domain/breath.dart';
 import 'package:pump_arena/features/ranked/domain/ranked.dart';
 import 'package:pump_arena/main.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -122,28 +123,28 @@ class _Draw implements Random {
 
 /// Servidor de duelos que só sabe da torre.
 class _Tower extends TrainingDuelGateway {
-  _Tower(this.ranked);
+  _Tower(this.towers);
 
-  Ranked? ranked;
+  DuelRecord? towers;
   DuelError error = DuelError.signedOut;
 
   @override
   bool get training => false;
 
   @override
-  Future<DuelRecord> record() async => switch (ranked) {
-    final ranked? => DuelRecord(ranked: ranked),
-    null => throw DuelFailure(error),
-  };
+  Future<DuelRecord> record() async => towers ?? (throw DuelFailure(error));
 }
 
-const _ranked = Ranked(
-  runes: 655,
-  duelsToday: 2,
-  daysThisWeek: 3,
-  duelsLeft: 3,
-  gold: 450,
-);
+/// [wait] é quanto falta para o fôlego encher.
+DuelRecord _towers({int pushUp = 655, Duration wait = Duration.zero}) =>
+    DuelRecord(
+      modes: {
+        Exercise.pushUp: Ranked(runes: pushUp, gold: 450),
+        Exercise.sitUp: const Ranked(runes: 210, gold: 150),
+        Exercise.squat: const Ranked(runes: 30),
+      },
+      breath: Breath(DateTime.now().add(wait)),
+    );
 
 class _FakeReminders implements ReminderScheduler {
   bool allowed = true;
@@ -568,7 +569,10 @@ void main() {
       );
     }
     await tester.pumpWidget(
-      PumpArenaApp(reminders: _FakeReminders(), duels: _Tower(_ranked)),
+      PumpArenaApp(
+        reminders: _FakeReminders(),
+        duels: _Tower(_towers(wait: const Duration(minutes: 28))),
+      ),
     );
     await tester.pumpAndSettle();
     // O portal mostra o progresso de verdade.
@@ -588,9 +592,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ANDAR 4'), findsOneWidget);
     expect(find.text('655 runas'), findsOneWidget);
-    expect(find.text('Restam 3 de 5 hoje'), findsOneWidget);
-    expect((await ProgressStore().load()).towerGold, 450);
+    expect(find.textContaining('Fôlego 3 de 5 · +1 em '), findsOneWidget);
+    // O ouro das três torres.
+    expect((await ProgressStore().load()).towerGold, 600);
     await shot(tester, 'h1c-ranqueada');
+    // Cada modo tem as suas runas.
+    await tester.tap(find.text('Flexão'));
+    await tester.pumpAndSettle();
+    expect(find.text('30 runas · Andar 1'), findsOneWidget);
+    await shot(tester, 'h1g-modos');
+    await tester.tap(find.text('ABDOMINAL'));
+    await tester.pumpAndSettle();
+    expect(find.text('ANDAR 2'), findsOneWidget);
+    expect(find.text('210 runas'), findsOneWidget);
+    await shot(tester, 'h1h-abdominal');
+    await tester.tap(find.text('Abdominal'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AGACHAMENTO'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'h1i-agachamento');
+    await tester.tap(find.text('Agachamento'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('FLEXÃO'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Andares'));
     await tester.pumpAndSettle();
     expect(find.text('Próximo prêmio: faltam 25'), findsOneWidget);
@@ -1493,15 +1517,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Flexão'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Agachamento'));
+    await tester.tap(find.text('AGACHAMENTO'));
     await tester.pumpAndSettle();
     expect(find.text('Agachamento'), findsOneWidget);
     await tester.tap(find.text('TREINAR'));
     await tester.pumpAndSettle();
-    final chosen = tester.widget<ModeCard>(
-      find.byWidgetPredicate((w) => w is ModeCard && w.selected),
-    );
-    expect(chosen.exercise, Exercise.squat);
+    expect(find.text('AGACHAMENTO'), findsOneWidget);
+    expect(find.byType(ModeCard), findsNothing);
     expect(find.text('Duelo online ainda não disponível'), findsOneWidget);
   });
 
@@ -1529,22 +1551,22 @@ void main() {
     expect(find.byType(AccountPage), findsOneWidget);
 
     // Ao voltar, já com conta, a torre aparece.
-    tower.ranked = const Ranked(runes: 40, daysThisWeek: 5, duelsLeft: 0);
+    tower.towers = _towers(pushUp: 40, wait: const Duration(minutes: 70));
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('40 runas'), findsOneWidget);
-    expect(find.text('A cota da semana acabou'), findsOneWidget);
+    expect(find.textContaining('Fôlego volta em '), findsOneWidget);
 
     // Sem internet, continua o que já se sabia.
     tower
-      ..ranked = null
+      ..towers = null
       ..error = DuelError.offline;
     await tester.tap(find.text('CAMPANHA'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('RANQUEADA'));
     await tester.pumpAndSettle();
     expect(find.text('40 runas'), findsOneWidget);
-    tower.ranked = _ranked;
+    tower.towers = _towers();
     await tester.tap(find.textContaining('Tocar para atualizar'));
     await tester.pumpAndSettle();
     expect(find.text('655 runas'), findsOneWidget);

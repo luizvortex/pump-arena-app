@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pump_arena/features/ranked/domain/breath.dart';
 import 'package:pump_arena/features/ranked/domain/ranked.dart';
 
 void main() {
@@ -24,13 +25,29 @@ void main() {
     final ranked = Ranked.fromJson(const {
       'runes': 40,
       'best': 60,
-      'today': 0,
-      'days': 5,
-      'left': 0,
+      'wins': 3,
+      'losses': 2,
+      'draws': 1,
       'gold': 50,
     });
     expect((ranked.runes, ranked.best, ranked.gold), (40, 60, 50));
-    expect((ranked.duelsLeft, ranked.weekOver), (0, true));
-    expect(const Ranked(duelsToday: 5, duelsLeft: 0).weekOver, isFalse);
+    expect((ranked.wins, ranked.losses, ranked.draws), (3, 2, 1));
+  });
+
+  test('o fôlego volta um a cada 15 minutos', () {
+    final start = DateTime(2027, 1, 4, 12);
+    final breath = Breath(start.add(const Duration(minutes: 75)));
+    (int, Duration?) at(int seconds) {
+      final now = start.add(Duration(seconds: seconds));
+      return (breath.left(now), breath.next(now));
+    }
+
+    expect(at(0), (0, const Duration(minutes: 15)));
+    expect(at(899), (0, const Duration(seconds: 1)));
+    expect(at(900), (1, const Duration(minutes: 15)));
+    expect(at(1800 + 60), (2, const Duration(minutes: 14)));
+    expect(at(4500), (5, null));
+    expect(at(99999), (5, null));
+    expect(const Breath().left(start), Breath.max);
   });
 }

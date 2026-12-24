@@ -17,6 +17,7 @@ import 'package:pump_arena/features/duel/presentation/widgets/versus_view.dart';
 import 'package:pump_arena/features/hunter/domain/avatar.dart';
 import 'package:pump_arena/features/hunter/domain/hunter_class.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
+import 'package:pump_arena/features/ranked/domain/breath.dart';
 import 'package:pump_arena/features/ranked/domain/ranked.dart';
 
 /// Para salvar as telas em imagem:
@@ -60,10 +61,7 @@ class _Gateway implements DuelGateway {
   final bool training;
   DuelError? recordError;
   DuelRecord result = const DuelRecord(
-    ranked: Ranked(runes: 655, duelsToday: 2, daysThisWeek: 3, duelsLeft: 3),
-    wins: 12,
-    losses: 8,
-    draws: 1,
+    modes: {Exercise.sitUp: Ranked(runes: 655, wins: 12, losses: 8, draws: 1)},
   );
 
   /// Se houver, o histórico só chega depois dele.
@@ -203,6 +201,7 @@ void main() {
               builder: (_) => DuelLobbyPage(
                 online: online,
                 training: training ?? _Gateway(training: true),
+                exercise: Exercise.sitUp,
                 card: _me,
                 onSignIn: onSignIn,
                 onMatch: (context, gateway, duel) {
@@ -300,30 +299,26 @@ void main() {
     expect(find.text('empate'), findsOneWidget);
   });
 
-  testWidgets('sem cota, sobra o treino', (tester) async {
+  testWidgets('sem fôlego, sobra o treino', (tester) async {
     await setScreen(tester);
     final online = _Gateway()
-      ..result = const DuelRecord(ranked: Ranked(duelsToday: 5, duelsLeft: 0));
+      ..result = DuelRecord(
+        breath: Breath(DateTime.now().add(const Duration(minutes: 70))),
+      );
     await openLobby(tester, online: online);
-    expect(find.text('Os duelos de hoje acabaram'), findsOneWidget);
+    expect(find.textContaining('Sem fôlego: volta em '), findsOneWidget);
     expect(searchButton, findsNothing);
     expect(find.text('TREINAR COM RIVAL SIMULADO'), findsOneWidget);
-    await shot(tester, 'd06-sem-cota');
+    await shot(tester, 'd06-sem-folego');
   });
 
-  testWidgets('escolhe o exercício, busca e cancela', (tester) async {
+  testWidgets('busca no modo escolhido e cancela', (tester) async {
     await setScreen(tester);
     final online = _Gateway();
     final matches = await openLobby(tester, online: online);
-    expect(find.byType(ModeCard), findsNWidgets(Exercise.values.length));
-    // Começa na especialidade da classe.
-    ModeCard card(Exercise e) => tester.widget(
-      find.byWidgetPredicate((w) => w is ModeCard && w.exercise == e),
-    );
-    expect(card(Exercise.squat).selected, isTrue);
-    await tapSeen(tester, find.text('ABDOMINAL'));
-    expect(card(Exercise.sitUp).selected, isTrue);
-    expect(card(Exercise.squat).selected, isFalse);
+    // O modo já veio escolhido.
+    expect(find.byType(ModeCard), findsNothing);
+    expect(find.text('ABDOMINAL'), findsOneWidget);
     await shot(tester, 'd04-lobby');
 
     await tester.tap(searchButton);
@@ -380,7 +375,7 @@ void main() {
     await tester.tap(find.text('Treinar com rival simulado').last);
     await advance(tester, 100);
     expect(online.leaves, 1);
-    expect(training.searches, [Exercise.squat]);
+    expect(training.searches, [Exercise.sitUp]);
     training.pending!.complete(_duel(training: true));
     await advance(tester, 2500);
     expect(matches.single.$1, training);
@@ -463,7 +458,7 @@ void main() {
       DuelScore score,
       DuelOutcome outcome, {
       int change = 0,
-      int left = 3,
+      Breath breath = const Breath(),
       Stage? stage,
       bool training = false,
       VoidCallback? onAgain,
@@ -478,9 +473,8 @@ void main() {
               outcome: outcome,
               change: change,
               stage: stage,
-              ranked: training
-                  ? null
-                  : Ranked(runes: 655 + change, duelsLeft: left),
+              ranked: training ? null : Ranked(runes: 655 + change),
+              breath: training ? null : breath,
             ),
             onAgain: onAgain ?? () {},
             onClose: onClose ?? () {},
@@ -538,14 +532,14 @@ void main() {
       await shot(tester, 'd12-empate');
     });
 
-    testWidgets('etapa nova e fim da cota', (tester) async {
+    testWidgets('etapa nova e fim do fôlego', (tester) async {
       await setScreen(tester);
       await open(
         tester,
         const DuelScore(mine: 27, rival: 22),
         DuelOutcome.win,
         change: 30,
-        left: 0,
+        breath: Breath(DateTime.now().add(const Duration(minutes: 70))),
         stage: Ranked.stages[16],
       );
       expect(find.textContaining('Baú de etapa'), findsOneWidget);
@@ -563,7 +557,7 @@ void main() {
         training: true,
       );
       expect(find.text('Treino: não vale runas'), findsOneWidget);
-      expect(find.text('Suas runas'), findsNothing);
+      expect(find.textContaining('Runas de'), findsNothing);
       await shot(tester, 'd13-treino');
     });
 

@@ -73,14 +73,15 @@ Map<String, Object?> settled() => {
   'runes': -20,
   'stage': null,
   'ranked': tower,
+  'breath': {'left': 3, 'full_in': 1500},
 };
 
 const tower = <String, Object?>{
   'runes': 625,
   'best': 650,
-  'today': 2,
-  'days': 3,
-  'left': 3,
+  'wins': 3,
+  'losses': 1,
+  'draws': 2,
   'gold': 450,
 };
 
@@ -117,16 +118,22 @@ void main() {
   check('lê o histórico', (tester, gateway) async {
     server.answers['duel_record'] = () => {
       'now': '',
-      'rating': 1032,
-      'wins': 3,
-      'losses': 1,
-      'draws': 2,
-      'ranked': tower,
+      'breath': {'left': 3, 'full_in': 1500},
+      'modes': {
+        'pushUp': tower,
+        'sitUp': {...tower, 'runes': 0, 'gold': 50},
+        'squat': {...tower, 'gold': 0},
+      },
     };
     final record = await gateway.record();
     expect(gateway.training, isFalse);
-    expect((record.ranked.runes, record.ranked.duelsLeft), (625, 3));
-    expect((record.wins, record.losses, record.draws), (3, 1, 2));
+    final pushUp = record[Exercise.pushUp];
+    expect((pushUp.runes, pushUp.wins), (625, 3));
+    expect(record[Exercise.sitUp].runes, 0);
+    expect(record.gold, 500);
+    final now = tester.binding.clock.now();
+    expect(record.breath.left(now), 3);
+    expect(record.breath.next(now), const Duration(minutes: 10));
   });
 
   check('pergunta até achar rival', (tester, gateway) async {
@@ -317,7 +324,8 @@ void main() {
       const AuthException('sessão'): DuelError.signedOut,
       const DuelFailure(DuelError.signedOut): DuelError.signedOut,
       const PostgrestException(message: '', code: 'P0002'): DuelError.unknown,
-      const PostgrestException(message: '', code: 'PA001'): DuelError.quota,
+      const PostgrestException(message: '', code: 'PA001'):
+          DuelError.breathless,
       StateError('?'): DuelError.unknown,
     };
     for (final MapEntry(key: thrown, value: error) in cases.entries) {

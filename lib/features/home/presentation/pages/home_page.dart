@@ -6,6 +6,7 @@ import '../../../../core/sample/sample_data.dart';
 import '../../../account/domain/account.dart';
 import '../../../account/presentation/pages/account_page.dart';
 import '../../../clan/presentation/clan_page.dart';
+import '../../../duel/domain/duel.dart';
 import '../../../duel/domain/duel_gateway.dart';
 import '../../../duel/presentation/duel_flow.dart';
 import '../../../food/domain/food_camera.dart';
@@ -22,7 +23,6 @@ import '../../../progress/data/progress_store.dart';
 import '../../../progress/domain/progress.dart';
 import '../../../progress/presentation/widgets/change_dialog.dart';
 import '../../../rank/presentation/pages/rank_page.dart';
-import '../../../ranked/domain/ranked.dart';
 import '../../../reminders/domain/reminder_plan.dart';
 import '../../../reminders/domain/reminder_scheduler.dart';
 import '../widgets/main_menu.dart';
@@ -62,8 +62,8 @@ class _HomePageState extends State<HomePage> {
   /// Jogar abre na campanha.
   bool _ranked = false;
 
-  /// A torre como o servidor informou; nula enquanto não chega.
-  Ranked? _tower;
+  /// As torres como o servidor informou; nulas enquanto não chegam.
+  DuelRecord? _towers;
   DuelError? _towerError;
 
   /// Só a resposta do último pedido vale.
@@ -160,10 +160,10 @@ class _HomePageState extends State<HomePage> {
     final duels = widget.duels;
     if (duels == null) return;
     final request = ++_towerRequest;
-    Ranked? tower;
+    DuelRecord? towers;
     DuelError? error;
     try {
-      tower = (await duels.record()).ranked;
+      towers = await duels.record();
     } on DuelFailure catch (failure) {
       error = failure.error;
     } on Object catch (failure) {
@@ -173,11 +173,11 @@ class _HomePageState extends State<HomePage> {
     if (!mounted || request != _towerRequest) return;
     setState(() {
       // Sem internet, continua valendo o que já se sabia.
-      if (tower != null || error == DuelError.signedOut) _tower = tower;
+      if (towers != null || error == DuelError.signedOut) _towers = towers;
       _towerError = error;
     });
-    if (tower != null || error == DuelError.signedOut) {
-      await _store.setTowerGold(tower?.gold ?? 0);
+    if (towers != null || error == DuelError.signedOut) {
+      await _store.setTowerGold(towers?.gold ?? 0);
     }
   }
 
@@ -250,7 +250,7 @@ class _HomePageState extends State<HomePage> {
           progress: _progress,
           rankedMode: _ranked,
           onMode: (ranked) => _setMode(ranked: ranked),
-          tower: _tower,
+          towers: _towers,
           towerError: _towerError,
           online: widget.duels != null,
           onTowerRetry: () => unawaited(_loadTower()),

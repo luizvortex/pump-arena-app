@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../pose/domain/exercise.dart';
+import '../../ranked/domain/breath.dart';
 import '../../ranked/domain/ranked.dart';
 import '../domain/duel.dart';
 import '../domain/duel_gateway.dart';
@@ -37,16 +38,15 @@ class SupabaseDuelGateway implements DuelGateway {
   bool get training => false;
 
   @override
-  Future<DuelRecord> record() => _ask(
-    'duel_record',
-    const {},
-    (reply) => DuelRecord(
-      ranked: _ranked(reply),
-      wins: reply['wins'] as int,
-      losses: reply['losses'] as int,
-      draws: reply['draws'] as int,
-    ),
-  );
+  Future<DuelRecord> record() => _ask('duel_record', const {}, (reply) {
+    final modes = reply['modes'] as Map<String, Object?>;
+    return DuelRecord(
+      modes: {
+        for (final mode in Exercise.values) mode: _ranked(modes[mode.name]),
+      },
+      breath: _breath(reply['breath']),
+    );
+  });
 
   @override
   Future<Duel?> find(Exercise exercise, DuelCard card) {
@@ -144,12 +144,16 @@ class SupabaseDuelGateway implements DuelGateway {
     rivalLeft: reply['rival_left'] as bool,
   );
 
-  static Ranked _ranked(Map<String, Object?> reply) =>
-      Ranked.fromJson(reply['ranked'] as Map<String, Object?>);
+  static Ranked _ranked(Object? tower) =>
+      Ranked.fromJson(tower as Map<String, Object?>);
+
+  Breath _breath(Object? breath) {
+    final seconds = (breath as Map<String, Object?>)['full_in'] as int;
+    return Breath(seconds == 0 ? null : _now().add(Duration(seconds: seconds)));
+  }
 
   /// Nulo enquanto o rival não termina.
-  static DuelResult? _result(Map<String, Object?> reply) =>
-      reply['settled'] == true
+  DuelResult? _result(Map<String, Object?> reply) => reply['settled'] == true
       ? DuelResult(
           score: _score(reply),
           outcome: DuelOutcome.values.byName(reply['outcome'] as String),
@@ -158,7 +162,8 @@ class SupabaseDuelGateway implements DuelGateway {
             final int stage => Ranked.stages[stage - 1],
             _ => null,
           },
-          ranked: _ranked(reply),
+          ranked: _ranked(reply['ranked']),
+          breath: _breath(reply['breath']),
         )
       : null;
 
@@ -189,7 +194,7 @@ class SupabaseDuelGateway implements DuelGateway {
       'PGRST301' ||
       'PGRST302' ||
       'PGRST303' => DuelError.signedOut,
-      'PA001' => DuelError.quota,
+      'PA001' => DuelError.breathless,
       // Passageiros: servidor cheio, reiniciando ou duas transações travadas.
       '40001' ||
       '40P01' ||

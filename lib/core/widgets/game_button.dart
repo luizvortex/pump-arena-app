@@ -98,10 +98,12 @@ class GameButton extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.detail,
+    this.color = AppColors.ice,
   });
 
   final String title;
   final String? detail;
+  final Color color;
   final VoidCallback? onTap;
 
   @override
@@ -111,9 +113,11 @@ class GameButton extends StatelessWidget {
     final ink = active ? AppColors.ink : AppColors.muted;
     return GameKey(
       onTap: onTap,
-      face: active ? AppColors.ice : AppColors.raised,
-      edge: active ? const Color(0xFF1A9DC2) : const Color(0xFF0C1019),
-      glow: active ? AppColors.ice.withValues(alpha: 0.3) : null,
+      face: active ? color : AppColors.raised,
+      edge: active
+          ? Color.lerp(color, AppColors.ink, 0.32)!
+          : const Color(0xFF0C1019),
+      glow: active ? color.withValues(alpha: 0.3) : null,
       depth: 7,
       child: Center(
         child: Padding(
@@ -147,16 +151,22 @@ class GameTile extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.border = AppColors.line,
+    this.opens = false,
   });
 
   final Widget icon;
   final String label;
   final VoidCallback onTap;
+  final Color border;
+
+  /// Mostra a setinha de quem abre uma escolha.
+  final bool opens;
 
   @override
   Widget build(BuildContext context) => GameKey(
     onTap: onTap,
-    border: AppColors.line,
+    border: border,
     child: Center(
       child: Padding(
         padding: const EdgeInsets.all(5),
@@ -164,7 +174,10 @@ class GameTile extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Column(
             children: [
-              icon,
+              if (opens)
+                Row(children: [icon, const Icon(Icons.arrow_drop_down)])
+              else
+                icon,
               const SizedBox(height: 4),
               Text(
                 label,

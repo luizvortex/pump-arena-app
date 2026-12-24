@@ -20,6 +20,10 @@ abstract final class AppColors {
   static const gold = Color(0xFFFFD54A);
   static const good = Color(0xFF6BE58E);
   static const danger = Color(0xFFFF5A4E);
+
+  /// Só para separar os modos da ranqueada, ao lado do gelo.
+  static const violet = Color(0xFFB48CFF);
+  static const jade = Color(0xFF35E0A1);
 }
 
 abstract final class AppTheme {

@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../pose/domain/exercise.dart';
 import '../../domain/ranked.dart';
+import '../mode_style.dart';
 import '../widgets/prize_icon.dart';
 
 /// A subida inteira, de baixo para cima, com o prêmio de cada etapa. Os
 /// andares não mostram o que têm.
 class RankedPathPage extends StatefulWidget {
-  const RankedPathPage(this.ranked, {super.key});
+  const RankedPathPage(this.ranked, {super.key, required this.mode});
 
   final Ranked ranked;
+  final Exercise mode;
 
   @override
   State<RankedPathPage> createState() => _RankedPathPageState();
@@ -32,6 +35,7 @@ class _RankedPathPageState extends State<RankedPathPage> {
   @override
   Widget build(BuildContext context) {
     final ranked = widget.ranked;
+    final color = widget.mode.color;
     final text = Theme.of(context).textTheme;
     return Scaffold(
       backgroundColor: AppColors.ink,
@@ -40,9 +44,20 @@ class _RankedPathPageState extends State<RankedPathPage> {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        title: Text(
-          'ANDARES',
-          style: text.displayLarge?.copyWith(fontSize: 32),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text.rich(
+            TextSpan(
+              text: 'ANDARES  ',
+              children: [
+                TextSpan(
+                  text: widget.mode.singular.toUpperCase(),
+                  style: TextStyle(color: color),
+                ),
+              ],
+            ),
+            style: text.displayLarge?.copyWith(fontSize: 32),
+          ),
         ),
       ),
       body: Stack(
@@ -69,16 +84,19 @@ class _RankedPathPageState extends State<RankedPathPage> {
                             for (final (i, stage)
                                 in Ranked.stages.indexed.toList().reversed) ...[
                               _Rung(
+                                color: color,
                                 filled: ranked.runes >= stage.runes,
                                 number: stage.runes,
                                 child: stage.prize == StagePrize.floor
                                     ? _FloorGate(
                                         i ~/ Ranked.stagesPerFloor + 2,
+                                        color: color,
                                         stage: stage,
                                         ranked: ranked,
                                       )
                                     : _StageCard(
                                         stage,
+                                        color: color,
                                         ranked: ranked,
                                         mirrored: i.isOdd,
                                       ),
@@ -87,12 +105,13 @@ class _RankedPathPageState extends State<RankedPathPage> {
                               if (ranked.runes < stage.runes &&
                                   ranked.runes >=
                                       stage.runes - Ranked.runesPerStage)
-                                _Me(ranked.runes, key: _me),
+                                _Me(ranked.runes, color: color, key: _me),
                             ],
-                            const _Rung(
+                            _Rung(
+                              color: color,
                               filled: true,
                               number: 0,
-                              child: _Start(),
+                              child: const _Start(),
                             ),
                           ],
                         ),
@@ -112,11 +131,13 @@ class _RankedPathPageState extends State<RankedPathPage> {
 /// Trecho da subida: a barra, a marca de runas e o prêmio.
 class _Rung extends StatelessWidget {
   const _Rung({
+    required this.color,
     required this.filled,
     required this.number,
     required this.child,
   });
 
+  final Color color;
   final bool filled;
   final int number;
   final Widget child;
@@ -127,7 +148,7 @@ class _Rung extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(width: 14),
-        _Rail(filled: filled),
+        _Rail(color: color, filled: filled),
         SizedBox(
           width: 60,
           child: Center(
@@ -155,8 +176,9 @@ class _Rung extends StatelessWidget {
 }
 
 class _Rail extends StatelessWidget {
-  const _Rail({required this.filled});
+  const _Rail({required this.color, required this.filled});
 
+  final Color color;
   final bool filled;
 
   @override
@@ -166,7 +188,9 @@ class _Rail extends StatelessWidget {
       decoration: BoxDecoration(
         color: filled ? null : AppColors.raised,
         gradient: filled
-            ? const LinearGradient(colors: [Color(0xFF7BE6FF), AppColors.ice])
+            ? LinearGradient(
+                colors: [Color.lerp(color, Colors.white, 0.3)!, color],
+              )
             : null,
       ),
     ),
@@ -175,9 +199,10 @@ class _Rail extends StatelessWidget {
 
 /// Onde a pessoa está agora.
 class _Me extends StatelessWidget {
-  const _Me(this.runes, {super.key});
+  const _Me(this.runes, {super.key, required this.color});
 
   final int runes;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => IntrinsicHeight(
@@ -185,16 +210,16 @@ class _Me extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(width: 14),
-        const _Rail(filled: true),
+        _Rail(color: color, filled: true),
         Expanded(
           child: Align(
             alignment: Alignment.centerLeft,
             child: Container(
               margin: const EdgeInsets.fromLTRB(0, 0, 20, 0),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: const BoxDecoration(
-                color: AppColors.ice,
-                borderRadius: BorderRadius.horizontal(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: const BorderRadius.horizontal(
                   right: Radius.circular(10),
                 ),
               ),
@@ -214,9 +239,15 @@ class _Me extends StatelessWidget {
 }
 
 class _StageCard extends StatelessWidget {
-  const _StageCard(this.stage, {required this.ranked, required this.mirrored});
+  const _StageCard(
+    this.stage, {
+    required this.color,
+    required this.ranked,
+    required this.mirrored,
+  });
 
   final Stage stage;
+  final Color color;
   final Ranked ranked;
   final bool mirrored;
 
@@ -234,7 +265,7 @@ class _StageCard extends StatelessWidget {
           color: AppColors.surface.withValues(alpha: 0.92),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: next ? AppColors.ice : AppColors.line,
+            color: next ? color : AppColors.line,
             width: next ? 2 : 1,
           ),
         ),
@@ -283,7 +314,7 @@ class _StageCard extends StatelessWidget {
                     style: text.bodyLarge?.copyWith(
                       fontSize: 13,
                       height: 1.3,
-                      color: next ? AppColors.ice : null,
+                      color: next ? color : null,
                     ),
                   ),
                 ],
@@ -298,9 +329,15 @@ class _StageCard extends StatelessWidget {
 
 /// A porta de um andar, ou o topo da torre.
 class _FloorGate extends StatelessWidget {
-  const _FloorGate(this.floor, {required this.stage, required this.ranked});
+  const _FloorGate(
+    this.floor, {
+    required this.color,
+    required this.stage,
+    required this.ranked,
+  });
 
   final int floor;
+  final Color color;
   final Stage stage;
   final Ranked ranked;
 
@@ -308,7 +345,7 @@ class _FloorGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final open = ranked.received(stage);
-    final color = open ? AppColors.ice : AppColors.gold;
+    final color = open ? this.color : AppColors.gold;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
       decoration: BoxDecoration(

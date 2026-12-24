@@ -1,6 +1,7 @@
 import '../../hunter/domain/avatar.dart';
 import '../../hunter/domain/hunter_class.dart';
 import '../../pose/domain/exercise.dart';
+import '../../ranked/domain/breath.dart';
 import '../../ranked/domain/ranked.dart';
 
 /// O que o rival vê de cada um. Nada de vídeo, e-mail ou dado de saúde.
@@ -43,21 +44,17 @@ class DuelPlayer {
   final DuelCard card;
 }
 
-/// Histórico de quem joga.
+/// A torre de cada modo e o fôlego de quem joga.
 class DuelRecord {
-  const DuelRecord({
-    this.ranked = const Ranked(),
-    this.wins = 0,
-    this.losses = 0,
-    this.draws = 0,
-  });
+  const DuelRecord({this.modes = const {}, this.breath = const Breath()});
 
-  final Ranked ranked;
-  final int wins;
-  final int losses;
-  final int draws;
+  final Map<Exercise, Ranked> modes;
+  final Breath breath;
 
-  int get played => wins + losses + draws;
+  Ranked operator [](Exercise mode) => modes[mode] ?? const Ranked();
+
+  /// O ouro das três torres.
+  int get gold => modes.values.fold(0, (sum, ranked) => sum + ranked.gold);
 }
 
 /// Um duelo combinado: os dois começam no mesmo instante.
@@ -112,6 +109,7 @@ class DuelResult {
     this.change = 0,
     this.stage,
     this.ranked,
+    this.breath,
   });
 
   final DuelScore score;
@@ -123,6 +121,9 @@ class DuelResult {
   /// Etapa alcançada pela primeira vez, se houve.
   final Stage? stage;
 
-  /// A torre depois do duelo; nula no treino.
+  /// A torre do modo depois do duelo; nula no treino.
   final Ranked? ranked;
+
+  /// O fôlego que sobrou; nulo no treino.
+  final Breath? breath;
 }

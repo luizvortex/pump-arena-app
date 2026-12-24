@@ -6,22 +6,24 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../hunter/presentation/widgets/class_emblem.dart';
 import '../../../pose/domain/exercise.dart';
+import '../../../ranked/domain/breath.dart';
 import '../../../ranked/domain/ranked.dart';
+import '../../../ranked/presentation/mode_style.dart';
+import '../../../ranked/presentation/widgets/breath_clock.dart';
 import '../../domain/duel.dart';
 import '../../domain/duel_gateway.dart';
 import '../widgets/hex_avatar.dart';
-import '../widgets/mode_card.dart';
 import 'duel_search_page.dart';
 
-/// Antes do duelo: quem sou eu, qual exercício e a busca do rival.
+/// Antes do duelo: o modo, quem sou eu e a busca do rival.
 class DuelLobbyPage extends StatefulWidget {
   const DuelLobbyPage({
     super.key,
     required this.online,
     required this.training,
     required this.card,
+    required this.exercise,
     required this.onMatch,
-    this.exercise,
     this.onSignIn,
   });
 
@@ -30,8 +32,8 @@ class DuelLobbyPage extends StatefulWidget {
   final DuelGateway training;
   final DuelCard card;
 
-  /// O que começa escolhido; nulo para o da classe.
-  final Exercise? exercise;
+  /// O modo, já escolhido na tela Jogar.
+  final Exercise exercise;
 
   /// Recebe o contexto da tela de busca, que deve ser substituída, e o
   /// gateway que achou o rival.
@@ -44,9 +46,6 @@ class DuelLobbyPage extends StatefulWidget {
 }
 
 class _DuelLobbyPageState extends State<DuelLobbyPage> {
-  late Exercise _exercise =
-      widget.exercise ?? widget.card.hunterClass.specialty;
-
   /// Nulos enquanto carrega.
   DuelRecord? _record;
   DuelError? _error;
@@ -95,7 +94,7 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
       builder: (_) => DuelSearchPage(
         gateway: gateway,
         training: widget.training,
-        exercise: _exercise,
+        exercise: widget.exercise,
         card: widget.card,
         onMatch: widget.onMatch,
       ),
@@ -146,7 +145,7 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
                           const SizedBox(height: 14),
                           ..._profile(),
                           const SizedBox(height: 22),
-                          ..._modes(),
+                          ..._facts(),
                         ],
                       ),
                     ),
@@ -164,14 +163,14 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
           child: SafeArea(
             top: false,
             minimum: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-            child: _narrow(_actions()),
+            child: _narrow(_breath(_actions)),
           ),
         ),
       ],
     );
   }
 
-  /// Deitado: quem sou eu e os botões à esquerda, exercícios à direita.
+  /// Deitado: quem sou eu e os botões à esquerda, regras à direita.
   Widget _wide() => Stack(
     children: [
       const Opacity(opacity: 0.45, child: _BoltArt()),
@@ -197,7 +196,7 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
                   top: false,
                   right: false,
                   minimum: const EdgeInsets.fromLTRB(20, 8, 20, 6),
-                  child: _actions(),
+                  child: _breath(_actions),
                 ),
               ],
             ),
@@ -216,7 +215,7 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: _modes(),
+                  children: _facts(),
                 ),
               ),
             ),
@@ -227,10 +226,11 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
   );
 
   Widget _title(double size) => Text(
-    'DUELO',
+    widget.exercise.singular.toUpperCase(),
     style: Theme.of(context).textTheme.displayLarge?.copyWith(
       fontSize: size,
       height: 1,
+      color: widget.exercise.color,
       shadows: const [Shadow(color: AppColors.ink, blurRadius: 16)],
     ),
   );
@@ -249,7 +249,11 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
     return [
       Row(
         children: [
-          HexAvatar(avatar: card.avatar, color: AppColors.ice, size: 112),
+          HexAvatar(
+            avatar: card.avatar,
+            color: widget.exercise.color,
+            size: 112,
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -280,13 +284,20 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
         ],
       ),
       const SizedBox(height: 14),
-      _status(),
+      _breath(_status),
     ];
   }
 
-  bool get _noQuota => _record?.ranked.duelsLeft == 0;
+  Ranked? get _ranked => _record?[widget.exercise];
 
-  Widget _status() {
+  /// Refaz [builder] conforme o fôlego volta.
+  Widget _breath(Widget Function(int left, String? next) builder) =>
+      BreathClock(
+        _record?.breath ?? const Breath(),
+        builder: (context, left, next) => builder(left, next),
+      );
+
+  Widget _status(int left, String? next) {
     if (widget.online == null) {
       return const _Notice(
         icon: Icons.cloud_off_outlined,
@@ -310,39 +321,17 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
         text: error.message,
         onRetry: _retry,
       ),
-      null when _noQuota => _Notice(
+      null when left == 0 => _Notice(
         icon: Icons.nights_stay_outlined,
-        title: _record!.ranked.weekOver
-            ? 'Os duelos desta semana acabaram'
-            : 'Os duelos de hoje acabaram',
-        text: DuelError.quota.message,
+        title: 'Sem fôlego: volta em $next',
+        text: DuelError.breathless.message,
       ),
-      null => _RecordStrip(_record),
+      null => _RecordStrip(_ranked, color: widget.exercise.color),
     };
   }
 
-  List<Widget> _modes() {
-    final text = Theme.of(context).textTheme;
+  List<Widget> _facts() {
     return [
-      Text(
-        'ESCOLHA O EXERCÍCIO',
-        style: text.labelLarge?.copyWith(
-          fontSize: 13,
-          letterSpacing: 2,
-          color: AppColors.ice,
-        ),
-      ),
-      const SizedBox(height: 10),
-      for (final exercise in Exercise.values)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: ModeCard(
-            exercise: exercise,
-            selected: exercise == _exercise,
-            onTap: () => setState(() => _exercise = exercise),
-          ),
-        ),
-      const SizedBox(height: 8),
       const _Fact(
         Icons.timer_outlined,
         '60 segundos. Quem fizer mais repetições vence.',
@@ -355,6 +344,11 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
       ),
       const SizedBox(height: 10),
       const _Fact(
+        Icons.air,
+        'Cada duelo gasta 1 de fôlego. Volta 1 a cada 15 minutos, até 5.',
+      ),
+      const SizedBox(height: 10),
+      const _Fact(
         Icons.videocam_off_outlined,
         'O rival vê seu nome, avatar, classe e placar. '
         'Nunca o vídeo.',
@@ -362,14 +356,14 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
     ];
   }
 
-  Widget _actions() {
+  Widget _actions(int left, String? _) {
     final online = widget.online;
     final signedOut = _error == DuelError.signedOut;
     final signIn = widget.onSignIn;
     void train() => _search(widget.training);
 
     final (label, icon, action) = switch (online) {
-      final online? when !signedOut && !_noQuota => (
+      final online? when !signedOut && left > 0 => (
         'PROCURAR RIVAL',
         Icons.bolt,
         () => _search(online),
@@ -386,6 +380,9 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: widget.exercise.color,
+          ),
           onPressed: action,
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -412,22 +409,23 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
 
 /// Runas, vitórias, derrotas e empates. Nulo enquanto carrega.
 class _RecordStrip extends StatelessWidget {
-  const _RecordStrip(this.record);
+  const _RecordStrip(this.ranked, {required this.color});
 
-  final DuelRecord? record;
+  final Ranked? ranked;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final record = this.record;
+    final _RecordStrip(:ranked, color: modeColor) = this;
     final cells = [
-      (record?.ranked.runes, 'runa', 'runas', AppColors.ice),
-      (record?.wins, 'vitória', 'vitórias', AppColors.good),
-      (record?.losses, 'derrota', 'derrotas', AppColors.danger),
-      (record?.draws, 'empate', 'empates', AppColors.text),
+      (ranked?.runes, 'runa', 'runas', modeColor),
+      (ranked?.wins, 'vitória', 'vitórias', AppColors.good),
+      (ranked?.losses, 'derrota', 'derrotas', AppColors.danger),
+      (ranked?.draws, 'empate', 'empates', AppColors.text),
     ];
     final text = Theme.of(context).textTheme;
     return Semantics(
-      label: record == null ? 'Carregando suas runas' : null,
+      label: ranked == null ? 'Carregando suas runas' : null,
       child: SurfaceCard(
         padding: const EdgeInsets.fromLTRB(6, 12, 6, 12),
         child: Row(

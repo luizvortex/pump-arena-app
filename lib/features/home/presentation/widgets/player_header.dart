@@ -17,12 +17,16 @@ class PlayerHeader extends StatelessWidget {
     required this.progress,
     required this.onTap,
     this.runes,
+    this.runeColor,
   });
 
   final Hunter hunter;
   final Progress progress;
   final VoidCallback onTap;
+
+  /// Runas do modo escolhido, e a cor dele.
   final int? runes;
+  final Color? runeColor;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +82,7 @@ class PlayerHeader extends StatelessWidget {
           _Chip(child: GoldAmount(progress.gold)),
           if (runes case final runes?) ...[
             const SizedBox(width: 6),
-            _Chip(child: RuneAmount(runes)),
+            _Chip(child: RuneAmount(runes, color: runeColor)),
           ],
         ],
       ),
@@ -105,9 +109,10 @@ class _Chip extends StatelessWidget {
 
 /// Runa e quantidade.
 class RuneAmount extends StatelessWidget {
-  const RuneAmount(this.runes, {super.key});
+  const RuneAmount(this.runes, {super.key, this.color});
 
   final int runes;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -116,7 +121,7 @@ class RuneAmount extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const GameIcon(GameSymbol.rune, size: 19),
+        GameIcon(GameSymbol.rune, size: 19, color: color),
         const SizedBox(width: 5),
         Text(
           '$runes',

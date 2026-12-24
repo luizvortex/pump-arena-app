@@ -4,9 +4,9 @@ import 'duel.dart';
 enum DuelError {
   offline('Sem internet agora. Tente de novo em instantes.'),
   signedOut('Entre na sua conta para duelar.'),
-  quota(
-    'Seus duelos valendo acabaram por agora. O corpo também precisa de '
-    'descanso; o treino continua livre.',
+  breathless(
+    'Seu fôlego acabou. Descanse: um duelo volta a cada 15 minutos. '
+    'O treino continua livre.',
   ),
   unknown('Não deu certo agora. Tente de novo mais tarde.');
 

@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_icons.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../ranked/domain/breath.dart';
 import '../../../ranked/domain/ranked.dart';
+import '../../../ranked/presentation/mode_style.dart';
+import '../../../ranked/presentation/widgets/breath_clock.dart';
 import '../../../ranked/presentation/widgets/prize_icon.dart';
 import '../../domain/duel.dart';
 import '../widgets/hex_avatar.dart';
@@ -101,8 +104,10 @@ class DuelResultPage extends StatelessWidget {
       children: [
         ElevatedButton(
           onPressed: onAgain,
-          child: Text(
-            result.ranked?.duelsLeft == 0 ? 'TREINAR' : 'DUELAR DE NOVO',
+          child: BreathClock(
+            result.breath ?? const Breath(),
+            builder: (context, left, _) =>
+                Text(left == 0 ? 'TREINAR' : 'DUELAR DE NOVO'),
           ),
         ),
         const SizedBox(height: 4),
@@ -311,9 +316,14 @@ class _Rating extends StatelessWidget {
       child: MergeSemantics(
         child: Row(
           children: [
-            const GameIcon(GameSymbol.rune, size: 30),
+            GameIcon(GameSymbol.rune, size: 30, color: duel.exercise.color),
             const SizedBox(width: 10),
-            Expanded(child: Text('Suas runas', style: text.labelLarge)),
+            Expanded(
+              child: Text(
+                'Runas de ${duel.exercise.singular}',
+                style: text.labelLarge,
+              ),
+            ),
             TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
               duration: MediaQuery.disableAnimationsOf(context)

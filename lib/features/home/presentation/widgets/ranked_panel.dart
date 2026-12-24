@@ -7,10 +7,15 @@ import '../../../../core/widgets/game_button.dart';
 import '../../../../core/widgets/game_icons.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../duel/domain/duel.dart';
 import '../../../duel/domain/duel_gateway.dart';
+import '../../../duel/presentation/widgets/mode_card.dart';
 import '../../../pose/domain/exercise.dart';
+import '../../../ranked/domain/breath.dart';
 import '../../../ranked/domain/ranked.dart';
+import '../../../ranked/presentation/mode_style.dart';
 import '../../../ranked/presentation/pages/ranked_path_page.dart';
+import '../../../ranked/presentation/widgets/breath_clock.dart';
 import '../../../ranked/presentation/widgets/prize_icon.dart';
 import '../pages/play_page.dart';
 import 'play_parts.dart';
@@ -20,7 +25,7 @@ class RankedPanel extends StatelessWidget {
   const RankedPanel({
     super.key,
     required this.frame,
-    required this.ranked,
+    required this.towers,
     required this.exercise,
     required this.onExercise,
     required this.onDuel,
@@ -32,44 +37,48 @@ class RankedPanel extends StatelessWidget {
 
   final PlayFrame frame;
 
-  /// Nula sem conta ou enquanto o servidor não responde.
-  final Ranked? ranked;
+  /// Nulas sem conta ou enquanto o servidor não responde.
+  final DuelRecord? towers;
 
   /// Existe servidor de duelos.
   final bool online;
   final DuelError? error;
   final VoidCallback onRetry;
   final VoidCallback? onSignIn;
+
+  /// O modo escolhido.
   final Exercise exercise;
   final ValueChanged<Exercise> onExercise;
   final VoidCallback onDuel;
-
-  static String _name(Exercise exercise) =>
-      '${exercise.singular[0].toUpperCase()}${exercise.singular.substring(1)}';
 
   Future<void> _pick(BuildContext context) async {
     final text = Theme.of(context).textTheme;
     final picked = await showModalBottomSheet<Exercise>(
       context: context,
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.ink,
       showDragHandle: true,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (sheet) => SafeArea(
         child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Exercício do duelo', style: text.titleLarge),
-              const SizedBox(height: 8),
-              for (final option in Exercise.values)
-                ListTile(
-                  title: Text(_name(option), style: text.labelLarge),
-                  trailing: option == exercise
-                      ? const Icon(Icons.check, color: AppColors.ice)
-                      : null,
-                  onTap: () => Navigator.of(sheet).pop(option),
+              Text('Modo da ranqueada', style: text.titleLarge),
+              const SizedBox(height: 4),
+              const PlayCaption('Cada modo tem a sua torre e as suas runas'),
+              const SizedBox(height: 14),
+              for (final mode in Exercise.values)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: ModeCard(
+                    exercise: mode,
+                    ranked: towers?[mode],
+                    selected: mode == exercise,
+                    onTap: () => Navigator.of(sheet).pop(mode),
+                  ),
                 ),
-              const SizedBox(height: 12),
             ],
           ),
         ),
@@ -102,25 +111,28 @@ class RankedPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     // Sem resposta do servidor, a torre aparece no começo, sem número.
-    final known = this.ranked;
+    final known = towers?[exercise];
+    final color = exercise.color;
     final ranked = known ?? const Ranked();
     final next = ranked.next;
     final signIn = error == DuelError.signedOut ? onSignIn : null;
-    final (title, detail, action) = switch (known) {
-      _ when !online => ('TREINAR', 'Rival simulado', onDuel),
-      _ when signIn != null => ('ENTRAR', 'Sua conta guarda as runas', signIn),
-      Ranked(duelsLeft: 0, :final weekOver) => (
-        'TREINAR',
-        weekOver ? 'A cota da semana acabou' : 'A cota de hoje acabou',
-        onDuel,
-      ),
-      Ranked(:final duelsLeft) => (
-        'BATALHAR',
-        '${duelsLeft == 1 ? 'Resta' : 'Restam'} $duelsLeft de ${Ranked.duelsPerDay} hoje',
-        onDuel,
-      ),
-      null => ('BATALHAR', '60 segundos', onDuel),
-    };
+    (String, String, VoidCallback) main(int left, String? next) =>
+        switch (known) {
+          _ when !online => ('TREINAR', 'Rival simulado', onDuel),
+          _ when signIn != null => (
+            'ENTRAR',
+            'Sua conta guarda as runas',
+            signIn,
+          ),
+          null => ('BATALHAR', '60 segundos', onDuel),
+          _ when left == 0 => ('TREINAR', 'Fôlego volta em $next', onDuel),
+          _ when next != null => (
+            'BATALHAR',
+            'Fôlego $left de ${Breath.max} · +1 em $next',
+            onDuel,
+          ),
+          _ => ('BATALHAR', 'Fôlego $left de ${Breath.max}', onDuel),
+        };
     return frame.build(
       context,
       background: Image.asset(
@@ -129,7 +141,11 @@ class RankedPanel extends StatelessWidget {
         alignment: const Alignment(0, -0.6),
       ),
       bottom: [
-        PlayTitle(above: 'TORRE RANQUEADA', title: 'ANDAR ${ranked.floor}'),
+        PlayTitle(
+          above: 'TORRE · ${exercise.singular.toUpperCase()}',
+          title: 'ANDAR ${ranked.floor}',
+          color: color,
+        ),
         const SizedBox(height: 12),
         SurfaceCard(
           border: AppColors.line,
@@ -138,7 +154,7 @@ class RankedPanel extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const GameIcon(GameSymbol.rune, size: 32),
+                  GameIcon(GameSymbol.rune, size: 32, color: color),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -159,7 +175,7 @@ class RankedPanel extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 7),
-                        _StageBar(ranked.climbed),
+                        _StageBar(ranked.climbed, color: color),
                       ],
                     ),
                   ),
@@ -172,7 +188,7 @@ class RankedPanel extends StatelessWidget {
                           'faltam ${next.runes - ranked.runes}',
                           style: text.labelLarge?.copyWith(
                             fontSize: 12,
-                            color: AppColors.ice,
+                            color: color,
                           ),
                         ),
                       ],
@@ -188,25 +204,32 @@ class RankedPanel extends StatelessWidget {
         const SizedBox(height: 14),
         PlayActions(
           left: GameTile(
-            icon: const Icon(
-              Icons.fitness_center,
-              color: AppColors.fire,
-              size: 30,
-            ),
-            label: _name(exercise),
+            icon: Icon(Icons.fitness_center, color: color, size: 30),
+            label: exercise.title,
+            border: color,
+            opens: true,
             onTap: () => unawaited(_pick(context)),
           ),
-          main: GameButton(title: title, detail: detail, onTap: action),
+          main: BreathClock(
+            towers?.breath ?? const Breath(),
+            builder: (context, left, next) {
+              final (title, detail, action) = main(left, next);
+              return GameButton(
+                title: title,
+                detail: detail,
+                color: color,
+                onTap: action,
+              );
+            },
+          ),
           right: GameTile(
-            icon: const Icon(
-              Icons.stairs_outlined,
-              color: AppColors.ice,
-              size: 30,
-            ),
+            icon: Icon(Icons.stairs_outlined, color: color, size: 30),
             label: 'Andares',
             onTap: () => unawaited(
               Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => RankedPathPage(ranked)),
+                MaterialPageRoute<void>(
+                  builder: (_) => RankedPathPage(ranked, mode: exercise),
+                ),
               ),
             ),
           ),
@@ -220,14 +243,15 @@ class RankedPanel extends StatelessWidget {
 
 /// O andar, dividido em etapas.
 class _StageBar extends StatelessWidget {
-  const _StageBar(this.value);
+  const _StageBar(this.value, {required this.color});
 
   final double value;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => Stack(
     children: [
-      Meter(value, height: 12),
+      Meter(value, height: 12, color: color),
       Positioned.fill(
         child: Row(
           children: [

@@ -8,6 +8,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_button.dart';
 import '../../../../core/widgets/game_icons.dart';
 import '../../../../core/widgets/segments.dart';
+import '../../../duel/domain/duel.dart';
 import '../../../duel/domain/duel_gateway.dart';
 import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../dungeon/presentation/widgets/daily_portal_card.dart';
@@ -15,7 +16,7 @@ import '../../../hunter/domain/hunter.dart';
 import '../../../missions/domain/day_log.dart';
 import '../../../pose/domain/exercise.dart';
 import '../../../progress/domain/progress.dart';
-import '../../../ranked/domain/ranked.dart';
+import '../../../ranked/presentation/mode_style.dart';
 import '../widgets/campaign_panel.dart';
 import '../widgets/player_header.dart';
 import '../widgets/ranked_panel.dart';
@@ -36,7 +37,7 @@ class PlayPage extends StatelessWidget {
     required this.onReplayIntro,
     required this.online,
     required this.onTowerRetry,
-    this.tower,
+    this.towers,
     this.towerError,
     this.onAccount,
   });
@@ -63,7 +64,7 @@ class PlayPage extends StatelessWidget {
   final bool online;
 
   /// A torre ranqueada; nula sem conta ou enquanto não chega.
-  final Ranked? tower;
+  final DuelRecord? towers;
   final DuelError? towerError;
   final VoidCallback onTowerRetry;
 
@@ -113,7 +114,8 @@ class PlayPage extends StatelessWidget {
         PlayerHeader(
           hunter: hunter,
           progress: progress,
-          runes: rankedMode ? tower?.runes : null,
+          runes: rankedMode ? (towers?[exercise])?.runes : null,
+          runeColor: exercise.color,
           onTap: onHunter,
         ),
         const SizedBox(height: 12),
@@ -151,7 +153,7 @@ class PlayPage extends StatelessWidget {
         return rankedMode
             ? RankedPanel(
                 frame: frame,
-                ranked: tower,
+                towers: towers,
                 online: online,
                 error: towerError,
                 onRetry: onTowerRetry,
