@@ -9,6 +9,9 @@ abstract final class AppColors {
   static const raised = Color(0xFF192030);
   static const line = Color(0xFF2A3347);
 
+  /// Fundo do que está escolhido: aba do menu e parte da tela.
+  static const chosen = Color(0xFF24476A);
+
   static const text = Color(0xFFF5F7FC);
   static const muted = Color(0xFFA9B2C6);
 

@@ -1,6 +1,9 @@
+import 'dart:math';
+
+import '../../hunter/domain/avatar.dart';
 import '../../items/domain/item.dart';
 
-/// Item à venda por outro Caçador.
+/// Item à venda por outro Caçador ou pelo mercador.
 class Offer {
   const Offer(this.item, this.price, {required this.seller});
 
@@ -31,6 +34,10 @@ class Market {
     this.offers = const [],
     this.bag = const [],
     this.listings = const [],
+    this.deals = const [],
+    this.day,
+    this.chestOpened = false,
+    this.looks = const {},
   });
 
   static const bagSize = 30;
@@ -45,7 +52,25 @@ class Market {
   /// Pontos entre o menor e o maior preço de um anúncio.
   static const priceSteps = 30;
 
+  /// Ofertas do mercador por dia.
+  static const dealsPerDay = 2;
+
+  /// O baú de graça tem sempre o mesmo conteúdo: nada de sorteio.
+  static const chestGold = 20;
+
   final int gold;
+
+  /// Do mercador, só hoje.
+  final List<Offer> deals;
+
+  /// Dia das ofertas e do baú, sem hora.
+  final DateTime? day;
+  final bool chestOpened;
+
+  /// Visuais comprados.
+  final Set<Outfit> looks;
+
+  /// De outros Caçadores.
   final List<Offer> offers;
   final List<Item> bag;
   final List<Listing> listings;
@@ -77,12 +102,55 @@ class Market {
     List<Offer>? offers,
     List<Item>? bag,
     List<Listing>? listings,
+    List<Offer>? deals,
+    bool? chestOpened,
+    Set<Outfit>? looks,
   }) => Market(
     gold: gold ?? this.gold,
     offers: offers ?? this.offers,
     bag: bag ?? this.bag,
     listings: listings ?? this.listings,
+    deals: deals ?? this.deals,
+    day: day,
+    chestOpened: chestOpened ?? this.chestOpened,
+    looks: looks ?? this.looks,
   );
+
+  /// Só aparência; não muda o dano.
+  static int lookPrice(Outfit look) => switch (look) {
+    Outfit.tank => 300,
+    Outfit.hoodie => 600,
+    Outfit.jacket => 900,
+    Outfit.cloak => 1200,
+    Outfit.armor => 2000,
+  };
+
+  /// Um novo dia troca as ofertas, tiradas de [pool], e devolve o baú. As
+  /// ofertas saem da data: iguais para todos.
+  Market onDay(DateTime now, List<Offer> pool) {
+    final today = DateTime.utc(now.year, now.month, now.day);
+    if (day == today) return this;
+    final first = today.difference(DateTime.utc(2026)).inDays * dealsPerDay;
+    return Market(
+      gold: gold,
+      offers: offers,
+      bag: bag,
+      listings: listings,
+      looks: looks,
+      day: today,
+      deals: [
+        for (var i = 0; i < min(dealsPerDay, pool.length); i++)
+          pool[(first + i) % pool.length],
+      ],
+    );
+  }
+
+  Market openChest() =>
+      chestOpened ? this : _with(gold: gold + chestGold, chestOpened: true);
+
+  Market buyLook(Outfit look) => looks.contains(look) || gold < lookPrice(look)
+      ? this
+      : _with(gold: gold - lookPrice(look), looks: {...looks, look});
 
   /// Tira só um, mesmo que haja itens iguais.
   static List<T> _without<T>(List<T> list, T value) => [...list]..remove(value);
@@ -90,11 +158,14 @@ class Market {
   /// Não faz nada se o ouro não basta, a mochila está cheia ou a oferta já
   /// saiu.
   Market buy(Offer offer) =>
-      gold < offer.price || bagFull || !offers.contains(offer)
+      gold < offer.price ||
+          bagFull ||
+          !(offers.contains(offer) || deals.contains(offer))
       ? this
       : _with(
           gold: gold - offer.price,
           offers: _without(offers, offer),
+          deals: _without(deals, offer),
           bag: [...bag, offer.item],
         );
 

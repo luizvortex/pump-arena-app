@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pump_arena/features/hunter/domain/avatar.dart';
 import 'package:pump_arena/features/items/domain/item.dart';
 import 'package:pump_arena/features/market/domain/market.dart';
 
@@ -77,5 +78,34 @@ void main() {
       final range = Market.maxPrice(rarity) - Market.minPrice(rarity);
       expect(range % Market.priceSteps, 0, reason: rarity.label);
     }
+  });
+
+  test('cada dia troca as ofertas e devolve o baú', () {
+    const pool = [
+      Offer(_ring, 400, seller: 'Mercador'),
+      Offer(_boots, 30, seller: 'Mercador'),
+      Offer(_ring, 300, seller: 'Mercador'),
+    ];
+    final today = const Market(gold: 500).onDay(_now, pool);
+    expect(today.deals, hasLength(Market.dealsPerDay));
+    final opened = today.openChest();
+    expect(opened.gold, 500 + Market.chestGold);
+    expect(opened.openChest(), same(opened));
+    expect(opened.onDay(_now, pool), same(opened));
+
+    final bought = opened.buy(opened.deals.first);
+    expect(bought.deals, hasLength(Market.dealsPerDay - 1));
+    final next = bought.onDay(_now.add(const Duration(days: 1)), pool);
+    expect(next.chestOpened, isFalse);
+    expect(next.deals, isNot(today.deals));
+    expect(next.bag, bought.bag);
+  });
+
+  test('visual se compra uma vez só', () {
+    final after = const Market(gold: 700).buyLook(Outfit.hoodie);
+    expect(after.gold, 100);
+    expect(after.looks, {Outfit.hoodie});
+    expect(after.buyLook(Outfit.hoodie), same(after));
+    expect(after.buyLook(Outfit.armor), same(after));
   });
 }

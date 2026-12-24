@@ -20,6 +20,7 @@ import '../../domain/routine.dart';
 import '../../domain/week.dart';
 import '../widgets/mission_row.dart';
 import '../widgets/new_task_dialog.dart';
+import '../widgets/training_week.dart';
 
 /// Treino, rotina e tarefas pessoais.
 class MissionsPage extends StatefulWidget {
@@ -110,7 +111,7 @@ class _MissionsPageState extends State<MissionsPage> {
             if (!resting)
               TextButton(
                 onPressed: widget.onTrain,
-                child: const Text('Ir para os portais', style: _link),
+                child: const Text('Ir treinar', style: _link),
               ),
             if (resting)
               TextButton(
@@ -182,6 +183,8 @@ class _MissionsPageState extends State<MissionsPage> {
   }
 
   List<Widget> _week(Week week) => [
+    TrainingWeek(goal: widget.hunter.daysPerWeek, progress: _progress),
+    const SizedBox(height: 14),
     _Chest(
       title: 'Baú da semana',
       detail: '+${Week.chestGold} de ouro',

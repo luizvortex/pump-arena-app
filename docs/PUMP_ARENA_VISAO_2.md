@@ -25,7 +25,8 @@ contagem de repetições e as três dungeons. Onde os dois discordarem, vale est
 | XP, nível, atributos, sequência | ✅ Pronto |
 | Missões, rotina, tarefas, baús e ouro | ✅ Pronto; falta testar os lembretes em celular, e o ouro não compra nada |
 | Alimentação com foto do prato | ✅ Pronto; falta testar com comida de verdade |
-| Mercado | Comprar, anunciar e vender funcionam, com ouro e itens de teste; falta a conta para ligar os jogadores |
+| Campanha e Ranqueada na mesma tela | ✅ Campanha funciona; a Ranqueada tem telas e regras, com números de exemplo até existir servidor |
+| Mercado | Loja do dia, visuais, comprar, anunciar e vender funcionam, com ouro e itens de teste; falta a conta para ligar os jogadores |
 | Itens e forja | Só o desenho das telas, com itens de exemplo |
 | Rank, de E a S, revelado pelas missões iniciais | ✅ Pronto |
 | Conta e nuvem | Código pronto e testado com servidor de mentira; falta escolher o projeto no Supabase e ligar. Até lá, apagar o app perde tudo |
@@ -91,8 +92,8 @@ Como a história conversa com o jogo:
 
 | Na história | No app |
 |---|---|
-| Portal | Aba Portais |
-| Torre do outro mundo | Os andares de cada dungeon |
+| Portal | Jogar, no modo Campanha |
+| Torre do outro mundo | Os andares de cada portal, na campanha; e a torre ranqueada, contra outros Caçadores (seção 11.3) 🎯 |
 | Só volta quem conclui a torre | Sair no meio é **descansar no andar** 💡: o Caçador continua lá dentro e retoma de onde parou |
 | O Sistema dá a classe | Sorteio no primeiro acesso (seção 3.3) |
 | O Sistema mostra o rank | Revelado ao cumprir as missões iniciais (seção 3.1) 🎯 |
@@ -436,6 +437,7 @@ informada, fica para depois 💡.
   itens seguirão o mesmo limite. Depois, só diversão.
 - Aviso para parar em caso de dor ou tontura ✅. Perguntas de saúde antes do primeiro treino:
   ainda não existem.
+- Ranqueada: 5 duelos por dia valendo escudos, em até 5 dias por semana 💡 (seção 11.3).
 - O app não é orientação médica nem nutricional, e isso fica escrito nele.
 
 ---
@@ -692,6 +694,16 @@ forja consumindo ao menos metade do que é gerado. Acompanhamos toda semana.
   disfarçada.
 - Liberado no rank D, o que afasta contas criadas só para vender.
 
+A tela tem três partes 🎯: **Loja** (o mercador), **Caçadores** (compra entre jogadores) e
+**Vender**. Na Loja 💡:
+
+- Duas ofertas por dia, que saem da data e são iguais para todos.
+- Um baú grátis por dia, sempre com 20 de ouro. Conteúdo fixo e à vista: **nada de baú pago
+  com surpresa**.
+- Visuais, que não mudam o dano, por 600 (Moletom), 1.200 (Manto) e 2.000 (Armadura). Hoje
+  essas roupas são livres na montagem do Caçador: falta decidir quais viram compra.
+- Escolher a classe por R$ 9,99: só mostra o preço, a cobrança não existe.
+
 **Hoje:** a tela funciona por inteiro em **modo de teste**, com 1.000 de ouro de mentira e
 itens de exemplo. O ouro de verdade não é usado, e as trocas somem ao fechar o app. Ficam
 para depois: arte e função dos itens (pendente, por decisão do dono do produto), histórico
@@ -825,16 +837,18 @@ O treino continua funcionando sem internet. O item é sorteado quando a conexão
 
 # 10. Telas
 
-Menu com cinco abas, com os Portais no centro 🎯. As telas já existem e se navegam ✅;
-a coluna da direita diz o que nelas ainda é **número de exemplo**.
+Menu com cinco abas, com Jogar no centro 🎯. A ordem e o jeito dos botões se inspiram em
+jogos de arena; o visual é o nosso. A coluna da direita diz o que ainda é **exemplo**.
 
 | Aba | Conteúdo | Ainda é exemplo |
 |---|---|---|
-| **Início** | Nível, ouro, portal atual, missões de hoje, dias seguidos | Nada: funciona |
-| **Missões** | Baú do dia, treino, rotina, tarefas pessoais, semana | Nada: funciona |
-| **Portais** | Escolha do portal e treino livre. Dentro de cada um, a torre: seu Caçador no andar em que está, tempo e músculos, sem revelar o que há nos andares | Nada: funciona |
+| **Mercado** | Loja do dia, compra entre Caçadores e venda, com o mercador na barraca | Itens e ouro são de teste |
 | **Caçador** 🎯 | Corpo inteiro com o equipamento dos lados e a força de luta em cima; embaixo, Atributos (onde se distribuem os pontos), Mochila, Forja e Treinos | Itens da mochila e do corpo; a forja está "Em breve" |
-| **Mercado** | Comprar, anunciar e vender itens, com o mercador na barraca | Itens e ouro são de teste |
+| **Jogar** 🎯 | Abre o app. No alto, a troca entre **Campanha** (portais, andares e treino livre) e **Ranqueada** (torre, escudos, etapas e duelo); dos lados, o portal do dia e o baú do dia | Escudos, andar, cota e prêmios da Ranqueada; a classificação |
+| **Missões** | Baú do dia, treino, rotina, tarefas pessoais, semana e sequência | Nada: funciona |
+| **Clã** | "Em breve" 🎯 | Tudo |
+
+O número no menu diz quantas missões faltam hoje e quantos pontos há para distribuir.
 
 O fim do treino mostra XP, nível, ouro e atributo de verdade; no andar vencido, o item ainda
 é de exemplo. Cada tela avisa o que nela é exemplo. Os exemplos ficam todos em
@@ -844,7 +858,8 @@ O fim do treino mostra XP, nível, ouro e atributo de verdade; no andar vencido,
 - Vida, dano, defesa e crítico mostrados ali são os da luta de verdade, sem os itens de exemplo.
 - O corpo usa o rosto e a roupa do avatar, com a luz da classe atrás. A espada aparece quando
   há arma equipada; a arte de cada item entra com o pacote de itens.
-- O Início não mostra monstros: o que há nos andares é surpresa.
+- O antigo Início se juntou a Jogar: missões e sequência ficaram na aba Missões.
+- Jogar não mostra monstros: o que há nos andares é surpresa.
 
 ## 10.0 Abertura do app 💡
 
@@ -923,6 +938,24 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 - O servidor recusa totais impossíveis e repetições fora do tempo. Ainda dá para enganar a câmera
   ou combinar resultados entre duas contas: resolver antes de haver prêmio por posição.
 - Depois: amigos, desafio direto e clãs.
+
+# 11.3 Torre ranqueada 🎯
+
+A mesma torre da história, agora contra outros Caçadores. Telas e regras prontas
+(`ranked.dart`); **falta o servidor**, então os números na tela são de exemplo.
+
+- **10 andares** por enquanto. Sobe-se com **escudos**, que são separados do rank E a S.
+- Cada andar tem 200 escudos, em **5 etapas** de 40 💡, cada uma com um prêmio. A quinta abre o
+  próximo andar. O que há nos andares não é mostrado.
+- Vitória: +30. Derrota: -20, sem nunca cair de andar nem perder prêmio recebido. Empate: 0 💡.
+- **Itens e atributos não contam** 🎯: vale só a repetição.
+- **Cota de saúde** 💡: 5 duelos por dia valendo escudos, em até 5 dias por semana. Depois, só
+  treino. Foi preferida a abrir dia sim, dia não, que esvazia a fila e pune quem só pode
+  treinar em certos dias. Falta o dono do produto confirmar os números.
+- O servidor dos duelos hoje usa pontos que começam em 1000 (seção 11.2). Eles podem seguir
+  escondidos, para achar rivais parecidos; escudos, cota e prêmios precisam de uma migração
+  nova, e quem calcula é o servidor, nunca o aplicativo.
+- Depois: classificação e temporadas.
 
 ---
 

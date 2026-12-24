@@ -38,7 +38,7 @@ class MarketBackdrop extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [Color(0x6607090F), Color(0x1107090F), Color(0xE607090F)],
-              stops: [0, 0.2, 0.62],
+              stops: [0, 0.2, 0.4],
             ),
           ),
         ),
@@ -53,7 +53,7 @@ class MarketScene extends StatelessWidget {
 
   final String line;
 
-  static const _height = 270.0;
+  static const _height = 196.0;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -64,7 +64,7 @@ class MarketScene extends StatelessWidget {
         Positioned(
           right: -8,
           top: 0,
-          bottom: 62,
+          bottom: 26,
           child: Image.asset(
             'assets/game/market/mercador.webp',
             excludeFromSemantics: true,
@@ -77,7 +77,7 @@ class MarketScene extends StatelessWidget {
           bottom: 0,
           child: Image.asset(
             'assets/game/market/balcao.webp',
-            height: 136,
+            height: 96,
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,
             excludeFromSemantics: true,

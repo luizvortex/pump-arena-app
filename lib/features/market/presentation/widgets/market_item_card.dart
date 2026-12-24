@@ -7,26 +7,29 @@ import '../../../items/domain/item.dart';
 import '../../../items/presentation/widgets/item_icon.dart';
 import '../../domain/market.dart';
 
-/// Dois cartões por linha; um só com letra grande.
+/// Cartões em [columns] por linha; um a menos com letra grande.
 class MarketGrid extends StatelessWidget {
-  const MarketGrid(this.cards, {super.key});
+  const MarketGrid(this.cards, {super.key, this.columns = 2});
 
   final List<Widget> cards;
+  final int columns;
 
   @override
   Widget build(BuildContext context) {
-    final columns = MediaQuery.textScalerOf(context).scale(10) > 12.5 ? 1 : 2;
+    final large = MediaQuery.textScalerOf(context).scale(10) > 12.5;
+    final columns = this.columns - (large ? 1 : 0);
+    final gap = this.columns > 2 ? 8.0 : 12.0;
     return Column(
       children: [
         for (var i = 0; i < cards.length; i += columns)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: EdgeInsets.only(bottom: gap),
             child: IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var j = i; j < i + columns; j++) ...[
-                    if (j > i) const SizedBox(width: 12),
+                    if (j > i) SizedBox(width: gap),
                     Expanded(
                       child: j < cards.length ? cards[j] : const SizedBox(),
                     ),
@@ -124,6 +127,89 @@ class MarketItemCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Produto da loja: arte, nome e o preço em uma tecla.
+class ShopCard extends StatelessWidget {
+  const ShopCard({
+    super.key,
+    required this.art,
+    required this.name,
+    required this.price,
+    required this.color,
+    required this.onTap,
+    this.free = false,
+  });
+
+  final Widget art;
+  final String name;
+  final Widget price;
+  final Color color;
+
+  /// Nulo quando já é da pessoa ou acabou.
+  final VoidCallback? onTap;
+
+  /// De graça: a tecla fica verde.
+  final bool free;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: onTap != null,
+    child: Material(
+      color: AppColors.surface.withValues(alpha: 0.96),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: color, width: 1.5),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              height: 92,
+              clipBehavior: Clip.hardEdge,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  radius: 0.8,
+                  colors: [
+                    color.withValues(alpha: 0.4),
+                    color.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+              child: art,
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(9, 6, 9, 8),
+                child: Text(
+                  name,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(fontSize: 13, height: 1.25),
+                ),
+              ),
+            ),
+            Container(
+              height: 34,
+              margin: const EdgeInsets.fromLTRB(7, 0, 7, 8),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: free ? AppColors.good : AppColors.raised,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: FittedBox(fit: BoxFit.scaleDown, child: price),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _Status extends StatelessWidget {

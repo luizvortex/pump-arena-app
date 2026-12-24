@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/items/domain/item.dart';
 import '../../features/market/domain/market.dart';
+import '../../features/ranked/domain/ranked.dart';
 import '../theme/app_theme.dart';
 
 /// Números de exemplo das telas que ainda não têm função. Cada parte sai
@@ -62,6 +63,44 @@ abstract final class Sample {
       ),
     ],
   );
+
+  /// O que o mercador reveza nas ofertas do dia.
+  static const _deals = [
+    Offer(drop, 480, seller: _merchant),
+    Offer(
+      Item('Anel da Cripta', ItemSlot.ring, Rarity.epic),
+      900,
+      seller: _merchant,
+    ),
+    Offer(
+      Item('Elmo do Batedor', ItemSlot.helmet, Rarity.uncommon),
+      90,
+      seller: _merchant,
+    ),
+    Offer(
+      Item('Couraça do Chefe', ItemSlot.armor, Rarity.epic),
+      1200,
+      seller: _merchant,
+    ),
+    Offer(
+      Item('Luvas de osso', ItemSlot.gloves, Rarity.rare),
+      360,
+      seller: _merchant,
+    ),
+    Offer(
+      Item('Botas de gelo', ItemSlot.boots, Rarity.rare),
+      400,
+      seller: _merchant,
+    ),
+  ];
+  static const _merchant = 'Mercador';
+
+  /// O mercado de teste no dia de [now], mantendo o que já foi negociado.
+  static Market marketOn(DateTime now, [Market current = market]) =>
+      current.onDay(now, _deals);
+
+  /// Ranqueada de exemplo, até existir servidor.
+  static const ranked = Ranked(shields: 655, duelsToday: 2, daysThisWeek: 3);
 
   static const drop = Item('Lâmina do Goblin', ItemSlot.weapon, Rarity.rare);
 }

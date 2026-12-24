@@ -21,6 +21,7 @@ class Segments extends StatelessWidget {
     decoration: BoxDecoration(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: AppColors.line),
     ),
     child: Row(
       children: [
@@ -29,26 +30,32 @@ class Segments extends StatelessWidget {
             child: Semantics(
               button: true,
               selected: i == selected,
-              child: Material(
-                color: i == selected ? AppColors.raised : Colors.transparent,
-                borderRadius: BorderRadius.circular(11),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(11),
-                  onTap: () => onChanged(i),
-                  child: Container(
-                    height: 48,
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          fontSize: 14,
-                          color: i == selected
-                              ? AppColors.ice
-                              : AppColors.muted,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onChanged(i),
+                child: Container(
+                  height: 48,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: i == selected ? AppColors.chosen : null,
+                    borderRadius: BorderRadius.circular(11),
+                    boxShadow: [
+                      if (i == selected)
+                        const BoxShadow(
+                          color: AppColors.ice,
+                          offset: Offset(0, 2),
                         ),
+                    ],
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label.toUpperCase(),
+                      style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                        fontSize: 20,
+                        color: i == selected ? AppColors.text : AppColors.muted,
                       ),
                     ),
                   ),

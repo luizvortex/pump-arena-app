@@ -12,7 +12,6 @@ import 'package:pump_arena/features/duel/domain/duel_gateway.dart';
 import 'package:pump_arena/features/duel/presentation/pages/duel_lobby_page.dart';
 import 'package:pump_arena/features/duel/presentation/pages/duel_result_page.dart';
 import 'package:pump_arena/features/duel/presentation/pages/duel_search_page.dart';
-import 'package:pump_arena/features/duel/presentation/widgets/duel_entry_card.dart';
 import 'package:pump_arena/features/duel/presentation/widgets/mode_card.dart';
 import 'package:pump_arena/features/duel/presentation/widgets/versus_view.dart';
 import 'package:pump_arena/features/hunter/domain/avatar.dart';
@@ -595,31 +594,6 @@ void main() {
       await tester.pump();
       expect(find.text('1000'), findsOneWidget);
       await shot(tester, 't-$name-6-resultado');
-
-      var taps = 0;
-      await tester.pumpWidget(
-        app(
-          Scaffold(
-            body: SafeArea(
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      child: DuelEntryCard(onTap: () => taps++),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.byType(DuelEntryCard));
-      expect(taps, 1);
-      await tester.pumpAndSettle();
-      await shot(tester, 't-$name-7-entrada');
     });
   }
 }

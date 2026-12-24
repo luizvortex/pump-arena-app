@@ -10,20 +10,40 @@ import '../../domain/daily_portal.dart';
 import '../pages/daily_portal_page.dart';
 import 'portal_frame.dart';
 
-/// O portal de hoje: regra, exercício e prazo. Os inimigos são surpresa.
-class DailyPortalCard extends StatefulWidget {
-  const DailyPortalCard({super.key, this.demo = false, this.clock});
+/// O portal de hoje como está agora.
+typedef DailyPortalNow = ({
+  DailyPortal portal,
 
+  /// Inimigos derrotados; nulo enquanto carrega.
+  int? defeated,
+
+  /// Quanto falta para fechar.
+  Duration left,
+
+  /// Entra; nulo enquanto carrega ou depois de fechado.
+  VoidCallback? open,
+});
+
+/// Acompanha o portal de hoje e refaz [builder] quando ele muda.
+class DailyPortalWatcher extends StatefulWidget {
+  const DailyPortalWatcher({
+    super.key,
+    required this.builder,
+    this.demo = false,
+    this.clock,
+  });
+
+  final Widget Function(BuildContext context, DailyPortalNow now) builder;
   final bool demo;
 
   /// Só para testes: que horas são.
   final DateTime Function()? clock;
 
   @override
-  State<DailyPortalCard> createState() => _DailyPortalCardState();
+  State<DailyPortalWatcher> createState() => _DailyPortalWatcherState();
 }
 
-class _DailyPortalCardState extends State<DailyPortalCard> {
+class _DailyPortalWatcherState extends State<DailyPortalWatcher> {
   late final _store = DailyPortalStore(
     scope: widget.demo ? 'demonstracao' : 'progresso',
   );
@@ -65,18 +85,51 @@ class _DailyPortalCardState extends State<DailyPortalCard> {
     });
   }
 
+  void _enter() => unawaited(
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DailyPortalPage(portal: _portal, demo: widget.demo),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final defeated = _defeated;
+    return widget.builder(context, (
+      portal: _portal,
+      defeated: defeated,
+      left: DailyPortal.timeLeft(_now),
+      open: defeated == null || defeated >= _portal.enemies ? null : _enter,
+    ));
+  }
+}
+
+/// O portal de hoje: regra, exercício e prazo. Os inimigos são surpresa.
+class DailyPortalCard extends StatelessWidget {
+  const DailyPortalCard({super.key, this.demo = false, this.clock});
+
+  final bool demo;
+
+  /// Só para testes: que horas são.
+  final DateTime Function()? clock;
+
   static String _left(Duration left) => left.inHours >= 1
       ? 'Fecha em ${left.inHours} h'
       : 'Fecha em ${left.inMinutes + 1} min';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      DailyPortalWatcher(demo: demo, clock: clock, builder: _card);
+
+  Widget _card(BuildContext context, DailyPortalNow now) {
+    final portal = now.portal;
     final text = Theme.of(context).textTheme;
     final small = text.bodyLarge?.copyWith(fontSize: 14, height: 1.35);
-    final defeated = _defeated ?? 0;
-    final done = defeated >= _portal.enemies;
+    final defeated = now.defeated ?? 0;
+    final done = defeated >= portal.enemies;
     final color = done ? AppColors.muted : AppColors.danger;
-    final exercise = _portal.exercise.singular;
+    final exercise = portal.exercise.singular;
     final radius = BorderRadius.circular(22);
     return Material(
       color: AppColors.surface,
@@ -86,14 +139,7 @@ class _DailyPortalCardState extends State<DailyPortalCard> {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: done || _defeated == null
-            ? null
-            : () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) =>
-                      DailyPortalPage(portal: _portal, demo: widget.demo),
-                ),
-              ),
+        onTap: now.open,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
           child: Row(
@@ -103,10 +149,10 @@ class _DailyPortalCardState extends State<DailyPortalCard> {
                 height: 138,
                 child: FittedBox(
                   child: PortalFrame(
-                    scene: _portal.dungeon.floors.single.scene,
+                    scene: portal.dungeon.floors.single.scene,
                     color: color,
                     open: !done,
-                    seed: _portal.day.day,
+                    seed: portal.day.day,
                   ),
                 ),
               ),
@@ -126,7 +172,7 @@ class _DailyPortalCardState extends State<DailyPortalCard> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      done ? 'FECHADO' : _portal.rule.title.toUpperCase(),
+                      done ? 'FECHADO' : portal.rule.title.toUpperCase(),
                       style: text.displayLarge?.copyWith(
                         fontSize: 26,
                         height: 1.15,
@@ -143,14 +189,14 @@ class _DailyPortalCardState extends State<DailyPortalCard> {
                         [
                           '${exercise[0].toUpperCase()}'
                               '${exercise.substring(1)}',
-                          _left(DailyPortal.timeLeft(_now)),
+                          _left(now.left),
                         ].join(' · '),
                         style: small,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         defeated > 0
-                            ? '$defeated de ${_portal.enemies} derrotados'
+                            ? '$defeated de ${portal.enemies} derrotados'
                             : '+${Progress.xpPerPortal} XP · '
                                   '+${Progress.goldPerPortal} de ouro',
                         style: text.labelLarge?.copyWith(

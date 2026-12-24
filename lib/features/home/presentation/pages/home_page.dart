@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/sample/sample_data.dart';
 import '../../../account/domain/account.dart';
 import '../../../account/presentation/pages/account_page.dart';
+import '../../../clan/presentation/clan_page.dart';
 import '../../../duel/domain/duel_gateway.dart';
 import '../../../duel/presentation/duel_flow.dart';
-import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../food/domain/food_camera.dart';
 import '../../../food/presentation/pages/food_page.dart';
 import '../../../hunter/domain/hunter.dart';
@@ -15,7 +15,9 @@ import '../../../hunter/presentation/pages/hunter_page.dart';
 import '../../../market/domain/market.dart';
 import '../../../market/presentation/pages/market_page.dart';
 import '../../../missions/domain/day_log.dart';
+import '../../../missions/domain/mission.dart';
 import '../../../missions/presentation/pages/missions_page.dart';
+import '../../../pose/domain/exercise.dart';
 import '../../../progress/data/progress_store.dart';
 import '../../../progress/domain/progress.dart';
 import '../../../progress/presentation/widgets/change_dialog.dart';
@@ -23,7 +25,7 @@ import '../../../rank/presentation/pages/rank_page.dart';
 import '../../../reminders/domain/reminder_plan.dart';
 import '../../../reminders/domain/reminder_scheduler.dart';
 import '../widgets/main_menu.dart';
-import 'start_page.dart';
+import 'play_page.dart';
 
 /// Casca do app, com as abas principais.
 class HomePage extends StatefulWidget {
@@ -52,12 +54,16 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _store = ProgressStore();
-  MainTab _tab = MainTab.start;
+  MainTab _tab = MainTab.play;
   Progress _progress = const Progress();
-  Market _market = Sample.market;
+  Market _market = Sample.marketOn(DateTime.now());
+
+  /// Jogar abre na campanha.
+  bool _ranked = false;
+  late Exercise _exercise = widget.hunter.hunterClass.specialty;
   late final AppLifecycleListener _lifecycle;
 
-  /// O Início está à vista, sem outra tela ou aviso por cima.
+  /// A casca está à vista, sem outra tela ou aviso por cima.
   bool _onTop = false;
 
   /// Marcando algo ou mostrando um rank: um aviso de cada vez.
@@ -70,7 +76,9 @@ class _HomePageState extends State<HomePage> {
     // O dia pode ter virado com o app em segundo plano.
     _lifecycle = AppLifecycleListener(
       onResume: () {
-        setState(() {});
+        setState(() {
+          _market = Sample.marketOn(DateTime.now(), _market);
+        });
         _remind();
       },
     );
@@ -159,46 +167,70 @@ class _HomePageState extends State<HomePage> {
     ),
   );
 
+  /// Nulo enquanto o app não tem servidor.
+  VoidCallback? get _openAccount => switch (widget.account) {
+    final account? => () => unawaited(
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => AccountPage(account))),
+    ),
+    null => null,
+  };
+
   void _openDuel() => DuelFlow(
     hunter: widget.hunter,
     online: widget.duels,
-    onSignIn: switch (widget.account) {
-      final account? => () => unawaited(
-        Navigator.of(
-          context,
-        ).push(MaterialPageRoute<void>(builder: (_) => AccountPage(account))),
-      ),
-      null => null,
-    },
-  ).open(context);
+    onSignIn: _openAccount,
+  ).open(context, exercise: _exercise);
+
+  /// Pontos a distribuir e missões que faltam hoje.
+  Map<MainTab, int> get _notices => {
+    MainTab.hunter: _progress.points,
+    MainTab.missions: Mission.daily(
+      _progress,
+      widget.hunter,
+      DateTime.now(),
+    ).where((m) => !m.complete).length,
+  };
 
   void _open(MainTab tab) => setState(() => _tab = tab);
 
   @override
   Widget build(BuildContext context) => PopScope(
-    // Voltar leva primeiro ao Início.
-    canPop: _tab == MainTab.start,
+    // Voltar leva primeiro a Jogar.
+    canPop: _tab == MainTab.play,
     onPopInvokedWithResult: (popped, _) {
-      if (!popped) _open(MainTab.start);
+      if (!popped) _open(MainTab.play);
     },
     child: Scaffold(
       extendBody: true,
       body: switch (_tab) {
-        MainTab.start => StartPage(
+        MainTab.play => PlayPage(
           hunter: widget.hunter,
           progress: _progress,
-          onOpen: _open,
+          rankedMode: _ranked,
+          onMode: (ranked) => setState(() => _ranked = ranked),
+          exercise: _exercise,
+          onExercise: (exercise) => setState(() => _exercise = exercise),
+          onDuel: _openDuel,
+          onHunter: () => _open(MainTab.hunter),
+          onMissions: () => _open(MainTab.missions),
+          onReplayIntro: widget.onReplayIntro,
+          onAccount: _openAccount,
         ),
+        MainTab.clan => const ClanPage(),
         MainTab.missions => MissionsPage(
           hunter: widget.hunter,
           progress: _progress,
           onLog: (update) => unawaited(_log(update)),
           onRoutine: (routine) => unawaited(_store.saveRoutine(routine)),
-          onTrain: () => _open(MainTab.portals),
+          onTrain: () => setState(() {
+            _ranked = false;
+            _tab = MainTab.play;
+          }),
           onFood: _openFood,
           onAllowReminders: widget.reminders.allow,
         ),
-        MainTab.portals => PortalsPage(onDuel: _openDuel),
         MainTab.hunter => HunterPage(
           hunter: widget.hunter,
           progress: _progress,
@@ -208,14 +240,14 @@ class _HomePageState extends State<HomePage> {
         ),
         MainTab.market => MarketPage(
           market: _market,
+          avatar: widget.hunter.avatar,
           onChanged: (market) => setState(() => _market = market),
         ),
       },
       bottomNavigationBar: MainMenu(
         selected: _tab,
         onChanged: _open,
-        // Há pontos esperando para serem distribuídos.
-        notice: _progress.points > 0 ? MainTab.hunter : null,
+        notices: _notices,
       ),
     ),
   );

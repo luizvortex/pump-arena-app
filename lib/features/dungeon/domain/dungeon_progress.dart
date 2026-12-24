@@ -10,6 +10,7 @@ class DungeonProgress {
   /// Inimigos já derrotados nos níveis em andamento, por índice.
   final Map<int, int> defeated;
 
+  bool conquers(Dungeon dungeon) => cleared >= dungeon.floors.length;
   bool isUnlocked(int floor) => floor <= cleared;
   bool isCleared(int floor) => floor < cleared;
   int defeatedIn(int floor) => defeated[floor] ?? 0;

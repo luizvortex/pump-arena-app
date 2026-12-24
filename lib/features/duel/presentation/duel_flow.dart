@@ -49,13 +49,15 @@ class DuelFlow {
     hunterClass: hunter.hunterClass,
   );
 
-  void open(BuildContext context) => unawaited(
+  /// [exercise] já vem escolhido; nulo sugere o da classe.
+  void open(BuildContext context, {Exercise? exercise}) => unawaited(
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => DuelLobbyPage(
           online: online,
           training: training,
           card: _card,
+          exercise: exercise,
           onMatch: _match,
           onSignIn: onSignIn,
         ),

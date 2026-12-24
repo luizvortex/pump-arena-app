@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
-import '../../../duel/presentation/widgets/duel_entry_card.dart';
 import '../../data/dungeon_progress_store.dart';
 import '../../domain/dungeon.dart';
 import '../../domain/dungeon_progress.dart';
@@ -14,13 +13,10 @@ import 'dungeon_opening_page.dart';
 
 /// Escolha da dungeon: cada portal mostra um pouco do que há do outro lado.
 class PortalsPage extends StatefulWidget {
-  const PortalsPage({super.key, this.demo = false, this.onDuel});
+  const PortalsPage({super.key, this.demo = false});
 
   /// Na demonstração, todos os portais já estão abertos.
   final bool demo;
-
-  /// Abre o duelo; nulo na demonstração.
-  final VoidCallback? onDuel;
 
   @override
   State<PortalsPage> createState() => _PortalsPageState();
@@ -54,9 +50,6 @@ class _PortalsPageState extends State<PortalsPage> {
     if (mounted) setState(() => _progress = progress);
   }
 
-  static bool _conquered(Dungeon dungeon, DungeonProgress? progress) =>
-      (progress?.cleared ?? 0) >= dungeon.floors.length;
-
   @override
   Widget build(BuildContext context) {
     final progress = _progress;
@@ -83,10 +76,6 @@ class _PortalsPageState extends State<PortalsPage> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
                     children: [
-                      if (widget.onDuel case final onDuel?) ...[
-                        DuelEntryCard(onTap: onDuel),
-                        const SizedBox(height: 12),
-                      ],
                       DailyPortalCard(demo: widget.demo),
                       const SizedBox(height: 8),
                       for (final (i, dungeon) in Dungeon.all.indexed)
@@ -97,7 +86,7 @@ class _PortalsPageState extends State<PortalsPage> {
                           open: switch (dungeon.requires) {
                             final required? =>
                               widget.demo ||
-                                  _conquered(required, progress[required]),
+                                  progress[required]!.conquers(required),
                             null => true,
                           },
                           onTap: () => Navigator.of(context).push(
@@ -149,7 +138,7 @@ class _Portal extends StatelessWidget {
     const gold = AppColors.gold;
     final theme = Theme.of(context);
     final cyan = theme.colorScheme.secondary;
-    final conquered = _PortalsPageState._conquered(dungeon, progress);
+    final conquered = progress.conquers(dungeon);
     final status = !open
         ? 'Conquiste a ${dungeon.requires!.name} para abrir'
         : conquered

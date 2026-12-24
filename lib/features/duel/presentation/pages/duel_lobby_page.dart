@@ -20,6 +20,7 @@ class DuelLobbyPage extends StatefulWidget {
     required this.training,
     required this.card,
     required this.onMatch,
+    this.exercise,
     this.onSignIn,
   });
 
@@ -27,6 +28,9 @@ class DuelLobbyPage extends StatefulWidget {
   final DuelGateway? online;
   final DuelGateway training;
   final DuelCard card;
+
+  /// O que começa escolhido; nulo para o da classe.
+  final Exercise? exercise;
 
   /// Recebe o contexto da tela de busca, que deve ser substituída, e o
   /// gateway que achou o rival.
@@ -39,7 +43,8 @@ class DuelLobbyPage extends StatefulWidget {
 }
 
 class _DuelLobbyPageState extends State<DuelLobbyPage> {
-  late Exercise _exercise = widget.card.hunterClass.specialty;
+  late Exercise _exercise =
+      widget.exercise ?? widget.card.hunterClass.specialty;
 
   /// Nulos enquanto carrega.
   DuelRecord? _record;

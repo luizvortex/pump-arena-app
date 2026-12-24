@@ -15,6 +15,7 @@ import 'package:pump_arena/features/account/domain/account_gateway.dart';
 import 'package:pump_arena/features/account/domain/save_data.dart';
 import 'package:pump_arena/features/combat/domain/battle_rule.dart';
 import 'package:pump_arena/features/combat/domain/enemy.dart';
+import 'package:pump_arena/features/duel/presentation/widgets/mode_card.dart';
 import 'package:pump_arena/features/dungeon/data/daily_portal_store.dart';
 import 'package:pump_arena/features/dungeon/data/dungeon_progress_store.dart';
 import 'package:pump_arena/features/dungeon/domain/daily_portal.dart';
@@ -396,7 +397,7 @@ void main() {
     await next('CONTINUAR');
     await shot(tester, 'o08-avatar');
     expect(find.text('Barba'), findsOneWidget);
-    await tester.tap(find.text('Feminino'));
+    await tester.tap(find.text('FEMININO'));
     await advance(tester, 300);
     expect(find.text('Barba'), findsNothing);
     await shot(tester, 'o08b-feminino');
@@ -538,46 +539,91 @@ void main() {
     }
     await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
-    // O portal do Início mostra o progresso de verdade.
-    expect(find.text('Andar 3 de 5 · Flexão'), findsOneWidget);
-    await shot(tester, 'h1-inicio');
+    // O portal mostra o progresso de verdade.
+    expect(find.text('Andar 3 de 5'), findsOneWidget);
+    expect(find.text('CONTINUAR'), findsOneWidget);
+    await shot(tester, 'h1-campanha');
+    // O próximo portal existe, mas está trancado.
+    await tester.tap(find.byTooltip('Próximo portal'));
+    await tester.pumpAndSettle();
+    expect(find.text('CRIPTA DOS ESQUELETOS'), findsOneWidget);
+    expect(find.text('TRANCADO'), findsOneWidget);
+    await shot(tester, 'h1b-trancado');
+    await tester.tap(find.byTooltip('Portal anterior'));
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Ver todas'));
+    await tester.tap(find.text('RANQUEADA'));
+    await tester.pumpAndSettle();
+    expect(find.text('ANDAR 4'), findsOneWidget);
+    expect(find.textContaining('Números de exemplo'), findsOneWidget);
+    await shot(tester, 'h1c-ranqueada');
+    await tester.tap(find.text('Andares'));
+    await tester.pumpAndSettle();
+    expect(find.text('Próximo prêmio: faltam 25'), findsOneWidget);
+    await shot(tester, 'h1d-andares');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CAMPANHA'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Clã'));
+    await tester.pumpAndSettle();
+    expect(find.text('EM BREVE'), findsOneWidget);
+    await shot(tester, 'h1e-cla');
+
+    await tester.tap(find.text('Missões'));
     await tester.pumpAndSettle();
     expect(find.text('Baú do dia'), findsOneWidget);
     await shot(tester, 'h2-missoes');
 
+    await tapSeen(tester, find.text('SEMANA'));
+    await shot(tester, 'h2b-semana');
+
+    await tester.tap(find.text('Jogar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Portais'));
     await tester.pumpAndSettle();
     await shot(tester, 'h3-portais');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Mercado'));
     await tester.pumpAndSettle();
-    expect(find.text('Espada do Rei'), findsOneWidget);
     await shot(tester, 'h4-mercado');
+    await tapSeen(tester, find.text('GRÁTIS'));
+    expect(find.text('1020'), findsOneWidget);
+    expect(find.text('Amanhã'), findsOneWidget);
+    await tapSeen(tester, find.text('Moletom'));
+    await shot(tester, 'h4g-visual');
+    await tester.tap(find.text('COMPRAR POR 600'));
+    await tester.pumpAndSettle();
+    expect(find.text('É seu'), findsOneWidget);
+    await tapSeen(tester, find.text('CAÇADORES'));
+    expect(find.text('Espada do Rei'), findsOneWidget);
+    await shot(tester, 'h4h-cacadores');
     // Caro demais para o ouro de teste.
     await tapSeen(tester, find.text('Espada do Rei'));
-    expect(find.text('FALTAM 3200 DE OURO'), findsOneWidget);
+    expect(find.text('FALTAM 3780 DE OURO'), findsOneWidget);
     await shot(tester, 'h4a-sem-ouro');
     await tester.tapAt(const Offset(200, 40));
     await tester.pumpAndSettle();
-    await tapSeen(tester, find.text('Anel de gelo'));
+    await tapSeen(tester, find.text('Botas de trilha'));
     await shot(tester, 'h4c-comprar');
-    await tester.tap(find.text('COMPRAR POR 480'));
+    await tester.tap(find.text('COMPRAR POR 110'));
     await tester.pumpAndSettle();
-    expect(find.text('Anel de gelo'), findsNothing);
-    expect(find.text('520'), findsOneWidget);
-    await tapSeen(tester, find.text('Vender'));
+    expect(find.text('Botas de trilha'), findsNothing);
+    expect(find.text('310'), findsOneWidget);
+    await tapSeen(tester, find.text('VENDER'));
     await shot(tester, 'h4d-vender');
-    await tapSeen(tester, find.text('Anel de gelo'));
+    await tapSeen(tester, find.text('Botas de trilha'));
     await shot(tester, 'h4e-anunciar');
-    await tester.tap(find.text('ANUNCIAR POR 480'));
+    await tester.tap(find.text('ANUNCIAR POR 120'));
     await tester.pumpAndSettle();
-    expect(find.text('480 de ouro · faltam 7 dias'), findsOneWidget);
+    expect(find.text('120 de ouro · faltam 7 dias'), findsOneWidget);
     await tapSeen(tester, find.text('Espada curta'));
     await tester.tap(find.text('Vender já ao mercador por 48'));
     await tester.pumpAndSettle();
-    expect(find.text('568'), findsOneWidget);
+    expect(find.text('358'), findsOneWidget);
     await tapSeen(tester, find.text('Botas simples'));
     expect(find.textContaining('não pode ser vendido'), findsOneWidget);
     await tester.tapAt(const Offset(200, 40));
@@ -640,7 +686,7 @@ void main() {
     );
     await shot(tester, 'h5c-numeros');
 
-    // Voltar leva ao Início, e o portal continua de onde parou.
+    // Voltar leva a Jogar, e o portal continua de onde parou.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.text('CONTINUAR'));
@@ -656,7 +702,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Missões'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Minhas'));
+    await tester.tap(find.text('MINHAS'));
     await tester.pumpAndSettle();
     expect(find.text('Lembretes'), findsOneWidget);
     await shot(tester, 'm7-lembretes');
@@ -772,12 +818,12 @@ void main() {
     expect(find.text('60'), findsOneWidget);
     await shot(tester, 'm4-completo');
 
-    await tester.tap(find.text('Semana'));
+    await tester.tap(find.text('SEMANA'));
     await tester.pumpAndSettle();
     expect(find.text('1 de 3'), findsOneWidget);
     expect(find.text('1 de 5'), findsOneWidget);
     await shot(tester, 'm5-semana');
-    await tester.tap(find.text('Minhas'));
+    await tester.tap(find.text('MINHAS'));
     await tester.pumpAndSettle();
     await shot(tester, 'm6-minhas');
     await tester.tap(find.byTooltip('Apagar Ler 10 páginas'));
@@ -967,14 +1013,14 @@ void main() {
     await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
     expect(find.textContaining('Nível 10'), findsOneWidget);
-    expect(find.textContaining('XP guardados'), findsOneWidget);
     await shot(tester, 'l1-inicio');
     await tester.tap(find.text('Missões'));
     await tester.pumpAndSettle();
+    expect(find.textContaining('XP guardados'), findsOneWidget);
     await shot(tester, 'l2-missoes');
     await tester.tap(find.textContaining('XP guardados'));
     await tester.pumpAndSettle();
-    expect(find.text('PORTAIS'), findsOneWidget);
+    expect(find.text('CAVERNA DOS GOBLINS'), findsOneWidget);
 
     final gain = store.record(
       Workout(startedAt: now, reps: const {Exercise.pushUp: 30}),
@@ -1204,11 +1250,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Prefiro treinar hoje'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Ir para os portais'));
+    await tester.ensureVisible(find.text('Ir treinar'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ir para os portais'));
+    await tester.tap(find.text('Ir treinar'));
     await tester.pumpAndSettle();
-    expect(find.text('PORTAIS'), findsOneWidget);
+    expect(find.text('CAVERNA DOS GOBLINS'), findsOneWidget);
   });
 
   testWidgets('telas do menu cabem em tela pequena com letra grande', (
@@ -1223,14 +1269,20 @@ void main() {
     );
     await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
-    for (final tab in ['Início', 'Missões', 'Portais', 'Mercado', 'Caçador']) {
+    for (final tab in ['Mercado', 'Caçador', 'Missões', 'Clã', 'Jogar']) {
       await tester.tap(find.text(tab));
       await tester.pumpAndSettle();
       await shot(tester, 'h-pequena-$tab');
     }
+    await tapSeen(tester, find.text('RANQUEADA'));
+    await shot(tester, 'h-pequena-ranqueada');
+    await tapSeen(tester, find.text('Andares'));
+    await shot(tester, 'h-pequena-andares');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Mercado'));
     await tester.pumpAndSettle();
-    await tapSeen(tester, find.text('Vender'));
+    await tapSeen(tester, find.text('VENDER'));
     await tapSeen(tester, find.text('Anel da Cripta'));
     await shot(tester, 'h-pequena-anunciar');
     await tapSeen(tester, find.textContaining('Vender já'));
@@ -1360,9 +1412,8 @@ void main() {
     await tester.pumpAndSettle();
     await shot(tester, '1-inicio');
 
-    // Com letra grande, o botão fica abaixo da barra: é preciso rolar.
-    await tester.ensureVisible(find.text('Ver demonstração sem câmera'));
-    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Mais opções'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Ver demonstração sem câmera'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CAVERNA DOS GOBLINS'));
@@ -1397,16 +1448,26 @@ void main() {
     expect(find.text('ENTRAR NO ANDAR 2'), findsOneWidget);
   });
 
-  testWidgets('a entrada do duelo fica no alto dos portais', (tester) async {
+  testWidgets('a ranqueada leva ao duelo com o exercício escolhido', (
+    tester,
+  ) async {
     await setScreen(tester, portrait);
     await HunterStore().save(const Hunter(name: 'Luiz'));
     await tester.pumpWidget(PumpArenaApp(reminders: _FakeReminders()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Portais'));
+    await tester.tap(find.text('RANQUEADA'));
     await tester.pumpAndSettle();
-    await shot(tester, 'v1-portais-duelo');
-    await tester.tap(find.text('ENFRENTE UM RIVAL'));
+    await tester.tap(find.text('Flexão'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Agachamento'));
+    await tester.pumpAndSettle();
+    expect(find.text('Agachamento'), findsOneWidget);
+    await tester.tap(find.text('BATALHAR'));
+    await tester.pumpAndSettle();
+    final chosen = tester.widget<ModeCard>(
+      find.byWidgetPredicate((w) => w is ModeCard && w.selected),
+    );
+    expect(chosen.exercise, Exercise.squat);
     expect(find.text('Duelo online ainda não disponível'), findsOneWidget);
   });
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../hunter/domain/avatar.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../../items/domain/item.dart';
 import '../../../items/presentation/widgets/item_tile.dart';
@@ -66,6 +67,43 @@ Future<bool?> showOffer(BuildContext context, Offer offer, Market market) {
               : missing > 0
               ? 'FALTAM $missing DE OURO'
               : 'COMPRAR POR ${offer.price}',
+        ),
+      ),
+    ),
+  ]);
+}
+
+/// Verdadeiro se a pessoa confirmou o visual.
+Future<bool?> showLook(
+  BuildContext context,
+  Outfit look,
+  Market market, {
+  required Widget preview,
+}) {
+  final price = Market.lookPrice(look);
+  final missing = price - market.gold;
+  return _show(context, [
+    SizedBox(height: 220, child: Center(child: preview)),
+    const SizedBox(height: 12),
+    Builder(
+      builder: (context) => Text(
+        look.label,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
+    ),
+    const SizedBox(height: 12),
+    const _Line('Efeito na luta', 'Nenhum'),
+    _Line(
+      missing > 0 ? 'Você tem' : 'Depois da compra',
+      '${missing > 0 ? market.gold : -missing} de ouro',
+    ),
+    const SizedBox(height: 18),
+    Builder(
+      builder: (context) => ElevatedButton(
+        onPressed: missing > 0 ? null : () => Navigator.of(context).pop(true),
+        child: Text(
+          missing > 0 ? 'FALTAM $missing DE OURO' : 'COMPRAR POR $price',
         ),
       ),
     ),
