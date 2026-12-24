@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -10,6 +11,8 @@ import '../../../progress/domain/change.dart';
 import '../../../progress/presentation/widgets/gain_card.dart';
 import '../../domain/exercise.dart';
 import '../../domain/rep_counter.dart';
+import '../../domain/session_recorder.dart';
+import '../widgets/diagnostic_card.dart';
 import '../widgets/rewards.dart';
 
 class WorkoutSummaryPage extends StatelessWidget {
@@ -19,6 +22,7 @@ class WorkoutSummaryPage extends StatelessWidget {
     required this.gain,
     this.dungeon,
     this.recorded = true,
+    this.diagnostic,
   });
 
   /// Nunca vazia.
@@ -32,6 +36,9 @@ class WorkoutSummaryPage extends StatelessWidget {
 
   /// Nulo no treino livre.
   final DungeonState? dungeon;
+
+  /// Só na versão de teste.
+  final SessionRecorder? diagnostic;
 
   @override
   Widget build(BuildContext context) {
@@ -204,6 +211,11 @@ class WorkoutSummaryPage extends StatelessWidget {
                                 ),
                               ],
                             ),
+                          ],
+                          if (diagnostic case final diagnostic?
+                              when kDebugMode && !diagnostic.isEmpty) ...[
+                            const SizedBox(height: 24),
+                            DiagnosticCard(diagnostic),
                           ],
                         ],
                       ),

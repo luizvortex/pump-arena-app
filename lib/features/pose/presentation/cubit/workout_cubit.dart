@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../dungeon/domain/dungeon_run.dart';
@@ -9,6 +10,7 @@ import '../../domain/pose_frame.dart';
 import '../../domain/pose_source.dart';
 import '../../domain/exercise_analyzer.dart';
 import '../../domain/rep_counter.dart';
+import '../../domain/session_recorder.dart';
 
 class WorkoutState {
   const WorkoutState({
@@ -51,6 +53,7 @@ class WorkoutCubit extends Cubit<WorkoutState> {
       super(
         WorkoutState(exercise: run?.exercise ?? exercise, dungeon: run?.state),
       ) {
+    if (kDebugMode) SessionRecorder.last = _recorder = SessionRecorder();
     _subscription = source.frames.listen(_onFrame);
   }
 
@@ -58,6 +61,9 @@ class WorkoutCubit extends Cubit<WorkoutState> {
   final DungeonRun? run;
   ExerciseAnalyzer _analyzer;
   final _heat = HeatMeter();
+
+  /// Nulo fora da versão de teste.
+  SessionRecorder? _recorder;
   late final StreamSubscription<PoseFrame> _subscription;
   Future<void> _pending = Future.value();
 
@@ -89,17 +95,28 @@ class WorkoutCubit extends Cubit<WorkoutState> {
   });
 
   Future<void> pause() => _enqueue(() async {
-    _analyzer.counter.interrupt();
     await source.stop();
+    // Na volta o celular pode estar em outro lugar: as medidas do braço e das
+    // mãos não valem mais. O total fica no estado.
+    _analyzer = ExerciseAnalyzer(_analyzer.exercise);
   });
 
   /// Uma operação por vez: abrir e fechar a câmera ao mesmo tempo falha.
+  /// Uma falha não pode impedir as seguintes.
   Future<void> _enqueue(Future<void> Function() action) =>
-      _pending = _pending.then((_) => action());
+      _pending = _pending.then((_) => action()).catchError((Object error) {
+        debugPrint('Falha na câmera: $error');
+      });
 
   void _onFrame(PoseFrame frame) {
     final wanted = run?.exercise ?? _analyzer.exercise;
-    if (wanted != _analyzer.exercise) _analyzer = ExerciseAnalyzer(wanted);
+    // Ao girar o celular, as medidas anteriores ficam em outra escala.
+    final last = state.frame;
+    final turned =
+        last != null && (last.aspectRatio > 1) != (frame.aspectRatio > 1);
+    if (turned || wanted != _analyzer.exercise) {
+      _analyzer = ExerciseAnalyzer(wanted);
+    }
     final reading = _analyzer.analyze(frame);
     run?.update(frame.timestamp);
     // Entre uma luta e outra nada conta.
@@ -108,6 +125,15 @@ class WorkoutCubit extends Cubit<WorkoutState> {
       _heat.register(rep, frame.timestamp);
       run?.attack(rep.amplitude);
     }
+    final reps = rep == null ? state.reps : [...state.reps, rep];
+    _recorder?.add(
+      frame,
+      reading,
+      exercise: _analyzer.exercise,
+      phase: _analyzer.counter.phase,
+      reps: reps.length,
+      accepted: rep != null,
+    );
     emit(
       WorkoutState(
         loading: false,
@@ -116,7 +142,7 @@ class WorkoutCubit extends Cubit<WorkoutState> {
         phase: _analyzer.counter.phase,
         exercise: _analyzer.exercise,
         angle: reading.angle,
-        reps: rep == null ? state.reps : [...state.reps, rep],
+        reps: reps,
         heat: _heat.intensityAt(frame.timestamp),
         heatLevel: _heat.levelAt(frame.timestamp),
         dungeon: run?.state,
