@@ -8,8 +8,13 @@ import 'package:pump_arena/features/pose/domain/pose_frame.dart';
 typedef _Spot = ({double x, double y, double z});
 
 /// Corpo em flexão, em metros. x: comprimento; y: altura; z: largura.
-/// [flare]: quanto o cotovelo abre para o lado, em graus.
-Map<String, _Spot> _body(double elbowAngle, double flare) {
+/// [flare]: quanto o cotovelo abre para o lado, em graus. [allFours]: de quatro,
+/// com o quadril parado em cima dos joelhos.
+Map<String, _Spot> _body(
+  double elbowAngle,
+  double flare, {
+  bool allFours = false,
+}) {
   const upper = 0.30, fore = 0.27, length = 1.40, half = 0.19;
   const ankle = (x: 1.36, y: 0.08);
   final reach = sqrt(
@@ -38,16 +43,24 @@ Map<String, _Spot> _body(double elbowAngle, double flare) {
         z: side * (half + r * sin(open)),
       ),
       '${name}Wrist': (x: 0, y: 0, z: side * (half + 0.03)),
-      '${name}Hip': on(0.38, side * 0.12),
-      '${name}Knee': on(0.70, side * 0.10),
+      '${name}Hip': allFours
+          ? (x: 0.52, y: 0.50, z: side * 0.12)
+          : on(0.38, side * 0.12),
+      '${name}Knee': allFours
+          ? (x: 0.52, y: 0.06, z: side * 0.10)
+          : on(0.70, side * 0.10),
       '${name}Ankle': on(1, side * 0.10),
     },
   };
 }
 
-/// Dez flexões vistas por uma câmera em pé. [turn]: 0 = bem de lado.
+/// Dez flexões vistas por uma câmera em pé. [turn]: 0 = bem de lado; vira para
+/// [thenTurn] na metade. [change] mexe nos pontos já projetados.
 int _count({
   double turn = 0,
+  double? thenTurn,
+  bool allFours = false,
+  Keypoint Function(BodyPoint, Keypoint, double seconds)? change,
   double flare = 30,
   double bottom = 80,
   double top = 168,
@@ -63,14 +76,15 @@ int _count({
       tremor *
       sqrt(-2 * log(1 - random.nextDouble())) *
       cos(2 * pi * random.nextDouble());
-  final angle = turn * pi / 180;
 
   for (var i = 0; i / fps <= reps * seconds + 1; i++) {
     final time = i / fps;
+    final now = time < reps * seconds / 2 ? turn : thenTurn ?? turn;
+    final angle = now * pi / 180;
     final depth = time > reps * seconds
         ? 0.0
         : (1 - cos(2 * pi * time / seconds)) / 2;
-    final body = _body(top - (top - bottom) * depth, flare);
+    final body = _body(top - (top - bottom) * depth, flare, allFours: allFours);
     analyzer.analyze(
       PoseFrame(
         aspectRatio: aspect,
@@ -82,13 +96,14 @@ int _count({
               final x = spot.x - 0.62;
               final scale =
                   zoom / (distance + x * sin(angle) - spot.z * cos(angle));
-              return Keypoint(
+              final seen = Keypoint(
                 0.5 + scale * (x * cos(angle) + spot.z * sin(angle)) + shake(),
                 0.5 -
                     scale * (spot.y - cameraHeight) * aspect +
                     shake() * aspect,
                 point.name.startsWith('right') ? 0.7 : 0.95,
               );
+              return change?.call(point, seen, time) ?? seen;
             }(),
         },
       ),
@@ -191,6 +206,47 @@ void main() {
     expect(_count(cameraHeight: 1.2), 10);
     expect(_count(top: 156), 10);
     expect(_count(bottom: 90), 10);
+  });
+
+  test('conta quem vira de lado para frente, ou o contrário, sem parar', () {
+    for (final (from, to) in [
+      (0.0, 90.0),
+      (90.0, 0.0),
+      (45.0, 80.0),
+      (75.0, 30.0),
+    ]) {
+      expect(
+        _count(turn: from, thenTurn: to),
+        10,
+        reason: 'de $from a $to',
+      );
+    }
+  });
+
+  test('de quatro, dobrar os braços não conta, nem de frente', () {
+    for (final turn in [0.0, 30.0, 45.0, 60.0, 75.0, 90.0]) {
+      expect(_count(turn: turn, allFours: true), 0, reason: 'giro $turn');
+    }
+  });
+
+  test('de frente, conta com uma das mãos fora do quadro', () {
+    for (final hand in [BodyPoint.leftWrist, BodyPoint.rightWrist]) {
+      final reps = _count(
+        turn: 90,
+        change: (p, k, _) => p == hand ? Keypoint(k.x, k.y, 0.1) : k,
+      );
+      expect(reps, 10, reason: '$hand');
+    }
+  });
+
+  test('de frente, joelho encoberto e chutado longe não perde a contagem', () {
+    final reps = _count(
+      turn: 90,
+      change: (p, k, seconds) => p.name.endsWith('Knee')
+          ? Keypoint(k.x, seconds > 3 ? 0.95 : k.y, 0.2)
+          : k,
+    );
+    expect(reps, 10);
   });
 
   test('ficar em prancha não conta', () {

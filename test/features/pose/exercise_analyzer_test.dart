@@ -111,6 +111,42 @@ void main() {
       expect(count(frames), 0);
     });
 
+    test('pousar os joelhos com os braços dobrados cancela', () {
+      final frames = session(
+        10.3,
+        change: (f) {
+          final phase = f.timestamp.inMilliseconds % 2000;
+          if (phase < 850 || phase > 1450) return f;
+          return withPoints(f, {
+            ...f.points,
+            for (final side in ['left', 'right'])
+              BodyPoint.values.byName('${side}Knee'): () {
+                final hip = f.points[BodyPoint.values.byName('${side}Hip')]!;
+                return Keypoint(hip.x, hip.y + 0.15, hip.likelihood);
+              }(),
+          });
+        },
+      );
+      expect(count(frames), 0);
+    });
+
+    test('levar a mão ao rosto depressa, em prancha, não conta', () {
+      final frames = session(
+        10,
+        maxDepth: 0,
+        change: (f) {
+          if (f.timestamp.inMilliseconds % 1000 < 800) return f;
+          final nose = f.points[BodyPoint.nose]!;
+          return withPoints(f, {
+            ...f.points,
+            for (final side in ['left', 'right'])
+              BodyPoint.values.byName('${side}Wrist'): nose,
+          });
+        },
+      );
+      expect(count(frames), 0);
+    });
+
     test('a primeira flexão depois de firmar as mãos conta', () {
       final frames = session(
         10.3,
