@@ -1,6 +1,12 @@
 import 'save_data.dart';
 
 typedef AccountUser = ({String id, String email});
+
+extension Visitor on AccountUser {
+  /// Entrou sem e-mail: só este aparelho abre a conta.
+  bool get guest => email.isEmpty;
+}
+
 typedef RemoteSave = ({int revision, SaveData data});
 
 enum AccountError {
@@ -8,6 +14,7 @@ enum AccountError {
   email('Confira o e-mail e tente de novo.'),
   code('Código errado ou vencido.'),
   tooMany('Muitas tentativas. Espere um pouco e tente de novo.'),
+  guests('A entrada sem conta ainda não está ligada no servidor.'),
   unknown('Não deu certo agora. Tente de novo mais tarde.');
 
   const AccountError(this.message);
@@ -33,6 +40,10 @@ abstract interface class AccountGateway {
   /// Manda o código; cria a conta se o e-mail for novo.
   Future<void> sendCode(String email);
   Future<void> confirm(String email, String code);
+
+  /// Dá para entrar sem e-mail. Só nas versões de teste.
+  bool get guests;
+  Future<void> enterAsGuest();
   Future<void> signOut();
 
   Future<RemoteSave?> fetch();

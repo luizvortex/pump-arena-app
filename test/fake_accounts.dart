@@ -46,6 +46,15 @@ class FakeAccounts implements AccountGateway {
   }
 
   @override
+  bool guests = false;
+
+  @override
+  Future<void> enterAsGuest() async {
+    _check();
+    user = (id: 'visitante', email: '');
+  }
+
+  @override
   Future<void> signOut() async => user = null;
 
   @override

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/sample/sample_data.dart';
 import '../../../../core/utils/day_watch.dart';
 import '../../../account/domain/account.dart';
+import '../../../account/domain/account_gateway.dart';
 import '../../../account/presentation/pages/account_page.dart';
 import '../../../clan/domain/clan_day.dart';
 import '../../../clan/domain/clan_gateway.dart';
@@ -301,6 +302,20 @@ class _HomePageState extends State<HomePage> {
     null => null,
   };
 
+  /// Nulo fora das versões de teste.
+  VoidCallback? get _enterAsGuest => switch (widget.account) {
+    final account? when account.guests => () => unawaited(_guest(account)),
+    _ => null,
+  };
+
+  Future<void> _guest(Account account) async {
+    try {
+      await account.enterAsGuest();
+    } on AccountFailure catch (failure) {
+      if (mounted) showMessage(context, failure.error.message);
+    }
+  }
+
   void _openDuel() => DuelFlow(
     hunter: widget.hunter,
     online: widget.duels,
@@ -357,6 +372,7 @@ class _HomePageState extends State<HomePage> {
           card: _card,
           gold: _progress.gold,
           onSignIn: _openAccount,
+          onGuest: _enterAsGuest,
           onRetry: () => unawaited(_openClan()),
           onTrain: () => setState(() {
             _ranked = false;

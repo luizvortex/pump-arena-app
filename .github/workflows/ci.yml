@@ -42,6 +42,7 @@ jobs:
           flutter build apk --debug --target-platform android-arm64
           --dart-define=SUPABASE_URL=https://iazrqvlpixvisfmkyesj.supabase.co
           --dart-define=SUPABASE_KEY=sb_publishable_DhB9IGcmCLrNiEOpBgimOA_Gd2gzeBe
+          --dart-define=GUEST_ACCOUNTS=true
       - uses: actions/upload-artifact@v4
         with:
           name: pump-arena-debug-apk

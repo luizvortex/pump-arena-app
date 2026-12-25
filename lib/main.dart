@@ -181,6 +181,18 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
     ),
   );
 
+  /// Sem internet a história segue: a aba Clã oferece a entrada de novo.
+  Future<void> _enterAsGuest() async {
+    try {
+      await _account!.enterAsGuest();
+    } on AccountFailure catch (failure) {
+      final context = _navigator.currentContext;
+      if (context != null && context.mounted) {
+        showMessage(context, failure.error.message);
+      }
+    }
+  }
+
   Future<void> _load() async {
     Hunter? hunter;
     try {
@@ -262,6 +274,9 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
       // Quem está refazendo o registro já entra pela aba Caçador.
       onCancel: hunter == null ? null : _cancelReplay,
       onSignIn: _account == null || hunter != null ? null : _openAccount,
+      onGuest: hunter == null && (_account?.guests ?? false)
+          ? () => unawaited(_enterAsGuest())
+          : null,
     ),
   };
 }

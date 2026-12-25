@@ -78,6 +78,11 @@ class _SignInFormState extends State<SignInForm> {
     });
   });
 
+  Future<void> _guest() => _run(() async {
+    await widget.account.enterAsGuest();
+    if (mounted) await Navigator.of(context).maybePop();
+  });
+
   Future<void> _confirm() => _run(() async {
     // Mantém o progresso à mostra: a tela muda quando a conta responde.
     await widget.account.confirm(_sentTo!, _code.text);
@@ -126,6 +131,19 @@ class _SignInFormState extends State<SignInForm> {
             : _send,
       ),
     ),
+    if (widget.account.guests) ...[
+      const SizedBox(height: 10),
+      OutlinedButton(
+        onPressed: _busy ? null : _guest,
+        child: const Text('Entrar sem conta'),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        'Para testar: só este aparelho abre o que você criar assim.',
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13),
+      ),
+    ],
     const SizedBox(height: 20),
     const TileRow([
       HintTile(Icons.key_off_outlined, 'Sem senha para lembrar'),

@@ -55,6 +55,7 @@ class OnboardingPage extends StatefulWidget {
     this.openFaceCamera = DeviceFaceCamera.new,
     this.random,
     this.onSignIn,
+    this.onGuest,
     this.onCancel,
   });
 
@@ -66,6 +67,9 @@ class OnboardingPage extends StatefulWidget {
   final FaceCamera Function() openFaceCamera;
   final Random? random;
   final VoidCallback? onSignIn;
+
+  /// Entrar sem conta; nulo quando não dá.
+  final VoidCallback? onGuest;
 
   /// Sai sem mudar nada; nulo no primeiro registro.
   final VoidCallback? onCancel;
@@ -253,6 +257,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         ? StoryView(
             onDone: () => setState(() => _inStory = false),
             onSignIn: widget.onSignIn,
+            onGuest: widget.onGuest,
             onCancel: widget.onCancel,
           )
         : _form(context),

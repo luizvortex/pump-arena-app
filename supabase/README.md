@@ -16,4 +16,9 @@ projeto. Sem isso, o app segue funcionando só no aparelho.
 flutter build apk --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_KEY=...
 ```
 
+5. Só para testes: `--dart-define=GUEST_ACCOUNTS=true` mostra o botão "Entrar sem conta", e o
+   projeto precisa de "Allow anonymous sign-ins" ligado em Authentication > Sign In /
+   Providers. O APK do `ci.yml` é de teste e já usa; na versão da loja, deixar os dois
+   desligados.
+
 Nunca usar no app a chave secreta (`service_role`).

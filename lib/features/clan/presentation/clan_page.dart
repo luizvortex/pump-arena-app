@@ -17,6 +17,7 @@ class ClanPage extends StatelessWidget {
     required this.onRetry,
     required this.onTrain,
     this.onSignIn,
+    this.onGuest,
   });
 
   /// Nulo enquanto o app não tem servidor.
@@ -28,6 +29,9 @@ class ClanPage extends StatelessWidget {
   final VoidCallback onRetry;
   final VoidCallback onTrain;
   final VoidCallback? onSignIn;
+
+  /// Entrar sem conta; nulo quando não dá.
+  final VoidCallback? onGuest;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +59,7 @@ class ClanPage extends StatelessWidget {
               'na conta para guardar o seu lugar.',
           action: 'ENTRAR NA CONTA',
           onTap: onSignIn,
+          onGuest: onGuest,
         ),
         (null, final error?) => ClanGate(
           above: error == ClanError.offline

@@ -79,7 +79,11 @@ class AccountTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        account.user?.email ?? 'Entrar ou criar conta',
+                        switch (account.user) {
+                          null => 'Entrar ou criar conta',
+                          final user when user.guest => 'Visitante',
+                          final user => user.email,
+                        },
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: text.labelLarge?.copyWith(fontSize: 15),

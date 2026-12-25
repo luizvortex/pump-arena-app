@@ -70,6 +70,7 @@ class StoryView extends StatefulWidget {
     super.key,
     required this.onDone,
     this.onSignIn,
+    this.onGuest,
     this.onCancel,
   });
 
@@ -77,6 +78,9 @@ class StoryView extends StatefulWidget {
 
   /// Nulo quando não há conta para entrar.
   final VoidCallback? onSignIn;
+
+  /// Entrar sem conta e já começar a história; nulo quando não dá.
+  final VoidCallback? onGuest;
 
   /// Nulo quando não há para onde voltar.
   final VoidCallback? onCancel;
@@ -204,6 +208,19 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
                 onPressed: () => _show(0),
                 child: const Text('COMEÇAR'),
               ),
+              if (widget.onGuest case final onGuest?) ...[
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () {
+                      onGuest();
+                      _show(0);
+                    },
+                    child: const Text('Entrar sem conta'),
+                  ),
+                ),
+              ],
               if (widget.onSignIn case final onSignIn?) ...[
                 const SizedBox(height: 8),
                 TextButton(

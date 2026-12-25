@@ -86,6 +86,19 @@ class _AccountPanelState extends State<AccountPanel> {
     if (sure) await _run(_account.signOut);
   }
 
+  /// Sem e-mail não há como voltar: sair é apagar.
+  Future<void> _endVisit() async {
+    final sure = await _ask(
+      title: 'Encerrar a visita?',
+      detail:
+          'Seu lugar no clã, suas runas e a cópia no servidor são apagados '
+          'agora, sem volta. O progresso deste aparelho continua aqui.',
+      action: 'Encerrar',
+      danger: true,
+    );
+    if (sure) await _run(_account.delete);
+  }
+
   Future<void> _delete() async {
     final sure = await _ask(
       title: 'Apagar a conta?',
@@ -103,10 +116,18 @@ class _AccountPanelState extends State<AccountPanel> {
     final text = Theme.of(context).textTheme;
     final status = accountStatus(_account);
     final at = _account.savedAt;
+    final guest = _account.user?.guest ?? false;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AccountHeading('Sua conta', _account.user?.email ?? ''),
+        if (guest)
+          const AccountHeading(
+            'Visitante',
+            'Você entrou sem conta. Só este aparelho abre esta visita: se o app '
+                'for desinstalado, ela se perde.',
+          )
+        else
+          AccountHeading('Sua conta', _account.user?.email ?? ''),
         SurfaceCard(
           child: Row(
             children: [
@@ -196,15 +217,17 @@ class _AccountPanelState extends State<AccountPanel> {
           child: const Text('Copiar todos os meus dados'),
         ),
         const SizedBox(height: 10),
-        OutlinedButton(
-          onPressed: _busy ? null : _signOut,
-          child: const Text('Sair da conta'),
-        ),
-        const SizedBox(height: 10),
+        if (!guest) ...[
+          OutlinedButton(
+            onPressed: _busy ? null : _signOut,
+            child: const Text('Sair da conta'),
+          ),
+          const SizedBox(height: 10),
+        ],
         TextButton(
-          onPressed: _busy ? null : _delete,
+          onPressed: _busy ? null : (guest ? _endVisit : _delete),
           style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-          child: const Text('Apagar conta'),
+          child: Text(guest ? 'Encerrar visita' : 'Apagar conta'),
         ),
       ],
     );

@@ -88,6 +88,14 @@ class Account extends ChangeNotifier {
     await sync();
   }
 
+  bool get guests => _gateway.guests;
+
+  /// Entra sem e-mail. Quem já está em uma conta continua nela.
+  Future<void> enterAsGuest() async {
+    if (user == null) await _gateway.enterAsGuest();
+    await sync();
+  }
+
   /// Algo mudou no aparelho.
   void changed() {
     if (user == null || _disposed) return;

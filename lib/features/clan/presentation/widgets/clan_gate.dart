@@ -81,6 +81,7 @@ class ClanGate extends StatelessWidget {
     required this.detail,
     this.action,
     this.onTap,
+    this.onGuest,
     this.loading = false,
   });
 
@@ -88,6 +89,9 @@ class ClanGate extends StatelessWidget {
   final String detail;
   final String? action;
   final VoidCallback? onTap;
+
+  /// Entrar sem conta; nulo quando não dá.
+  final VoidCallback? onGuest;
   final bool loading;
 
   @override
@@ -139,6 +143,16 @@ class ClanGate extends StatelessWidget {
                         width: double.infinity,
                         child: GameButton(title: action, onTap: onTap),
                       ),
+                    if (onGuest case final onGuest? when !loading) ...[
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          onPressed: onGuest,
+                          child: const Text('Entrar sem conta'),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

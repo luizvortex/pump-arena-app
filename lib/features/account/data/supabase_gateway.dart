@@ -13,6 +13,8 @@ class SupabaseGateway implements AccountGateway {
   static const _envUrl = String.fromEnvironment('SUPABASE_URL');
   static const _envKey = String.fromEnvironment('SUPABASE_KEY');
 
+  static const _guests = bool.fromEnvironment('GUEST_ACCOUNTS');
+
   /// Nulo enquanto o projeto não estiver configurado: o app segue sem conta.
   static AccountGateway? fromEnvironment() => _envUrl.isEmpty || _envKey.isEmpty
       ? null
@@ -67,6 +69,13 @@ class SupabaseGateway implements AccountGateway {
   );
 
   @override
+  bool get guests => _guests;
+
+  @override
+  Future<void> enterAsGuest() =>
+      _guard(() async => (await _ready()).auth.signInAnonymously());
+
+  @override
   Future<void> signOut() async {
     try {
       await _client?.auth.signOut();
@@ -114,6 +123,8 @@ class SupabaseGateway implements AccountGateway {
         'validation_failed' ||
         'email_address_invalid' ||
         'email_address_not_authorized' => AccountError.email,
+        'anonymous_provider_disabled' ||
+        'signup_disabled' => AccountError.guests,
         'over_email_send_rate_limit' ||
         'over_request_rate_limit' => AccountError.tooMany,
         _ when error.statusCode == '429' => AccountError.tooMany,
