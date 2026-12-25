@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pump_arena/features/dungeon/domain/dungeon.dart';
 import 'package:pump_arena/features/dungeon/presentation/widgets/floating_portal.dart';
+import 'package:pump_arena/features/ranked/domain/ranked.dart';
 
 void main() {
   setUp(() => FloatingPortal.still = false);
@@ -19,8 +20,10 @@ void main() {
     ),
   );
 
-  test('cada dungeon tem a sua ilha', () {
-    expect(PortalPlace.values, hasLength(Dungeon.all.length));
+  test('cada andar da torre tem a sua ilha, e as dungeons também', () {
+    expect(PortalPlace.values, hasLength(Ranked.floors));
+    expect(Dungeon.all.length, lessThanOrEqualTo(PortalPlace.values.length));
+    expect({for (final p in PortalPlace.values) p.image}, hasLength(10));
   });
 
   for (final place in PortalPlace.values) {

@@ -341,23 +341,40 @@ class _RoundButton extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 5),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: text.labelLarge?.copyWith(
-                    fontSize: 12,
-                    height: 1.2,
-                    shadows: shadow,
+                // As ilhas largas passam por trás: sem fundo, o texto some.
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.ink.withValues(alpha: 0.62),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                ),
-                Text(
-                  detail,
-                  textAlign: TextAlign.center,
-                  style: text.bodyLarge?.copyWith(
-                    fontSize: 12,
-                    height: 1.3,
-                    color: AppColors.text,
-                    shadows: shadow,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 2,
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: text.labelLarge?.copyWith(
+                            fontSize: 12,
+                            height: 1.2,
+                            shadows: shadow,
+                          ),
+                        ),
+                        Text(
+                          detail,
+                          textAlign: TextAlign.center,
+                          style: text.bodyLarge?.copyWith(
+                            fontSize: 12,
+                            height: 1.3,
+                            color: AppColors.text,
+                            shadows: shadow,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],

@@ -134,18 +134,11 @@ class RankedPanel extends StatelessWidget {
           ),
           _ => ('BATALHAR', 'Fôlego $left de ${Breath.max}', onDuel),
         };
-    // Só os primeiros andares já têm a sua ilha.
-    final place = PortalPlace.values.elementAtOrNull(ranked.floor - 1);
+    final place = PortalPlace.values[ranked.floor - 1];
     return frame.build(
       context,
-      background: place == null
-          ? Image.asset(
-              'assets/game/story/4-torre.webp',
-              fit: BoxFit.cover,
-              alignment: const Alignment(0, -0.6),
-            )
-          : PortalBackdrop(place),
-      stage: place == null ? null : Center(child: FloatingPortal(place)),
+      background: PortalBackdrop(place),
+      stage: Center(child: FloatingPortal(place)),
       bottom: [
         PlayTitle(
           above: 'TORRE · ${exercise.singular.toUpperCase()}',

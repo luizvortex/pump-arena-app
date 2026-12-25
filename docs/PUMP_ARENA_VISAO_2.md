@@ -946,10 +946,13 @@ mudar em uma próxima rodada.
 **Portais individuais:** cada portal da campanha é uma ilha flutuante só sua: toca dos
 goblins, cripta dos esqueletos e poço dos slimes. A ilha balança, com fogo, almas ou
 bolhas, sobre um fundo de hexágonos na cor do lugar. Trancado, aparece em sombra, com
-cadeado e parado; com as animações desligadas no celular, também não se move. Os andares
-1 a 3 da ranqueada usam as mesmas ilhas; do 4 em diante aparece a torre, até as próximas
-ilhas serem aprovadas. O portal do dia continua como fenda, porque muda todo dia. O
-desenho fica em `assets/game/portals/` e o movimento em `floating_portal.dart`.
+cadeado e parado; com as animações desligadas no celular, também não se move. Na
+ranqueada, os 10 andares têm a sua ilha ✅: os três primeiros usam essas mesmas, e depois
+vêm a toca da matilha no gelo, o ninho das aranhas, a forja dos orcs, o pântano das
+bruxas, as ruínas dos golens, o castelo dos cavaleiros caídos e o covil do dragão. A tela
+mostra só "Andar 4", sem dizer o que há lá. O portal do dia continua como fenda, porque
+muda todo dia. O desenho fica em `assets/game/portals/` e o movimento em
+`floating_portal.dart` (1 a 3) e `floor_life.dart` (4 a 10).
 
 **Entrar no portal:** ao segurar o selo, uma luz azul translúcida nasce nele e cobre a
 tela; soltar antes da hora faz a luz recuar 🎯 ✅.

@@ -30,6 +30,7 @@ import 'package:pump_arena/features/dungeon/presentation/pages/daily_portal_page
 import 'package:pump_arena/features/dungeon/presentation/pages/dungeon_opening_page.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/dungeon_page.dart';
 import 'package:pump_arena/features/dungeon/presentation/pages/portals_page.dart';
+import 'package:pump_arena/features/dungeon/presentation/widgets/floating_portal.dart';
 import 'package:pump_arena/features/dungeon/presentation/widgets/daily_portal_card.dart';
 import 'package:pump_arena/features/face/domain/face_camera.dart';
 import 'package:pump_arena/features/face/presentation/pages/face_scan_page.dart';
@@ -1574,6 +1575,30 @@ void main() {
     await tester.tap(find.textContaining('Tocar para atualizar'));
     await tester.pumpAndSettle();
     expect(find.text('655 runas'), findsOneWidget);
+  });
+
+  testWidgets('cada andar da ranqueada mostra a sua ilha', (tester) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Ana'));
+    final tower = _Tower(null);
+    for (final (i, place) in PortalPlace.values.indexed) {
+      tower.towers = _towers(pushUp: i * 200 + 60);
+      await tester.pumpWidget(
+        PumpArenaApp(
+          key: ValueKey(i),
+          reminders: _FakeReminders(),
+          accounts: FakeAccounts(),
+          duels: tower,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('RANQUEADA'));
+      await tester.pumpAndSettle();
+      expect(find.text('ANDAR ${i + 1}'), findsOneWidget);
+      final island = tester.widget<FloatingPortal>(find.byType(FloatingPortal));
+      expect(island.place, place);
+      if (i > 2) await shot(tester, 'h1g-andar-${i + 1}');
+    }
   });
 
   testWidgets('um toque pula a abertura', (tester) async {
