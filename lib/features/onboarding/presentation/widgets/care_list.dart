@@ -15,7 +15,7 @@ class CareList extends StatelessWidget {
     (
       Icons.lock_outline,
       'Seus dados também',
-      'Peso, altura e idade ficam guardados só neste aparelho.',
+      'Peso, altura e idade só saem deste aparelho se você ligar isso na conta.',
     ),
     (
       Icons.pan_tool_outlined,

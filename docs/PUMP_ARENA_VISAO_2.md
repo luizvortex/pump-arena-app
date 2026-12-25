@@ -813,6 +813,9 @@ Sono, alimentação e exercício são tratados como **dados de saúde**, sensív
 **Como a conta funciona** (servidor ligado; falta o envio dos e-mails):
 
 - Entra-se com um código de 6 números por e-mail, sem senha. A conta é opcional.
+- **Entrar sem conta (só nas versões de teste):** abre uma visita no servidor, sem e-mail, que
+  já pode criar clã e duelar. Só aquele aparelho a abre; "Encerrar visita" apaga tudo. Depende
+  da opção de entrada anônima do Supabase (`supabase/README.md`, item 5) e fica fora da loja.
 - O aparelho manda: o jogo segue sem internet e a cópia sobe depois.
 - **A cópia automática do Android está desligada**, para peso, altura e idade não saírem do
   aparelho sem a pessoa pedir. Ao trocar de celular, só quem tem conta recupera o progresso;
@@ -823,6 +826,10 @@ Sono, alimentação e exercício são tratados como **dados de saúde**, sensív
 - Se aparelho e conta mudaram separados, a pessoa escolhe qual continua.
 - Itens e ouro **não** podem vir desta cópia quando valerem algo: ela é feita pelo celular e
   pode ser adulterada. Eles precisam das tabelas do servidor, abaixo.
+
+**No app:** Configurações traz o resumo, a Política de privacidade e os Termos de uso. Os
+textos ficam em `lib/features/settings/domain/legal_text.dart` e descrevem o que o código
+faz: mudou a câmera, a conta, o duelo, o clã ou o prazo de limpeza, muda o texto junto.
 
 ## 9.1 Tabelas principais (Supabase)
 
@@ -847,6 +854,23 @@ nunca ter dois donos.
 
 O treino continua funcionando sem internet. O item é sorteado quando a conexão volta.
 
+## 9.2 Pendências dos textos legais ⚖️
+
+Os dois textos são **rascunhos e ainda não passaram por revisão jurídica**. Antes de publicar:
+
+- Decidir e escrever: quem é o responsável pelos dados (nome e documento), um contato para
+  pedidos de privacidade, idade mínima (o registro só aceita a partir de 18, de forma
+  provisória), base legal, prazos de resposta, foro e data de vigência.
+- Pôr a política também em um endereço na internet: as lojas pedem o link. Se houver
+  cadastro, elas pedem ainda um caminho para apagar a conta fora do app.
+- Mostrar os textos e pedir o aceite antes de criar a conta; hoje eles só estão em
+  Configurações.
+- Preencher as declarações de dados das lojas, contando o ML Kit, que envia ao Google dados
+  técnicos do aparelho e do desempenho, sem as imagens.
+- Tirar a permissão de microfone que a peça da câmera acrescenta no Android: o app não usa.
+- Conferir no projeto do Supabase por quanto tempo ficam registros de acesso e cópias de
+  segurança depois de apagar a conta. O serviço que enviará os e-mails entra no texto.
+
 ---
 
 # 10. Telas
@@ -863,6 +887,10 @@ jogos de arena; o visual é o nosso. A coluna da direita diz o que ainda é **ex
 | **Clã** 🎯 | Procurar ou fundar clã; dentro dele, Fenda, Membros e Mural (seção 11.4) | Nada, mas precisa do servidor |
 
 O número no menu diz quantas missões faltam hoje e quantos pontos há para distribuir.
+
+**Configurações** ✅ abre em Jogar, no menu "Mais opções". Tem a conta (entrar, sair com
+confirmação e o caminho para copiar ou apagar), a privacidade em destaque, os termos, os
+lembretes e "Refazer registro", que saiu do menu. Sem servidor, diz que tudo fica no aparelho.
 
 O fim do treino mostra XP, nível, ouro e atributo de verdade; no andar vencido, o item ainda
 é de exemplo. Cada tela avisa o que nela é exemplo. Os exemplos ficam todos em

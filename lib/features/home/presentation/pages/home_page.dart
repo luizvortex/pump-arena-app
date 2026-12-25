@@ -31,6 +31,7 @@ import '../../../progress/presentation/widgets/change_dialog.dart';
 import '../../../rank/presentation/pages/rank_page.dart';
 import '../../../reminders/domain/reminder_plan.dart';
 import '../../../reminders/domain/reminder_scheduler.dart';
+import '../../../settings/presentation/pages/settings_page.dart';
 import '../widgets/main_menu.dart';
 import 'play_page.dart';
 
@@ -316,6 +317,20 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  void _openSettings() => unawaited(
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsPage(
+          account: widget.account,
+          onRoutine: _changeRoutine,
+          onRemindersAllowed: widget.reminders.allowed,
+          onAllowReminders: _allowReminders,
+          onReplayIntro: widget.onReplayIntro,
+        ),
+      ),
+    ),
+  );
+
   void _openDuel() => DuelFlow(
     hunter: widget.hunter,
     online: widget.duels,
@@ -364,7 +379,7 @@ class _HomePageState extends State<HomePage> {
           onDuel: _openDuel,
           onHunter: () => _open(MainTab.hunter),
           onMissions: () => _open(MainTab.missions),
-          onReplayIntro: widget.onReplayIntro,
+          onSettings: _openSettings,
           onAccount: _openAccount,
         ),
         MainTab.clan => ClanPage(

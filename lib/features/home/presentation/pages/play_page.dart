@@ -34,7 +34,7 @@ class PlayPage extends StatelessWidget {
     required this.onDuel,
     required this.onHunter,
     required this.onMissions,
-    required this.onReplayIntro,
+    required this.onSettings,
     required this.online,
     required this.onTowerRetry,
     this.towers,
@@ -56,7 +56,7 @@ class PlayPage extends StatelessWidget {
   final VoidCallback onDuel;
   final VoidCallback onHunter;
   final VoidCallback onMissions;
-  final VoidCallback onReplayIntro;
+  final VoidCallback onSettings;
 
   /// Nulo enquanto o app não tem servidor.
   final VoidCallback? onAccount;
@@ -90,7 +90,7 @@ class PlayPage extends StatelessWidget {
             children: [
               if (onAccount case final open?)
                 entry(Icons.cloud_outlined, 'Conta', open),
-              entry(Icons.replay, 'Refazer registro', onReplayIntro),
+              entry(Icons.settings_outlined, 'Configurações', onSettings),
               if (kDebugMode && !kIsWeb)
                 entry(
                   Icons.play_circle_outline,

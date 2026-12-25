@@ -97,6 +97,16 @@ void main() {
     await tap(tester, find.text('MINHAS'));
   }
 
+  /// Mais opções, Configurações, Refazer registro.
+  Future<void> replay(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsLabel('Mais opções'));
+    await advance(tester, 600);
+    await tester.tap(find.text('Configurações'));
+    await advance(tester, 600);
+    await tester.tap(find.text('Refazer registro'));
+    await advance(tester, 1200);
+  }
+
   void leaveApp(WidgetTester tester) {
     for (final state in [
       AppLifecycleState.inactive,
@@ -170,11 +180,8 @@ void main() {
         () => tester.tap(find.text('Cancelar')),
         () => tester.binding.handlePopRoute(),
       ]) {
-        await tester.tap(find.bySemanticsLabel('Mais opções'));
-        await advance(tester, 600);
-        await tester.tap(find.text('Refazer registro'));
-        await advance(tester, 1200);
-        // O menu fecha sobre uma tela que já saiu.
+        await replay(tester);
+        // As configurações fecham sobre uma tela que já saiu.
         expect(tester.takeException(), isNull);
         expect(find.text('COMEÇAR'), findsOneWidget);
         await leave();
@@ -199,10 +206,7 @@ void main() {
         PumpArenaApp(reminders: _Reminders(), random: Random(1)),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Mais opções'));
-      await advance(tester, 600);
-      await tester.tap(find.text('Refazer registro'));
-      await advance(tester, 1200);
+      await replay(tester);
       await tester.tap(find.text('COMEÇAR'));
       await advance(tester, 600);
       await tester.tap(find.text('Pular'));
