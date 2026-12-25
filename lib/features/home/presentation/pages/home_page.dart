@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/sample/sample_data.dart';
 import '../../../account/domain/account.dart';
 import '../../../account/presentation/pages/account_page.dart';
+import '../../../clan/domain/clan_day.dart';
 import '../../../clan/domain/clan_gateway.dart';
 import '../../../clan/domain/clan_hall.dart';
 import '../../../clan/presentation/clan_page.dart';
@@ -74,6 +75,9 @@ class _HomePageState extends State<HomePage> {
 
   /// Só a resposta do último pedido vale.
   int _towerRequest = 0;
+
+  /// De quem são as runas e o clã na tela; nulo antes de saber.
+  ({String? user})? _owner;
   late Exercise _exercise = widget.hunter.hunterClass.specialty;
   late final AppLifecycleListener _lifecycle;
 
@@ -95,6 +99,9 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     ProgressStore.saves.addListener(_load);
+    // O treino pode acabar de ser guardado depois da volta à casca.
+    ProgressStore.saves.addListener(_strike);
+    widget.account?.addListener(_followAccount);
     // O dia pode ter virado com o app em segundo plano.
     _lifecycle = AppLifecycleListener(
       onResume: () {
@@ -114,7 +121,8 @@ class _HomePageState extends State<HomePage> {
     // Ao voltar de um treino ou da alimentação.
     if (_onTop) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _showRank());
-      // Um duelo ou a entrada na conta pode ter mudado as runas.
+      if (_followAccount()) return;
+      // Um duelo pode ter mudado as runas.
       if (_ranked) unawaited(_loadTower());
       if (_tab == MainTab.clan) {
         unawaited(_openClan());
@@ -127,6 +135,8 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     ProgressStore.saves.removeListener(_load);
+    ProgressStore.saves.removeListener(_strike);
+    widget.account?.removeListener(_followAccount);
     _lifecycle.dispose();
     _clan?.dispose();
     super.dispose();
@@ -176,9 +186,34 @@ class _HomePageState extends State<HomePage> {
     unawaited(_showRank());
   }
 
+  /// Antes disso o servidor responderia "sem conta" a quem tem uma.
+  bool get _accountReady => widget.account?.ready ?? true;
+
+  /// Se a conta é outra, apaga o que era da anterior e lê o da nova.
+  bool _followAccount() {
+    final account = widget.account;
+    if (account == null || !account.ready) return false;
+    final owner = (user: account.user?.id);
+    if (owner == _owner) return false;
+    // Reabrir o app na mesma conta não é troca: o ouro guardado continua.
+    if (_owner != null || owner.user == null) {
+      _towerRequest++;
+      setState(() {
+        _towers = null;
+        _towerError = null;
+      });
+      unawaited(_store.setTowerGold(0));
+      _clan?.forget();
+    }
+    _owner = owner;
+    unawaited(_loadTower());
+    unawaited(_openClan());
+    return true;
+  }
+
   Future<void> _loadTower() async {
     final duels = widget.duels;
-    if (duels == null) return;
+    if (duels == null || !_accountReady) return;
     final request = ++_towerRequest;
     DuelRecord? towers;
     DuelError? error;
@@ -208,14 +243,15 @@ class _HomePageState extends State<HomePage> {
   );
 
   Future<void> _openClan() async {
-    final reps = (await _store.load()).countsOn(DateTime.now());
-    if (mounted) await _clan?.open(_card, reps);
+    if (_clan == null || !_accountReady) return;
+    final reps = clanReps((await _store.load()).workouts, DateTime.now());
+    if (mounted) await _clan.open(_card, reps);
   }
 
   /// De volta de um treino: os golpes vão para o clã, se houver um.
   Future<void> _strike() async {
-    if (_clan == null) return;
-    final reps = (await _store.load()).countsOn(DateTime.now());
+    if (_clan == null || !_accountReady) return;
+    final reps = clanReps((await _store.load()).workouts, DateTime.now());
     if (mounted) await _clan.strike(reps);
   }
 

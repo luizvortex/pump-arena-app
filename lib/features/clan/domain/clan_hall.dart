@@ -5,14 +5,18 @@ import 'package:flutter/foundation.dart';
 import '../../duel/domain/duel.dart';
 import '../../pose/domain/exercise.dart';
 import 'clan.dart';
+import 'clan_day.dart';
 import 'clan_gateway.dart';
 
 /// A situação do clã neste aparelho, dividida por todas as telas dele.
 /// Vive na casca do app: trocar de aba não perde nada.
 class ClanHall extends ChangeNotifier {
-  ClanHall(this._gateway, {required this.onGold});
+  ClanHall(this._gateway, {required this.onGold, this.now = DateTime.now});
 
   final ClanGateway _gateway;
+
+  /// Relógio, para os testes.
+  final DateTime Function() now;
 
   /// Todo o ouro que os clãs já deram, a cada resposta; zero sem conta.
   final ValueChanged<int> onGold;
@@ -25,8 +29,11 @@ class ClanHall extends ChangeNotifier {
   /// Só a resposta do último pedido vale.
   int _request = 0;
 
-  /// O último total de repetições que o servidor recebeu, e em que clã.
-  ({String? clan, Map<Exercise, int> reps})? _struck;
+  /// Muda a cada conta: o que era da anterior não vale mais.
+  int _account = 0;
+
+  /// O último total que o servidor recebeu, em que clã e de que dia.
+  ({String? clan, DateTime day, Map<Exercise, int> reps})? _struck;
   String? _sentCard;
 
   /// Nulo enquanto não chega.
@@ -44,6 +51,23 @@ class ClanHall extends ChangeNotifier {
     required String clan,
     String? member,
   }) => _gateway.report(reason, clan: clan, member: member);
+
+  /// A conta mudou: nada da anterior fica, nem o que ainda ia chegar.
+  void forget() {
+    _account++;
+    _request++;
+    _busy = false;
+    _error = null;
+    _clear();
+    _notify();
+  }
+
+  void _clear() {
+    _home = null;
+    _struck = null;
+    _sentCard = null;
+    onGold(0);
+  }
 
   /// Abriu a aba: lê a situação e manda o que falta.
   Future<void> open(DuelCard card, Map<Exercise, int> reps) async {
@@ -64,25 +88,31 @@ class ClanHall extends ChangeNotifier {
     }
   }
 
-  /// Manda os golpes de hoje. Falhar não atrapalha: vão na próxima vez.
+  /// Manda os golpes de hoje, pelo dia de [clanDay]. Falhar não atrapalha:
+  /// vão na próxima vez.
   Future<void> strike(Map<Exercise, int> reps) async {
     if (_busy || reps.isEmpty) return;
+    final day = clanDay(now());
     final struck = _struck;
     if (struck != null &&
         struck.clan == _home?.clan?.brief.id &&
+        struck.day == day &&
         mapEquals(struck.reps, reps)) {
       return;
     }
+    final account = _account;
     final request = ++_request;
     try {
       final home = await _gateway.strike(reps);
-      _struck = (clan: home.clan?.brief.id, reps: {...reps});
+      if (account != _account) return;
+      _struck = (clan: home.clan?.brief.id, day: day, reps: {...reps});
       if (request == _request) _show(home);
     } on Object catch (failure) {
+      if (account != _account) return;
       switch (_errorOf(failure)) {
         // Sem clã, o treino segue valendo tudo no resto do app.
         case ClanError.noClan:
-          _struck = (clan: _home?.clan?.brief.id, reps: {...reps});
+          _struck = (clan: _home?.clan?.brief.id, day: day, reps: {...reps});
         // Saiu da conta: nada do clã de antes vale.
         case ClanError.signedOut:
           if (request == _request) _fail(ClanError.signedOut);
@@ -104,9 +134,11 @@ class ClanHall extends ChangeNotifier {
         text == jsonEncode(mine.card.toJson())) {
       return;
     }
+    final account = _account;
     final request = ++_request;
     try {
       final home = await _gateway.updateCard(card);
+      if (account != _account) return;
       _sentCard = text;
       if (request == _request) _show(home);
     } on Object catch (failure) {
@@ -119,18 +151,20 @@ class ClanHall extends ChangeNotifier {
     Future<ClanHome> Function(ClanGateway gateway) action,
   ) async {
     if (_busy) return null;
+    final account = _account;
     _busy = true;
     _request++;
     _notify();
     ClanError? error;
     try {
-      _show(await action(_gateway));
+      final home = await action(_gateway);
+      if (account == _account) _show(home);
     } on Object catch (failure) {
       error = _errorOf(failure);
-    } finally {
-      _busy = false;
-      _notify();
     }
+    if (account != _account) return error;
+    _busy = false;
+    _notify();
     // A situação era outra: mostra a de agora.
     if (error
         case ClanError.inClan ||
@@ -156,12 +190,7 @@ class ClanHall extends ChangeNotifier {
   void _fail(ClanError error) {
     _error = error;
     // Sem internet, continua valendo o que já se sabia.
-    if (error == ClanError.signedOut) {
-      _home = null;
-      _struck = null;
-      _sentCard = null;
-      onGold(0);
-    }
+    if (error == ClanError.signedOut) _clear();
     _notify();
   }
 

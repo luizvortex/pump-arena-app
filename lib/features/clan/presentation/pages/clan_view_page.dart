@@ -61,22 +61,24 @@ class _ClanViewPageState extends State<ClanViewPage> {
   }
 
   Future<void> _join() async {
-    final asking = _brief.entry == ClanEntry.request;
     final ok = await actOnClan(
       context,
       widget.hall,
       (gateway) => gateway.join(_brief.id, widget.card),
-      done: asking
-          ? 'Pedido enviado. Se aceitarem, o clã aparece na aba.'
-          : 'Bem-vindo ao ${_brief.name}!',
     );
     if (!mounted) return;
+    if (!ok) return _load();
+    // Quem decide é a resposta: o clã pode ter passado a pedir aprovação com
+    // a página aberta.
+    final joined = widget.hall.home?.clan != null;
+    tellClan(
+      context,
+      joined
+          ? 'Bem-vindo ao ${_brief.name}!'
+          : 'Pedido enviado. Se aceitarem, o clã aparece na aba.',
+    );
     // Entrou: a aba já mostra o clã.
-    if (ok && widget.hall.home?.clan != null) {
-      Navigator.of(context).pop();
-    } else if (!ok) {
-      await _load();
-    }
+    if (joined) Navigator.of(context).pop();
   }
 
   Widget _button(String? wait) {

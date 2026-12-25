@@ -452,6 +452,33 @@ void main() {
     expect(matches, hasLength(1));
   });
 
+  testWidgets('a tela fica ligada enquanto procura', (tester) async {
+    await setScreen(tester);
+    final calls = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('pump_arena/screen'),
+      (call) async {
+        calls.add(call.arguments);
+        return null;
+      },
+    );
+    final online = _Gateway();
+    await openLobby(tester, online: online);
+    expect(calls, isEmpty);
+    await tester.tap(searchButton);
+    await advance(tester, 600);
+    expect(calls, [true]);
+    // Busca parada: o celular volta a cuidar da tela.
+    online.pending!.completeError(const DuelFailure(DuelError.offline));
+    await advance(tester, 100);
+    expect(calls, [true, false]);
+    await tester.tap(find.text('TENTAR DE NOVO'));
+    await advance(tester, 100);
+    await tapSeen(tester, find.text('CANCELAR'));
+    await advance(tester, 600);
+    expect(calls, [true, false, true, false]);
+  });
+
   group('resultado', () {
     Future<void> open(
       WidgetTester tester,
@@ -484,6 +511,23 @@ void main() {
       );
       if (settle) await tester.pumpAndSettle();
     }
+
+    testWidgets('girar o celular não refaz a contagem', (tester) async {
+      await setScreen(tester);
+      await open(
+        tester,
+        const DuelScore(mine: 27, rival: 22),
+        DuelOutcome.win,
+        change: 30,
+      );
+      expect(find.text('685'), findsOneWidget);
+      for (final name in ['deitada', 'normal']) {
+        tester.view.physicalSize = _sizes[name]!.$1 * 2;
+        await tester.pump();
+        expect(find.text('685'), findsOneWidget);
+        expect(tester.hasRunningAnimations, isFalse);
+      }
+    });
 
     for (final (outcome, change) in [
       (DuelOutcome.win, 30),

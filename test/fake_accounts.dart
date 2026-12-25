@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:pump_arena/features/account/domain/account_gateway.dart';
@@ -16,6 +17,12 @@ class FakeAccounts implements AccountGateway {
 
   /// Roda uma vez, no meio de uma gravação.
   Future<void> Function()? beforeSave;
+
+  /// A próxima gravação vale, mas a resposta se perde.
+  bool loseReply = false;
+
+  /// Se houver, a leitura espera por ele.
+  Completer<void>? gate;
 
   RemoteSave? get saved => _server._saved;
   set saved(RemoteSave? value) => _server._saved = value;
@@ -43,6 +50,7 @@ class FakeAccounts implements AccountGateway {
 
   @override
   Future<RemoteSave?> fetch() async {
+    await gate?.future;
     _check();
     return saved;
   }
@@ -58,6 +66,10 @@ class FakeAccounts implements AccountGateway {
     // Passa por texto, como na rede.
     final sent = jsonDecode(jsonEncode(data.toJson())) as Map<String, Object?>;
     saved = (revision: expected + 1, data: SaveData.fromJson(sent));
+    if (loseReply) {
+      loseReply = false;
+      throw const AccountFailure(AccountError.offline);
+    }
     return expected + 1;
   }
 

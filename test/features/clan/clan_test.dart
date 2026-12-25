@@ -1,13 +1,16 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pump_arena/features/clan/domain/clan.dart';
+import 'package:pump_arena/features/clan/domain/clan_day.dart';
 import 'package:pump_arena/features/clan/domain/clan_gateway.dart';
 import 'package:pump_arena/features/clan/domain/clan_hall.dart';
 import 'package:pump_arena/features/clan/domain/crest.dart';
 import 'package:pump_arena/features/clan/presentation/clan_words.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
+import 'package:pump_arena/features/progress/domain/workout.dart';
 
 import '../../fake_clans.dart';
 
@@ -171,6 +174,49 @@ void main() {
       expect(server.count('strike'), 2);
     });
 
+    test('a mesma quantidade no dia seguinte vai de novo', () async {
+      const reps = {Exercise.pushUp: 30};
+      var now = DateTime.utc(2027, 1, 4, 20);
+      final hall = ClanHall(server, onGold: gold.add, now: () => now);
+      addTearDown(hall.dispose);
+      await hall.strike(reps);
+      // 23:59 em Brasília: ainda é o mesmo dia.
+      now = DateTime.utc(2027, 1, 5, 2, 59);
+      await hall.strike(reps);
+      expect(server.count('strike'), 1);
+      now = DateTime.utc(2027, 1, 5, 3);
+      await hall.strike(reps);
+      expect(server.count('strike'), 2);
+    });
+
+    test('ao trocar de conta nada da anterior fica', () async {
+      await hall.refresh();
+      expect(hall.home!.clan, isNotNull);
+      hall.forget();
+      expect(hall.home, isNull);
+      expect(gold.last, 0);
+      // Sem internet, a conta nova não vê o clã da outra.
+      server.error = ClanError.offline;
+      await hall.refresh();
+      expect(hall.home, isNull);
+    });
+
+    test('resposta para a conta anterior é ignorada', () async {
+      final gate = server.gate = Completer();
+      final pending = [
+        hall.act((gateway) => gateway.join('lobos', card)),
+        hall.strike(const {Exercise.squat: 10}),
+      ];
+      await pumpEventQueue();
+      hall.forget();
+      expect(hall.busy, isFalse);
+      server.gate = null;
+      gate.complete();
+      await Future.wait(pending);
+      expect(hall.home, isNull);
+      expect(gold, [0]);
+    });
+
     test('sem clã, não manda nada ao abrir', () async {
       server.state = const ClanHome();
       await hall.open(card, const {Exercise.squat: 10});
@@ -218,6 +264,24 @@ void main() {
       expect(hall.busy, isFalse);
       expect(hall.home!.clan, isNull);
     });
+  });
+
+  test('o dia do clã é o de Brasília, qualquer que seja o fuso', () {
+    // Segunda, 22:50 e 23:10 em Manaus: 23:50 e 0:10 em Brasília.
+    final before = DateTime.utc(2027, 1, 5, 2, 50);
+    final after = DateTime.utc(2027, 1, 5, 3, 10);
+    expect(clanDay(before), DateTime.utc(2027, 1, 4));
+    expect(clanDay(after), DateTime.utc(2027, 1, 5));
+    final workouts = [
+      Workout(
+        startedAt: DateTime.utc(2027, 1, 4, 23),
+        reps: const {Exercise.pushUp: 40},
+      ),
+      Workout(startedAt: before, reps: const {Exercise.pushUp: 5}),
+      Workout(startedAt: after, reps: const {Exercise.squat: 7}),
+    ];
+    expect(clanReps(workouts, before), {Exercise.pushUp: 45});
+    expect(clanReps(workouts, after.toLocal()), {Exercise.squat: 7});
   });
 
   test('o brasão vai com as sete peças', () {

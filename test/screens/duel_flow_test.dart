@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pump_arena/core/theme/app_theme.dart';
@@ -23,6 +24,14 @@ void main() {
     tester.view.physicalSize = const ui.Size(411, 891);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final screen = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('pump_arena/screen'),
+      (call) async {
+        screen.add(call.arguments);
+        return null;
+      },
+    );
     var now = DateTime(2026, 12, 24, 12);
     final flow = DuelFlow(
       hunter: const Hunter(name: 'Luiz'),
@@ -55,6 +64,8 @@ void main() {
     await until(find.text('DUELAR DE NOVO'));
     await tester.pumpAndSettle();
     expect(find.text('Treino: não vale runas'), findsOneWidget);
+    // Da busca ao fim do duelo sem apagar; no resultado, solta.
+    expect(screen, [true, false]);
 
     // Outro duelo, sem passar pela escolha.
     await tester.tap(find.text('DUELAR DE NOVO'));
