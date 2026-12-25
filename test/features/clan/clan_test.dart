@@ -115,6 +115,23 @@ void main() {
     expect(ClanDraft.problemWith('a' * 17), contains('16'));
     expect(ClanDraft.problemWith('Lobo_1'), isNotNull);
     expect(ClanDraft.problemWith('Clã do Pé-1'), isNull);
+    expect(ClanDraft.problemWith('ÀÖØöøÿ'), isNull);
+    // Recusados aqui, para não voltarem do servidor como se fossem ofensa.
+    for (final name in [
+      'Łódź Fit',
+      'Œuvre',
+      'Тигры',
+      '５人組',
+      'Čeští',
+      'A×B÷C',
+    ]) {
+      expect(
+        ClanDraft.problemWith(name),
+        startsWith('Só letras'),
+        reason: name,
+      );
+    }
+    expect(ClanDraft.problemWith('---'), contains('3'));
     expect(ClanDraft.tidy('  Lobos   da  Noite '), 'Lobos da Noite');
   });
 

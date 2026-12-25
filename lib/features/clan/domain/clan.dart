@@ -480,7 +480,9 @@ class ClanDraft {
   static const runesMax = 2000;
   static const runesStep = 100;
 
-  static final _allowed = RegExp(r'^[\p{L}\p{N} -]+$', unicode: true);
+  /// As mesmas letras que o servidor aceita, em `clan_name`.
+  static final _allowed = RegExp(r'^[A-Za-z0-9À-ÖØ-öø-ÿ -]+$');
+  static final _onlySigns = RegExp(r'^[ -]*$');
 
   final String name;
   final String description;
@@ -495,7 +497,9 @@ class ClanDraft {
   /// O que falta no nome; nulo se está bom.
   static String? problemWith(String name) {
     final tidied = tidy(name);
-    if (tidied.length < nameMin) return 'Use pelo menos $nameMin letras';
+    if (tidied.length < nameMin || _onlySigns.hasMatch(tidied)) {
+      return 'Use pelo menos $nameMin letras';
+    }
     if (tidied.length > nameMax) return 'Use até $nameMax letras';
     if (!_allowed.hasMatch(tidied)) return 'Só letras, números, espaço e hífen';
     return null;
