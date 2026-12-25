@@ -57,45 +57,17 @@ class AccountTile extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: account,
     builder: (context, _) {
-      final text = Theme.of(context).textTheme;
       final status = accountStatus(account);
-      return Semantics(
-        button: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => unawaited(
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => AccountPage(account)),
-            ),
-          ),
-          child: SurfaceCard(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                IconTile(status.icon, color: status.color),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        account.user?.email ?? 'Entrar ou criar conta',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.labelLarge?.copyWith(fontSize: 15),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        status.text,
-                        style: text.bodyLarge?.copyWith(fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right, color: AppColors.muted),
-              ],
-            ),
-          ),
+      return LinkCard(
+        icon: status.icon,
+        color: status.color,
+        title: account.user?.email ?? 'Entrar ou criar conta',
+        oneLine: true,
+        detail: status.text,
+        onTap: () => unawaited(
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => AccountPage(account))),
         ),
       );
     },

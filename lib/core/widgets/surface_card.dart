@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'whole_words.dart';
 
 /// Cartão liso sobre o fundo escuro.
 class SurfaceCard extends StatelessWidget {
@@ -61,4 +62,69 @@ class IconTile extends StatelessWidget {
     ),
     child: Icon(icon, color: color, size: size * 0.55),
   );
+}
+
+/// Linha que abre outra tela: ícone, nome e uma frase.
+class LinkCard extends StatelessWidget {
+  const LinkCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.onTap,
+    this.color = AppColors.ice,
+    this.oneLine = false,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String detail;
+  final VoidCallback onTap;
+
+  /// Corta o nome que não cabe, como um e-mail comprido.
+  final bool oneLine;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final name = Text(
+      title,
+      maxLines: oneLine ? 1 : null,
+      overflow: oneLine ? TextOverflow.ellipsis : null,
+      style: text.labelLarge?.copyWith(fontSize: 15),
+    );
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SurfaceCard(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                IconTile(icon, color: color),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (oneLine) name else WholeWords(child: name),
+                      const SizedBox(height: 2),
+                      Text(
+                        detail,
+                        style: text.bodyLarge?.copyWith(fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: AppColors.muted),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

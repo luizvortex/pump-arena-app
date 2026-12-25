@@ -9,8 +9,8 @@ import '../../../../core/widgets/game_button.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../domain/account.dart';
-import '../../domain/account_gateway.dart';
 import '../pages/account_page.dart';
+import 'account_actions.dart';
 import 'account_tile.dart';
 
 /// A conta de quem já entrou.
@@ -23,71 +23,19 @@ class AccountPanel extends StatefulWidget {
   State<AccountPanel> createState() => _AccountPanelState();
 }
 
-class _AccountPanelState extends State<AccountPanel> {
-  bool _busy = false;
-
-  Account get _account => widget.account;
-
-  Future<bool> _ask({
-    required String title,
-    required String detail,
-    required String action,
-    bool danger = false,
-  }) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          scrollable: true,
-          title: Text(title),
-          content: Text(detail),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancelar'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: danger
-                  ? TextButton.styleFrom(foregroundColor: AppColors.danger)
-                  : null,
-              child: Text(action),
-            ),
-          ],
-        ),
-      ) ??
-      false;
-
-  Future<void> _run(Future<void> Function() action) async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      await action();
-    } on AccountFailure catch (failure) {
-      if (mounted) showMessage(context, failure.error.message);
-    }
-    if (mounted) setState(() => _busy = false);
-  }
+class _AccountPanelState extends State<AccountPanel> with AccountActions {
+  @override
+  Account get account => widget.account;
 
   Future<void> _export() async {
-    await Clipboard.setData(ClipboardData(text: await _account.export()));
+    await Clipboard.setData(ClipboardData(text: await account.export()));
     if (mounted) {
       showMessage(context, 'Dados copiados. Cole onde quiser guardar.');
     }
   }
 
-  Future<void> _signOut() async {
-    final sure = await _ask(
-      title: 'Sair da conta?',
-      detail:
-          'Seu progresso continua neste aparelho, mas deixa de ser guardado '
-          'na conta.',
-      action: 'Sair',
-    );
-    if (sure) await _run(_account.signOut);
-  }
-
   Future<void> _delete() async {
-    final sure = await _ask(
+    final sure = await ask(
       title: 'Apagar a conta?',
       detail:
           'O e-mail e tudo o que a conta guarda são apagados agora, sem volta. '
@@ -95,18 +43,18 @@ class _AccountPanelState extends State<AccountPanel> {
       action: 'Apagar conta',
       danger: true,
     );
-    if (sure) await _run(_account.delete);
+    if (sure) await run(account.delete);
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final status = accountStatus(_account);
-    final at = _account.savedAt;
+    final status = accountStatus(account);
+    final at = account.savedAt;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AccountHeading('Sua conta', _account.user?.email ?? ''),
+        AccountHeading('Sua conta', account.user?.email ?? ''),
         SurfaceCard(
           child: Row(
             children: [
@@ -120,7 +68,7 @@ class _AccountPanelState extends State<AccountPanel> {
                       status.text,
                       style: text.labelLarge?.copyWith(fontSize: 15),
                     ),
-                    if (at != null && _account.state == SyncState.saved)
+                    if (at != null && account.state == SyncState.saved)
                       Text(
                         'Às ${timeLabel(at.hour * 60 + at.minute)}',
                         style: text.bodyLarge?.copyWith(fontSize: 13),
@@ -128,15 +76,15 @@ class _AccountPanelState extends State<AccountPanel> {
                   ],
                 ),
               ),
-              if (_account.state == SyncState.waiting)
+              if (account.state == SyncState.waiting)
                 TextButton(
-                  onPressed: () => unawaited(_account.sync()),
+                  onPressed: () => unawaited(account.sync()),
                   child: const Text('Tentar'),
                 ),
             ],
           ),
         ),
-        if (_account.state == SyncState.empty) ...[
+        if (account.state == SyncState.empty) ...[
           const SizedBox(height: 16),
           SizedBox(
             height: 76,
@@ -179,11 +127,11 @@ class _AccountPanelState extends State<AccountPanel> {
               Semantics(
                 label: 'Guardar dados de saúde na conta',
                 child: Switch(
-                  value: _account.health,
+                  value: account.health,
                   activeThumbColor: AppColors.ink,
                   activeTrackColor: AppColors.ice,
                   inactiveThumbColor: AppColors.muted,
-                  onChanged: (on) => unawaited(_account.setHealth(on)),
+                  onChanged: (on) => unawaited(account.setHealth(on)),
                 ),
               ),
             ],
@@ -197,12 +145,12 @@ class _AccountPanelState extends State<AccountPanel> {
         ),
         const SizedBox(height: 10),
         OutlinedButton(
-          onPressed: _busy ? null : _signOut,
+          onPressed: busy ? null : signOut,
           child: const Text('Sair da conta'),
         ),
         const SizedBox(height: 10),
         TextButton(
-          onPressed: _busy ? null : _delete,
+          onPressed: busy ? null : _delete,
           style: TextButton.styleFrom(foregroundColor: AppColors.danger),
           child: const Text('Apagar conta'),
         ),
