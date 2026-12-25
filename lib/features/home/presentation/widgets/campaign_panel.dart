@@ -11,7 +11,7 @@ import '../../../dungeon/domain/dungeon_progress.dart';
 import '../../../dungeon/presentation/pages/dungeon_opening_page.dart';
 import '../../../dungeon/presentation/pages/dungeon_page.dart';
 import '../../../dungeon/presentation/pages/portals_page.dart';
-import '../../../dungeon/presentation/widgets/portal_frame.dart';
+import '../../../dungeon/presentation/widgets/floating_portal.dart';
 import '../../../pose/presentation/pages/position_guide_page.dart';
 import '../pages/play_page.dart';
 import 'play_parts.dart';
@@ -84,7 +84,7 @@ class _CampaignPanelState extends State<CampaignPanel> {
     final started =
         progress.cleared > 0 || progress.defeated.values.any((n) => n > 0);
     final exercise = dungeon.floors.first.exercise.singular;
-    final scene = dungeon.floors.first.scene;
+    final place = PortalPlace.values[index];
     final text = Theme.of(context).textTheme;
     final enter = !open
         ? null
@@ -102,12 +102,8 @@ class _CampaignPanelState extends State<CampaignPanel> {
             ? Duration.zero
             : const Duration(milliseconds: 300),
         child: SizedBox.expand(
-          key: ValueKey(scene),
-          child: Image.asset(
-            'assets/game/scenes/$scene',
-            fit: BoxFit.cover,
-            opacity: const AlwaysStoppedAnimation(0.7),
-          ),
+          key: ValueKey(place),
+          child: PortalBackdrop(place),
         ),
       ),
       stage: GestureDetector(
@@ -125,14 +121,7 @@ class _CampaignPanelState extends State<CampaignPanel> {
                 label: 'Portal ${dungeon.name}',
                 child: GestureDetector(
                   onTap: enter,
-                  child: FittedBox(
-                    child: PortalFrame(
-                      scene: scene,
-                      color: conquered ? AppColors.gold : AppColors.ice,
-                      open: open,
-                      seed: dungeon.rank.codeUnitAt(0),
-                    ),
-                  ),
+                  child: FloatingPortal(place, open: open),
                 ),
               ),
             ),

@@ -147,7 +147,7 @@ class PlayPage extends StatelessWidget {
         final frame = PlayFrame(
           top: top,
           // O meio cresce com a tela; o resto tem altura própria.
-          stageHeight: (area.maxHeight - 590).clamp(190, 300).toDouble(),
+          stageHeight: (area.maxHeight - 510).clamp(190, 340).toDouble(),
           minHeight: max(0, area.maxHeight),
           left: const _DailyPortalButton(),
           right: _ChestButton(progress.day(now()), onTap: onMissions),

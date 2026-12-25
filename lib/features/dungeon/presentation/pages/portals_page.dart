@@ -8,7 +8,7 @@ import '../../domain/dungeon.dart';
 import '../../domain/dungeon_progress.dart';
 import '../../../pose/presentation/pages/position_guide_page.dart';
 import '../widgets/daily_portal_card.dart';
-import '../widgets/portal_frame.dart';
+import '../widgets/floating_portal.dart';
 import 'dungeon_opening_page.dart';
 
 /// Escolha da dungeon: cada portal mostra um pouco do que há do outro lado.
@@ -80,6 +80,7 @@ class _PortalsPageState extends State<PortalsPage> {
                       const SizedBox(height: 8),
                       for (final (i, dungeon) in Dungeon.all.indexed)
                         _Portal(
+                          place: PortalPlace.values[i],
                           dungeon: dungeon,
                           progress: progress[dungeon]!,
                           mirrored: i.isOdd,
@@ -120,6 +121,7 @@ class _PortalsPageState extends State<PortalsPage> {
 
 class _Portal extends StatelessWidget {
   const _Portal({
+    required this.place,
     required this.dungeon,
     required this.progress,
     required this.mirrored,
@@ -127,6 +129,7 @@ class _Portal extends StatelessWidget {
     required this.onTap,
   });
 
+  final PortalPlace place;
   final Dungeon dungeon;
   final DungeonProgress progress;
   final bool mirrored;
@@ -157,12 +160,7 @@ class _Portal extends StatelessWidget {
           child: Row(
             textDirection: mirrored ? TextDirection.rtl : TextDirection.ltr,
             children: [
-              PortalFrame(
-                scene: dungeon.floors.first.scene,
-                color: conquered ? gold : cyan,
-                open: open,
-                seed: dungeon.rank.codeUnitAt(0),
-              ),
+              SizedBox(width: 190, child: FloatingPortal(place, open: open)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

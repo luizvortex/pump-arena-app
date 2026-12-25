@@ -86,6 +86,7 @@ flutter:
     - assets/game/avatar/outfit/
     - assets/game/enemies/
     - assets/game/market/
+    - assets/game/portals/
     - assets/game/scenes/
     - assets/game/story/
     - assets/google_fonts/

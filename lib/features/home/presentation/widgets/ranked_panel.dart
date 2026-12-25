@@ -7,6 +7,7 @@ import '../../../../core/widgets/game_button.dart';
 import '../../../../core/widgets/game_icons.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../dungeon/presentation/widgets/floating_portal.dart';
 import '../../../duel/domain/duel.dart';
 import '../../../duel/domain/duel_gateway.dart';
 import '../../../duel/presentation/widgets/mode_card.dart';
@@ -133,13 +134,18 @@ class RankedPanel extends StatelessWidget {
           ),
           _ => ('BATALHAR', 'Fôlego $left de ${Breath.max}', onDuel),
         };
+    // Só os primeiros andares já têm a sua ilha.
+    final place = PortalPlace.values.elementAtOrNull(ranked.floor - 1);
     return frame.build(
       context,
-      background: Image.asset(
-        'assets/game/story/4-torre.webp',
-        fit: BoxFit.cover,
-        alignment: const Alignment(0, -0.6),
-      ),
+      background: place == null
+          ? Image.asset(
+              'assets/game/story/4-torre.webp',
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, -0.6),
+            )
+          : PortalBackdrop(place),
+      stage: place == null ? null : Center(child: FloatingPortal(place)),
       bottom: [
         PlayTitle(
           above: 'TORRE · ${exercise.singular.toUpperCase()}',
