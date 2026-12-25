@@ -67,8 +67,27 @@ class WorkoutCubit extends Cubit<WorkoutState> {
   late final StreamSubscription<PoseFrame> _subscription;
   Future<void> _pending = Future.value();
 
-  Future<void> start() => _enqueue(() async {
-    if (isClosed) return;
+  /// Segundos sem nenhuma imagem analisada até reabrir a câmera. Mais que o
+  /// tempo de uma análise presa, que segue sozinha para a imagem seguinte.
+  static const maxSilence = 7;
+
+  Timer? _watch;
+  int _silent = 0;
+
+  /// Já reabriu desde a última imagem: na próxima falta, avisa.
+  bool _reopened = false;
+
+  /// Falso com o app em segundo plano: ali ninguém reabre a câmera.
+  bool _wanted = false;
+
+  Future<void> start() {
+    _wanted = true;
+    _reopened = false;
+    return _enqueue(_open);
+  }
+
+  Future<void> _open() async {
+    if (isClosed || !_wanted) return;
     emit(
       WorkoutState(
         exercise: state.exercise,
@@ -83,6 +102,8 @@ class WorkoutCubit extends Cubit<WorkoutState> {
       error = e.error;
     }
     if (isClosed) return;
+    // Só agora: o pedido de permissão pode demorar o quanto for.
+    if (error == null && _wanted) _watchFrames();
     emit(
       WorkoutState(
         loading: false,
@@ -92,14 +113,56 @@ class WorkoutCubit extends Cubit<WorkoutState> {
         dungeon: state.dungeon,
       ),
     );
-  });
+  }
 
-  Future<void> pause() => _enqueue(() async {
+  Future<void> pause() {
+    _wanted = false;
+    _watch?.cancel();
+    return _enqueue(_stop);
+  }
+
+  Future<void> _stop() async {
+    _watch?.cancel();
     await source.stop();
     // Na volta o celular pode estar em outro lugar: as medidas do braço e das
     // mãos não valem mais. O total fica no estado.
     _analyzer = ExerciseAnalyzer(_analyzer.exercise);
-  });
+  }
+
+  /// O sistema ou outro app pode tomar a câmera sem avisar: ela só para de
+  /// mandar imagens.
+  void _watchFrames() {
+    _watch?.cancel();
+    _silent = 0;
+    // Conta de segundo em segundo: uma travada do app vale um só.
+    _watch = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (++_silent < maxSilence) return;
+      timer.cancel();
+      unawaited(_enqueue(_recover));
+    });
+  }
+
+  Future<void> _recover() async {
+    if (isClosed || !_wanted) return;
+    final retry = !_reopened;
+    _reopened = true;
+    try {
+      await _stop();
+    } on Object catch (error) {
+      debugPrint('Câmera não fechou: $error');
+    }
+    if (retry) return _open();
+    if (isClosed || !_wanted) return;
+    emit(
+      WorkoutState(
+        loading: false,
+        error: PoseSourceError.unavailable,
+        exercise: state.exercise,
+        reps: state.reps,
+        dungeon: state.dungeon,
+      ),
+    );
+  }
 
   /// Uma operação por vez: abrir e fechar a câmera ao mesmo tempo falha.
   /// Uma falha não pode impedir as seguintes.
@@ -109,6 +172,8 @@ class WorkoutCubit extends Cubit<WorkoutState> {
       });
 
   void _onFrame(PoseFrame frame) {
+    _silent = 0;
+    _reopened = false;
     final wanted = run?.exercise ?? _analyzer.exercise;
     // Ao girar o celular, as medidas anteriores ficam em outra escala.
     final last = state.frame;
@@ -152,6 +217,8 @@ class WorkoutCubit extends Cubit<WorkoutState> {
 
   @override
   Future<void> close() async {
+    _wanted = false;
+    _watch?.cancel();
     unawaited(_subscription.cancel());
     await _enqueue(source.dispose);
     return super.close();

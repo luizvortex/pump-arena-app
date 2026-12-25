@@ -467,7 +467,9 @@ class _Panel extends StatelessWidget {
   /// Retorno sobre a amplitude das últimas repetições.
   String get _praise {
     if (state.reps.isEmpty) return '';
-    final percent = (state.reps.last.amplitude * 100).round();
+    final exact = state.reps.last.amplitude * 100;
+    // Para baixo: 39,6% não pode aparecer como 40% de 40%.
+    final percent = _missed ? exact.floor() : exact.round();
     if (_missed) {
       return 'SEM DANO  ·  $percent% de ${(_minAmplitude * 100).round()}%';
     }
