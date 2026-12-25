@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'core/theme/app_theme.dart';
@@ -228,6 +229,10 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
     title: 'Pump Arena',
     debugShowCheckedModeBanner: false,
     theme: AppTheme.darkTheme,
+    // O app só fala português, seja qual for o idioma do celular.
+    locale: const Locale('pt', 'BR'),
+    supportedLocales: const [Locale('pt', 'BR')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: AnimatedSwitcher(
       duration: const Duration(milliseconds: 500),
       child: _opening
