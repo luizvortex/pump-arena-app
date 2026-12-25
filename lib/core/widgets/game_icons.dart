@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 /// Símbolos do jogo que não existem entre os ícones prontos.
-enum GameSymbol { swords, chest, rune, portal, clan }
+enum GameSymbol { swords, chest, rune, portal, clan, island }
 
 class GameIcon extends StatelessWidget {
   const GameIcon(this.symbol, {super.key, this.size = 28, this.color});
@@ -137,6 +137,14 @@ class _SymbolPainter extends CustomPainter {
         line([(10, 6), (38, 6), (38, 30), (24, 42), (10, 30)], close: true);
         line([(18, 15), (24, 21), (30, 15)]);
         line([(18, 25), (24, 31), (30, 25)]);
+      case GameSymbol.island:
+        final light = color ?? AppColors.ice;
+        final dark = Color.lerp(light, AppColors.ink, 0.5)!;
+        // Uma torre sobre a pedra que flutua.
+        fill([(17, 20), (17, 9), (24, 2), (31, 9), (31, 20)], light);
+        fill([(22, 20), (22, 13), (26, 13), (26, 20)], AppColors.ink);
+        fill([(4, 22), (44, 22), (38, 29), (10, 29)], light);
+        fill([(12, 31), (36, 31), (30, 38), (25, 46), (18, 38)], dark);
     }
   }
 

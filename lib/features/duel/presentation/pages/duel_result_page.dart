@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import '../../../../core/widgets/surface_card.dart';
 import '../../../ranked/domain/breath.dart';
 import '../../../ranked/domain/ranked.dart';
 import '../../../ranked/presentation/mode_style.dart';
+import '../../../ranked/presentation/pages/ranked_path_page.dart';
 import '../../../ranked/presentation/widgets/breath_clock.dart';
 import '../../../ranked/presentation/widgets/prize_icon.dart';
 import '../../domain/duel.dart';
@@ -325,7 +327,7 @@ class _Rating extends StatelessWidget {
       color: duel.exercise.color,
     );
     if (stage == null) return runes;
-    return Column(
+    final prize = Column(
       children: [
         runes,
         const SizedBox(height: 10),
@@ -358,7 +360,69 @@ class _Rating extends StatelessWidget {
         ),
       ],
     );
+    // No topo não há outro andar para abrir.
+    if (stage.prize != StagePrize.floor || stage.runes == Ranked.top) {
+      return prize;
+    }
+    return _FloorOpening(
+      after: RuneChange.durationOf(context, change),
+      page: RankedPathPage(
+        ranked,
+        mode: duel.exercise,
+        from: ranked.runes - change,
+      ),
+      child: prize,
+    );
   }
+}
+
+/// Com as runas contadas, leva à torre para ver o andar se abrir. Voltar traz
+/// de novo ao resultado.
+class _FloorOpening extends StatefulWidget {
+  const _FloorOpening({
+    required this.after,
+    required this.page,
+    required this.child,
+  });
+
+  final Duration after;
+  final Widget page;
+  final Widget child;
+
+  @override
+  State<_FloorOpening> createState() => _FloorOpeningState();
+}
+
+class _FloorOpeningState extends State<_FloorOpening> {
+  // Um respiro para ler o aviso antes.
+  late final _timer = Timer(
+    widget.after + const Duration(milliseconds: 1200),
+    _show,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _timer;
+  }
+
+  void _show() {
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    unawaited(
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => widget.page)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Raios de luz na cor do resultado, atrás do título.

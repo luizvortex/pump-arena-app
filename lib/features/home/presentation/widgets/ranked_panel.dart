@@ -135,10 +135,23 @@ class RankedPanel extends StatelessWidget {
           _ => ('BATALHAR', 'Fôlego $left de ${Breath.max}', onDuel),
         };
     final place = PortalPlace.values[ranked.floor - 1];
+    void climb() => unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => RankedPathPage(ranked, mode: exercise),
+        ),
+      ),
+    );
     return frame.build(
       context,
       background: PortalBackdrop(place),
-      stage: Center(child: FloatingPortal(place)),
+      stage: Center(
+        child: Semantics(
+          button: true,
+          label: 'Ver os andares',
+          child: GestureDetector(onTap: climb, child: FloatingPortal(place)),
+        ),
+      ),
       bottom: [
         PlayTitle(
           above: 'TORRE · ${exercise.singular.toUpperCase()}',
@@ -222,15 +235,9 @@ class RankedPanel extends StatelessWidget {
             },
           ),
           right: GameTile(
-            icon: Icon(Icons.stairs_outlined, color: color, size: 30),
+            icon: GameIcon(GameSymbol.island, color: color, size: 30),
             label: 'Andares',
-            onTap: () => unawaited(
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => RankedPathPage(ranked, mode: exercise),
-                ),
-              ),
-            ),
+            onTap: climb,
           ),
         ),
         const SizedBox(height: 10),

@@ -19,6 +19,7 @@ import 'package:pump_arena/features/hunter/domain/hunter_class.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
 import 'package:pump_arena/features/ranked/domain/breath.dart';
 import 'package:pump_arena/features/ranked/domain/ranked.dart';
+import 'package:pump_arena/features/ranked/presentation/pages/ranked_path_page.dart';
 
 /// Para salvar as telas em imagem:
 /// flutter test --dart-define=SCREENSHOTS=/pasta test/screens
@@ -624,6 +625,35 @@ void main() {
       expect(find.text('DUELAR DE NOVO'), findsNothing);
       expect(find.text('TREINAR'), findsOneWidget);
       await shot(tester, 'd14-etapa');
+    });
+
+    testWidgets('andar novo: a torre aparece sozinha, uma vez', (tester) async {
+      await setScreen(tester);
+      Future<void> win() => open(
+        tester,
+        const DuelScore(mine: 27, rival: 22),
+        DuelOutcome.win,
+        change: 150,
+        stage: Ranked.stages[19],
+      );
+      await win();
+      expect(find.text('O andar 5 se abriu!'), findsOneWidget);
+      expect(find.byType(RankedPathPage), findsNothing);
+      await advance(tester, 1500);
+      expect(find.byType(RankedPathPage), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('Novo andar aberto'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('VITÓRIA'), findsOneWidget);
+      await advance(tester, 3000);
+      expect(find.byType(RankedPathPage), findsNothing);
+
+      // Quem sai antes não é puxado para a torre.
+      await tester.pumpWidget(const SizedBox());
+      await win();
+      await tester.pumpWidget(const SizedBox());
+      await advance(tester, 3000);
     });
 
     testWidgets('treino não vale runas', (tester) async {

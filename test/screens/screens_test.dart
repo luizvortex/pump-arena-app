@@ -634,8 +634,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Andares'));
     await tester.pumpAndSettle();
-    expect(find.text('Próximo prêmio: faltam 25'), findsOneWidget);
+    expect(find.text('Faltam 25'), findsOneWidget);
     await shot(tester, 'h1d-andares');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    // Tocar na ilha leva ao mesmo lugar.
+    await tester.tap(find.byType(FloatingPortal));
+    await tester.pumpAndSettle();
+    expect(find.text('Você · 655'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.text('CAMPANHA'));

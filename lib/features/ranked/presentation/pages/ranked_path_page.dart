@@ -1,126 +1,498 @@
+import 'dart:math';
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/whole_words.dart';
+import '../../../../core/widgets/game_page.dart';
+import '../../../dungeon/presentation/widgets/floating_portal.dart';
 import '../../../pose/domain/exercise.dart';
 import '../../domain/ranked.dart';
 import '../mode_style.dart';
 import '../widgets/prize_icon.dart';
 
-/// A subida inteira, de baixo para cima, com o prêmio de cada etapa. Os
-/// andares não mostram o que têm.
+/// A torre inteira: as ilhas flutuam uma sobre a outra, e uma luz sobe por
+/// elas com as runas, com os prêmios dos dois lados. Andar trancado é só uma
+/// sombra.
 class RankedPathPage extends StatefulWidget {
-  const RankedPathPage(this.ranked, {super.key, required this.mode});
+  const RankedPathPage(this.ranked, {super.key, required this.mode, this.from});
 
   final Ranked ranked;
   final Exercise mode;
+
+  /// Runas de antes da vitória que abriu o andar: mostra a abertura.
+  final int? from;
 
   @override
   State<RankedPathPage> createState() => _RankedPathPageState();
 }
 
-class _RankedPathPageState extends State<RankedPathPage> {
-  final _me = GlobalKey();
+class _RankedPathPageState extends State<RankedPathPage>
+    with SingleTickerProviderStateMixin {
+  late final _opening = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3200),
+  );
+  ScrollController? _scroll;
 
   @override
-  void initState() {
-    super.initState();
-    // Abre onde a pessoa está.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_me.currentContext case final context?) {
-        Scrollable.ensureVisible(context, alignment: 0.68);
-      }
-    });
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.from == null || MediaQuery.disableAnimationsOf(context)) {
+      _opening.value = 1;
+    } else if (_opening.isDismissed) {
+      _opening.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _opening.dispose();
+    _scroll?.dispose();
+    super.dispose();
+  }
+
+  /// Abre com o andar atual inteiro à vista, e a pessoa também.
+  ScrollController _start(_Sizes sizes, double height) {
+    final ranked = widget.ranked;
+    final base = sizes.floor(ranked.floor - 1);
+    final offset = widget.from != null
+        ? base - 110
+        : max(
+            base - 16,
+            base + sizes.below + sizes.beam * ranked.climbed - height + 170,
+          );
+    return ScrollController(
+      initialScrollOffset: offset.clamp(0, max(0, sizes.total - height)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final ranked = widget.ranked;
-    final color = widget.mode.color;
     final text = Theme.of(context).textTheme;
+    final color = widget.mode.color;
+    final sizes = _Sizes(
+      MediaQuery.textScalerOf(context).scale(13) / 13,
+      MediaQuery.paddingOf(context),
+    );
     return Scaffold(
       backgroundColor: AppColors.ink,
-      appBar: AppBar(
-        backgroundColor: AppColors.ink,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        title: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text.rich(
-            TextSpan(
-              text: 'ANDARES  ',
+      body: LayoutBuilder(
+        builder: (context, area) {
+          final scroll = _scroll ??= _start(sizes, area.maxHeight);
+          return Stack(
+            children: [
+              Positioned.fill(child: _Tower(scroll)),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: AnimatedBuilder(
+                    animation: _opening,
+                    builder: (context, _) {
+                      final now = _Moment(
+                        widget.ranked,
+                        widget.from,
+                        _opening.value,
+                      );
+                      return ListView.builder(
+                        controller: scroll,
+                        // De baixo para cima, como se sobe.
+                        reverse: true,
+                        padding: EdgeInsets.only(bottom: sizes.foot),
+                        itemCount: Ranked.floors + 1,
+                        itemBuilder: (context, i) => i == Ranked.floors
+                            ? SizedBox(
+                                height: sizes.head,
+                                child: const Align(
+                                  alignment: Alignment(0, 0.8),
+                                  child: _Top(),
+                                ),
+                              )
+                            : SizedBox(
+                                height: sizes.block,
+                                child: _Floor(
+                                  i,
+                                  now: now,
+                                  sizes: sizes,
+                                  color: color,
+                                ),
+                              ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.6, 1],
+                    colors: [AppColors.ink, AppColors.ink.withValues(alpha: 0)],
+                  ),
+                ),
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 34),
+                    child: Row(
+                      children: [
+                        const GameBack(),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text.rich(
+                              TextSpan(
+                                text: 'ANDARES  ',
+                                children: [
+                                  TextSpan(
+                                    text: widget.mode.singular.toUpperCase(),
+                                    style: TextStyle(color: color),
+                                  ),
+                                ],
+                              ),
+                              style: text.displayLarge?.copyWith(fontSize: 32),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Alturas da subida, medidas de baixo para cima. Letra maior abre espaço.
+class _Sizes {
+  _Sizes(double scale, EdgeInsets safe)
+    : title = 66 * max(1, scale),
+      beam = max(372, 2.5 * (80 + 52 * scale)),
+      foot = 24 + safe.bottom,
+      head = 200 + safe.top;
+
+  static const island = 262.0;
+
+  final double title;
+
+  /// O trecho de luz de um andar até o próximo.
+  final double beam;
+  final double foot;
+  final double head;
+
+  /// Da base do andar até onde a luz começa.
+  double get below => title + island;
+  double get block => below + beam;
+  double floor(int index) => foot + index * block;
+  double get total => floor(Ranked.floors) + head;
+}
+
+/// Quanto da subida já aconteceu. Fora da abertura, é o que vale agora.
+class _Moment {
+  _Moment(this.ranked, int? from, double t)
+    : opening = from == null ? null : ranked.floor - 1,
+      unlock = _part(t, 0.36, 0.68),
+      runes = from == null
+          ? ranked.runes.toDouble()
+          : t < 0.36
+          ? lerpDouble(from, _gate(ranked), _part(t, 0.1, 0.36))!
+          : lerpDouble(_gate(ranked), ranked.runes, _part(t, 0.74, 1))!;
+
+  final Ranked ranked;
+
+  /// O andar que está se abrindo.
+  final int? opening;
+
+  /// De trancado (0) a aberto (1).
+  final double unlock;
+  final double runes;
+
+  static int _gate(Ranked ranked) => (ranked.floor - 1) * Ranked.runesPerFloor;
+
+  static double _part(double t, double from, double to) =>
+      Curves.easeInOut.transform(((t - from) / (to - from)).clamp(0, 1));
+
+  /// Andar em que a pessoa aparece: passa para cima com a ilha já acesa.
+  int get floor => ranked.floor - 1 - (opening != null && unlock < 0.5 ? 1 : 0);
+
+  /// Quanto da luz do andar [index] está acesa, de 0 a 1.
+  double lit(int index) =>
+      (runes / Ranked.runesPerFloor - index).clamp(0.0, 1.0);
+
+  double open(int index) => index == opening
+      ? unlock
+      : ranked.best >= index * Ranked.runesPerFloor
+      ? 1
+      : 0;
+}
+
+/// A torre da história, ao fundo. Anda mais devagar que as ilhas.
+class _Tower extends StatelessWidget {
+  const _Tower(this.scroll);
+
+  final ScrollController scroll;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, area) {
+      final width = max(area.maxWidth, area.maxHeight * 1.42 * 9 / 16);
+      final height = width * 16 / 9;
+      return ClipRect(
+        child: AnimatedBuilder(
+          animation: scroll,
+          child: Image.asset(
+            'assets/game/story/4-torre.webp',
+            fit: BoxFit.fill,
+            opacity: const AlwaysStoppedAnimation(0.5),
+            excludeFromSemantics: true,
+          ),
+          builder: (context, image) {
+            final ready =
+                scroll.hasClients && scroll.position.hasContentDimensions;
+            final top = ready ? scroll.position.maxScrollExtent : 0.0;
+            final climbed = top > 0 ? (scroll.offset / top).clamp(0, 1) : 0;
+            return Stack(
               children: [
-                TextSpan(
-                  text: widget.mode.singular.toUpperCase(),
-                  style: TextStyle(color: color),
+                Positioned(
+                  left: (area.maxWidth - width) / 2,
+                  bottom: -(height - area.maxHeight) * climbed,
+                  width: width,
+                  height: height,
+                  child: image!,
                 ),
               ],
+            );
+          },
+        ),
+      );
+    },
+  );
+}
+
+const _shadows = [
+  Shadow(color: Colors.black, blurRadius: 6),
+  Shadow(color: Colors.black, blurRadius: 14),
+];
+
+/// Um andar: a ilha, o nome embaixo e a luz que sobe até o próximo.
+class _Floor extends StatelessWidget {
+  const _Floor(
+    this.index, {
+    required this.now,
+    required this.sizes,
+    required this.color,
+  });
+
+  final int index;
+  final _Moment now;
+  final _Sizes sizes;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final lit = now.lit(index);
+    const first = Ranked.stagesPerFloor;
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.bottomCenter,
+      children: [
+        // A luz nasce atrás da ilha.
+        Positioned(
+          bottom: sizes.below - 38,
+          width: 10,
+          height: sizes.beam + 30,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.raised.withValues(alpha: 0.8),
+              borderRadius: BorderRadius.circular(5),
+              border: Border.all(color: AppColors.line),
             ),
-            style: text.displayLarge?.copyWith(fontSize: 32),
           ),
         ),
-      ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/game/scenes/cripta-esqueletos.webp',
-              fit: BoxFit.cover,
-              opacity: const AlwaysStoppedAnimation(0.16),
-              excludeFromSemantics: true,
+        if (lit > 0)
+          Positioned(
+            bottom: sizes.below - 38,
+            width: 10,
+            height: 38 + (sizes.beam - 8) * lit,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color.lerp(color, Colors.white, 0.6)!, color],
+                ),
+                borderRadius: BorderRadius.circular(5),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.65),
+                    blurRadius: 16,
+                    spreadRadius: 1,
+                  ),
+                ],
+              ),
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Column(
+        // A última etapa é o próprio andar de cima.
+        for (var i = 0; i < first - 1; i++)
+          Positioned(
+            left: 0,
+            right: 0,
+            // O meio do prêmio fica na altura da etapa.
+            top: sizes.beam * (1 - (i + 1) / first) - 32,
+            child: _Prize(
+              Ranked.stages[index * first + i],
+              ranked: now.ranked,
+              color: color,
+              left: (index + i).isOdd,
+            ),
+          ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: sizes.below,
+          child: _Island(index, now: now, color: color, title: sizes.title),
+        ),
+        if (now.floor == index)
+          Positioned(
+            bottom: sizes.below + min(sizes.beam - 34, sizes.beam * lit) - 16,
+            child: _Me(now.runes.round(), color: color),
+          ),
+      ],
+    );
+  }
+}
+
+class _Island extends StatelessWidget {
+  const _Island(
+    this.index, {
+    required this.now,
+    required this.color,
+    required this.title,
+  });
+
+  final int index;
+  final _Moment now;
+  final Color color;
+  final double title;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final place = PortalPlace.values[index];
+    final open = now.open(index);
+    final here = now.floor == index;
+    final opening = now.opening == index;
+    final (status, tint) = switch (open) {
+      _ when here && opening => ('Novo andar aberto', color),
+      _ when here => ('Você está aqui', color),
+      1 => ('Conquistado', AppColors.good),
+      _ => ('Abre com ${index * Ranked.runesPerFloor} runas', AppColors.gold),
+    };
+    // Clarão no meio da abertura.
+    final flash = opening ? sin(pi * open) : 0.0;
+    final glow = open > 0 ? place.glow : color;
+    return Semantics(
+      label: 'Andar ${index + 1}. $status',
+      excludeSemantics: true,
+      child: Column(
+        children: [
+          SizedBox(
+            height: _Sizes.island,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
               children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 480),
-                        child: Column(
-                          children: [
-                            for (final (i, stage)
-                                in Ranked.stages.indexed.toList().reversed) ...[
-                              _Rung(
-                                color: color,
-                                filled: ranked.runes >= stage.runes,
-                                number: stage.runes,
-                                child: stage.prize == StagePrize.floor
-                                    ? _FloorGate(
-                                        i ~/ Ranked.stagesPerFloor + 2,
-                                        color: color,
-                                        stage: stage,
-                                        ranked: ranked,
-                                      )
-                                    : _StageCard(
-                                        stage,
-                                        color: color,
-                                        ranked: ranked,
-                                        mirrored: i.isOdd,
-                                      ),
-                              ),
-                              // Entre o último degrau alcançado e o próximo.
-                              if (ranked.runes < stage.runes &&
-                                  ranked.runes >=
-                                      stage.runes - Ranked.runesPerStage)
-                                _Me(ranked.runes, color: color, key: _me),
-                            ],
-                            _Rung(
-                              color: color,
-                              filled: true,
-                              number: 0,
-                              child: const _Start(),
-                            ),
-                          ],
-                        ),
+                Positioned.fill(
+                  top: -20,
+                  bottom: -20,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        colors: [
+                          glow.withValues(
+                            alpha: (here ? 0.5 : 0.3) + flash * 0.3,
+                          ),
+                          glow.withValues(alpha: 0),
+                        ],
                       ),
                     ),
                   ),
                 ),
+                Transform.scale(
+                  scale: 1 + flash * 0.1,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      if (open > 0)
+                        Opacity(opacity: open, child: FloatingPortal(place)),
+                      if (open < 1) ...[
+                        Opacity(
+                          opacity: 1 - open,
+                          child: ColorFiltered(
+                            colorFilter: const ColorFilter.mode(
+                              Color(0xFA060A14),
+                              BlendMode.srcATop,
+                            ),
+                            child: Image.asset(
+                              place.image,
+                              height: _Sizes.island,
+                            ),
+                          ),
+                        ),
+                        Opacity(
+                          opacity: (1 - open * 2).clamp(0, 1),
+                          child: Transform.scale(
+                            scale: 1 + open * 1.6,
+                            child: const Icon(
+                              Icons.lock_rounded,
+                              color: AppColors.gold,
+                              size: 46,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (flash > 0)
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: _BurstPainter(open, color, place.glow),
+                    ),
+                  ),
               ],
+            ),
+          ),
+          SizedBox(
+            height: title,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                children: [
+                  Text(
+                    'ANDAR ${index + 1}',
+                    style: text.displayLarge?.copyWith(
+                      fontSize: 38,
+                      height: 1,
+                      shadows: _shadows,
+                    ),
+                  ),
+                  Text(
+                    status,
+                    style: text.labelLarge?.copyWith(
+                      fontSize: 13,
+                      color: tint,
+                      shadows: _shadows,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -129,273 +501,244 @@ class _RankedPathPageState extends State<RankedPathPage> {
   }
 }
 
-/// Trecho da subida: a barra, a marca de runas e o prêmio.
-class _Rung extends StatelessWidget {
-  const _Rung({
-    required this.color,
-    required this.filled,
-    required this.number,
-    required this.child,
-  });
+/// Estilhaços do cadeado.
+class _BurstPainter extends CustomPainter {
+  const _BurstPainter(this.t, this.color, this.glow);
 
+  final double t;
   final Color color;
-  final bool filled;
-  final int number;
-  final Widget child;
+  final Color glow;
 
   @override
-  Widget build(BuildContext context) => IntrinsicHeight(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(width: 14),
-        _Rail(color: color, filled: filled),
-        SizedBox(
-          width: 60,
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                '$number',
-                style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                  fontSize: 20,
-                  color: filled ? AppColors.text : AppColors.muted,
-                ),
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 12, 20, 12),
-            child: child,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _Rail extends StatelessWidget {
-  const _Rail({required this.color, required this.filled});
-
-  final Color color;
-  final bool filled;
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < 26; i++) {
+      final at =
+          size.center(Offset.zero) +
+          Offset.fromDirection(i * 2.4, 40 + t * (120 + i % 5 * 22));
+      canvas
+        ..save()
+        ..translate(at.dx, at.dy)
+        ..rotate(pi / 4 + t * 3)
+        ..drawRect(
+          Rect.fromCircle(center: Offset.zero, radius: 5 - i % 4 / 2),
+          Paint()
+            ..color = Color.lerp(
+              Colors.white,
+              i.isEven ? color : glow,
+              0.6,
+            )!.withValues(alpha: sin(pi * t).clamp(0, 1)),
+        )
+        ..restore();
+    }
+  }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 14,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: filled ? null : AppColors.raised,
-        gradient: filled
-            ? LinearGradient(
-                colors: [Color.lerp(color, Colors.white, 0.3)!, color],
-              )
-            : null,
-      ),
-    ),
-  );
+  bool shouldRepaint(_BurstPainter old) => old.t != t;
 }
 
-/// Onde a pessoa está agora.
-class _Me extends StatelessWidget {
-  const _Me(this.runes, {super.key, required this.color});
-
-  final int runes;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => IntrinsicHeight(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(width: 14),
-        _Rail(color: color, filled: true),
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(0, 0, 20, 0),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: const BorderRadius.horizontal(
-                  right: Radius.circular(10),
-                ),
-              ),
-              child: Text(
-                'Você · $runes',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontSize: 14,
-                  color: AppColors.ink,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _StageCard extends StatelessWidget {
-  const _StageCard(
+/// O prêmio de uma etapa, preso à luz por um fio.
+class _Prize extends StatelessWidget {
+  const _Prize(
     this.stage, {
-    required this.color,
     required this.ranked,
-    required this.mirrored,
+    required this.color,
+    required this.left,
   });
 
   final Stage stage;
-  final Color color;
   final Ranked ranked;
-  final bool mirrored;
+  final Color color;
+  final bool left;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final received = ranked.received(stage);
     final next = stage == ranked.next;
-    final missing = stage.runes - ranked.runes;
-    return Opacity(
-      opacity: received ? 0.75 : 1,
+    final status = !received
+        ? 'Faltam ${stage.runes - ranked.runes}'
+        : stage.prize.kept
+        ? 'Guardado'
+        : 'Recebido';
+    final medal = Badge(
+      isLabelVisible: received,
+      backgroundColor: AppColors.good,
+      label: const Icon(Icons.check, size: 13, color: AppColors.ink),
       child: Container(
-        padding: const EdgeInsets.all(10),
+        width: 64,
+        height: 64,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AppColors.surface.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(16),
+          shape: BoxShape.circle,
+          color: AppColors.surface,
           border: Border.all(
-            color: next ? color : AppColors.line,
-            width: next ? 2 : 1,
+            color: next
+                ? AppColors.gold
+                : received
+                ? color
+                : AppColors.line,
+            width: next ? 3 : 2,
           ),
-        ),
-        child: Row(
-          textDirection: mirrored ? TextDirection.rtl : TextDirection.ltr,
-          children: [
-            Badge(
-              isLabelVisible: received,
-              backgroundColor: AppColors.good,
-              label: const Icon(Icons.check, size: 13, color: AppColors.ink),
-              child: Container(
-                width: 60,
-                height: 60,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.raised,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: PrizeIcon(stage.prize),
+          boxShadow: [
+            if (next)
+              BoxShadow(
+                color: AppColors.gold.withValues(alpha: 0.45),
+                blurRadius: 18,
               ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: mirrored
-                    ? CrossAxisAlignment.end
-                    : CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    stage.prize.label,
-                    textAlign: mirrored ? TextAlign.right : TextAlign.left,
-                    textDirection: TextDirection.ltr,
-                    style: text.labelLarge?.copyWith(fontSize: 15),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    received && stage.prize.kept
-                        ? 'Guardado: abre quando os itens chegarem'
-                        : received
-                        ? 'Recebido'
-                        : next
-                        ? 'Próximo prêmio: faltam $missing'
-                        : 'Faltam $missing',
-                    textAlign: mirrored ? TextAlign.right : TextAlign.left,
-                    textDirection: TextDirection.ltr,
-                    style: text.bodyLarge?.copyWith(
-                      fontSize: 13,
-                      height: 1.3,
-                      color: next ? color : null,
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ],
+        ),
+        child: Opacity(
+          opacity: received || next ? 1 : 0.55,
+          child: PrizeIcon(stage.prize, size: 40),
         ),
       ),
     );
-  }
-}
-
-/// A porta de um andar, ou o topo da torre.
-class _FloorGate extends StatelessWidget {
-  const _FloorGate(
-    this.floor, {
-    required this.color,
-    required this.stage,
-    required this.ranked,
-  });
-
-  final int floor;
-  final Color color;
-  final Stage stage;
-  final Ranked ranked;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final open = ranked.received(stage);
-    final color = open ? this.color : AppColors.gold;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Color.lerp(AppColors.surface, color, 0.22)!,
-            AppColors.surface,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color, width: 2),
-      ),
+    return Semantics(
+      label: '${stage.prize.label}, com ${stage.runes} runas. $status',
+      excludeSemantics: true,
       child: Row(
+        textDirection: left ? TextDirection.ltr : TextDirection.rtl,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            open ? Icons.lock_open_outlined : Icons.lock_outline,
-            color: color,
-            size: 34,
-          ),
-          const SizedBox(width: 14),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                WholeWords(
-                  child: Text(
-                    floor > Ranked.floors ? 'TOPO' : 'ANDAR $floor',
-                    style: text.displayLarge?.copyWith(fontSize: 34),
+                Positioned(
+                  top: 30.5,
+                  height: 3,
+                  left: left ? 76 : 0,
+                  right: left ? 0 : 76,
+                  child: ColoredBox(
+                    color: received
+                        ? color.withValues(alpha: 0.8)
+                        : AppColors.line,
                   ),
                 ),
-                Text(
-                  open ? 'Conquistado' : 'Chegue a ${stage.runes} runas',
-                  style: text.labelLarge?.copyWith(fontSize: 13, color: color),
+                // O nó na luz.
+                Positioned(
+                  top: 24,
+                  left: left ? null : -8,
+                  right: left ? -8 : null,
+                  width: 16,
+                  height: 16,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: received ? Colors.white : AppColors.raised,
+                      border: Border.all(
+                        color: received ? color : AppColors.muted,
+                        width: 3,
+                      ),
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: left ? Alignment.topLeft : Alignment.topRight,
+                  child: Container(
+                    width: 136,
+                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Column(
+                      children: [
+                        medal,
+                        const SizedBox(height: 4),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppColors.ink.withValues(alpha: 0.68),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  stage.prize == StagePrize.bigChest
+                                      ? 'Baú maior'
+                                      : stage.prize.label,
+                                  textAlign: TextAlign.center,
+                                  style: text.labelLarge?.copyWith(
+                                    fontSize: 13,
+                                    height: 1.25,
+                                  ),
+                                ),
+                                Text(
+                                  status,
+                                  style: text.bodyLarge?.copyWith(
+                                    fontSize: 12,
+                                    height: 1.3,
+                                    color: next ? AppColors.gold : null,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
+          const Spacer(),
         ],
       ),
     );
   }
 }
 
-class _Start extends StatelessWidget {
-  const _Start();
+/// Onde a pessoa está agora.
+class _Me extends StatelessWidget {
+  const _Me(this.runes, {required this.color});
+
+  final int runes;
+  final Color color;
 
   @override
-  Widget build(BuildContext context) => Text(
-    'ANDAR 1',
-    style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 34),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: AppColors.ink, width: 2),
+      boxShadow: [
+        BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 18),
+      ],
+    ),
+    child: Text(
+      'Você · $runes',
+      style: Theme.of(
+        context,
+      ).textTheme.labelLarge?.copyWith(fontSize: 13, color: AppColors.ink),
+    ),
   );
+}
+
+class _Top extends StatelessWidget {
+  const _Top();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'TOPO',
+          style: text.displayLarge?.copyWith(fontSize: 34, shadows: _shadows),
+        ),
+        Text(
+          '${Ranked.top} runas',
+          style: text.labelLarge?.copyWith(
+            fontSize: 13,
+            color: AppColors.gold,
+            shadows: _shadows,
+          ),
+        ),
+      ],
+    );
+  }
 }

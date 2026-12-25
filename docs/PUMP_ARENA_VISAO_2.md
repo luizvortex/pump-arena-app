@@ -1013,6 +1013,10 @@ servidor (`supabase/migrations`, `ranqueada` e `ranqueada_modos`); o app só mos
   torre são seladas: vencer acende runas, perder apaga algumas, e com 200 a porta seguinte abre.
 - Cada andar tem 200 runas, em **5 etapas** de 40 💡, cada uma com um prêmio. A quinta abre o
   próximo andar. O que há nos andares não é mostrado.
+- **Tela dos andares** ✅: no botão "Andares" ou tocando na ilha. As ilhas flutuam uma sobre a
+  outra, com a torre e a lua ao fundo, sem escada. Uma luz sobe com as runas, os prêmios ficam
+  dos dois lados, e andar trancado é só uma sombra com cadeado. Depois da vitória que abre um
+  andar, ela aparece sozinha e o cadeado se quebra.
 - **Prêmios:** 50 de ouro na etapa 1 e 100 na 4, já no saldo. Os baús das etapas 2 e 3 ficam
   guardados até existirem itens de verdade.
 - Vitória: +30. Derrota: -20, sem nunca cair de andar nem perder prêmio recebido. Empate: 0 💡.
