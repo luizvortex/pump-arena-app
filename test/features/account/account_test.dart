@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pump_arena/features/account/data/local_save.dart';
 import 'package:pump_arena/features/account/domain/account.dart';
 import 'package:pump_arena/features/account/domain/account_gateway.dart';
 import 'package:pump_arena/features/account/domain/save_data.dart';
@@ -96,6 +97,30 @@ class _Phone {
 }
 
 void main() {
+  test(
+    'treino guardado enquanto a cópia da conta entra não se perde',
+    () async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      Workout at(int day) => Workout(
+        startedAt: DateTime(2026, 12, day, 10),
+        reps: const {Exercise.pushUp: 10},
+      );
+      await ProgressStore().record(at(20));
+      final copy = await LocalSave().read(health: true);
+      await ProgressStore().record(at(21));
+
+      final entering = LocalSave().replace(copy);
+      await ProgressStore().record(at(22));
+      await entering;
+
+      final days = [
+        for (final w in (await ProgressStore().load()).workouts) w.day.day,
+      ];
+      expect(days, [20, 22]);
+    },
+  );
+
   late FakeAccounts server;
   final today = DateTime(2026, 12, 24, 10);
   DayLog slept(DayLog day) =>
@@ -375,6 +400,25 @@ void main() {
     expect((await other.hunter())!.weightKg, 91);
     expect(other.restored, [true]);
     expect(other.account.health, isTrue);
+  });
+
+  test('o dia de cada treino vai junto, mesmo em outro fuso', () async {
+    // Guardado longe daqui: lá já era dia 25.
+    final line = jsonEncode({
+      'at': DateTime(2026, 12, 24, 23, 30).millisecondsSinceEpoch,
+      'day': '2026-12-25',
+      'reps': {'pushUp': 10},
+    });
+    final old = _Phone(server);
+    await old.rename('Luiz');
+    await SharedPreferencesAsync().setStringList('treinos', [line]);
+    await old.enter();
+    final fresh = _Phone(server);
+    await fresh.enter();
+    expect(
+      (await ProgressStore().load()).workouts.single.day,
+      DateTime.utc(2026, 12, 25),
+    );
   });
 
   test('mudança de um chega ao outro sem apagar a saúde dele', () async {

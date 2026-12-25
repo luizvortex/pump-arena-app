@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../progress/data/progress_store.dart';
 import '../domain/save_data.dart';
 
 /// O que este aparelho sabe da última cópia: de quem é e qual era.
@@ -30,7 +31,8 @@ class LocalSave {
   }
 
   /// Troca o progresso do aparelho por [data].
-  Future<void> replace(SaveData data) async {
+  /// Na fila das gravações: um treino guardado agora entra depois, sobre a cópia.
+  Future<void> replace(SaveData data) => ProgressStore.alone(() async {
     // Grava antes de apagar: se o app fechar no meio, sobra e não falta.
     for (final MapEntry(:key, :value) in data.values.entries) {
       await switch (value) {
@@ -43,7 +45,7 @@ class LocalSave {
         await _prefs.remove(key);
       }
     }
-  }
+  });
 
   /// O que está em [key], se for de [user].
   Future<Map<String, Object?>?> _of(String user, String key) async {

@@ -80,11 +80,12 @@ class Progress {
     List<Workout>? workouts,
     Map<Attribute, int>? spent,
     Map<DateTime, DayLog>? days,
+    Routine? routine,
   }) => Progress(
     workouts: workouts ?? this.workouts,
     spent: spent ?? this.spent,
     days: days ?? this.days,
-    routine: routine,
+    routine: routine ?? this.routine,
     seenRank: seenRank,
     towerGold: towerGold,
     clanGold: clanGold,
@@ -123,6 +124,8 @@ class Progress {
   DayLog day(DateTime at) => days[Workout.dayOf(at)] ?? const DayLog();
   Progress withDay(DateTime at, DayLog log) =>
       _with(days: {...days, Workout.dayOf(at): log});
+
+  Progress withRoutine(Routine routine) => _with(routine: routine);
 
   Week week(DateTime at) => _weekFrom(Week.startOf(Workout.dayOf(at)));
 
@@ -198,9 +201,22 @@ class Progress {
 
   /// Cumpre a missão de treino do dia se a meta foi atingida.
   Progress checkWorkout(Hunter? hunter, DateTime at) =>
-      hunter == null || repsOn(at) < workoutGoal(hunter, at)
+      hunter == null ||
+          day(at).workoutDone ||
+          repsOn(at) < workoutGoal(hunter, at)
       ? this
       : withDay(at, day(at).copyWith(workoutDone: true));
+
+  /// Cumpre o que a meta atual já dá por feito; o que foi cumprido fica. É o
+  /// mesmo objeto se nada mudou.
+  Progress checkDay(Hunter? hunter, DateTime at) {
+    if (hunter == null) return this;
+    final log = day(at);
+    final eaten =
+        !log.isDone(Habit.protein) && log.protein >= proteinGoal(hunter);
+    return (eaten ? withDay(at, log.change(Habit.protein, 1)) : this)
+        .checkWorkout(hunter, at);
+  }
 
   /// Como estava antes de [workout].
   Progress without(Workout workout, Hunter? hunter) {
@@ -209,7 +225,7 @@ class Progress {
         if (!w.isSame(workout)) w,
     ];
     if (others.length == workouts.length) return this;
-    final at = workout.startedAt;
+    final at = workout.day;
     return _with(workouts: others)
         .withDay(at, day(at).copyWith(workoutDone: false))
         .checkWorkout(hunter, at);
@@ -336,6 +352,7 @@ class Progress {
             : !others.any((w) => w.cleared && w.portal == workout.portal));
     final result = Workout(
       startedAt: workout.startedAt,
+      day: workout.day,
       reps: workout.reps,
       cleared: workout.cleared,
       portal: workout.portal,

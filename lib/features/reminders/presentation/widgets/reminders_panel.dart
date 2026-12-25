@@ -11,33 +11,109 @@ import '../../domain/reminder_plan.dart';
 import '../../domain/reminders.dart';
 
 /// Liga e desliga os avisos do celular.
-class RemindersPanel extends StatelessWidget {
+class RemindersPanel extends StatefulWidget {
   const RemindersPanel({
     super.key,
     required this.routine,
     required this.onChanged,
+    required this.onAllowed,
     required this.onAllow,
   });
 
   final Routine routine;
-  final ValueChanged<Reminders> onChanged;
+
+  /// Recebe a mudança, para valer sobre o que estiver guardado.
+  final ValueChanged<Reminders Function(Reminders reminders)> onChanged;
+
+  /// Diz se o celular deixa avisar, sem pedir nada.
+  final Future<bool> Function() onAllowed;
 
   /// Pede a permissão do celular antes de ligar um aviso.
   final Future<bool> Function() onAllow;
 
-  Reminders get _reminders => routine.reminders;
+  @override
+  State<RemindersPanel> createState() => _RemindersPanelState();
+}
+
+class _RemindersPanelState extends State<RemindersPanel> {
+  late final AppLifecycleListener _lifecycle;
+
+  /// Falta a permissão: vale para lembretes que vieram da conta e para quem
+  /// a tirou nas configurações.
+  bool _blocked = false;
+
+  Reminders get _reminders => widget.routine.reminders;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_check()));
+    unawaited(_check());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    final allowed = await widget.onAllowed();
+    if (mounted) setState(() => _blocked = !allowed);
+  }
+
+  /// Pede a permissão; se ela não vier, diz onde resolver.
+  Future<bool> _allow() async {
+    final allowed = await widget.onAllow();
+    if (!mounted) return allowed;
+    setState(() => _blocked = !allowed);
+    if (!allowed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Libere as notificações do Pump Arena nas configurações do celular.',
+          ),
+        ),
+      );
+    }
+    return allowed;
+  }
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      if (_blocked && _reminders.any)
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: SurfaceCard(
+            border: AppColors.gold,
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Falta a permissão para avisar neste celular.',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => unawaited(_allow()),
+                    child: const Text('Permitir avisos'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       _row(
         context,
         icon: Icons.fitness_center,
         title: 'Treino',
         detail: 'Às ${timeLabel(_reminders.workoutAt)}, se faltar treinar',
         value: _reminders.workout,
-        change: (on) => _reminders.copyWith(workout: on),
+        change: (saved, on) => saved.copyWith(workout: on),
         onEdit: () => unawaited(_pickWorkout(context)),
       ),
       _row(
@@ -46,15 +122,15 @@ class RemindersPanel extends StatelessWidget {
         title: 'Água',
         detail: '10h, 14h e 17h, até completar',
         value: _reminders.water,
-        change: (on) => _reminders.copyWith(water: on),
+        change: (saved, on) => saved.copyWith(water: on),
       ),
       _row(
         context,
         icon: Habit.sleep.icon,
         title: 'Dormir',
-        detail: '$sleepAhead min antes das ${routine.bedtimeLabel}',
+        detail: '$sleepAhead min antes das ${widget.routine.bedtimeLabel}',
         value: _reminders.sleep,
-        change: (on) => _reminders.copyWith(sleep: on),
+        change: (saved, on) => saved.copyWith(sleep: on),
       ),
     ],
   );
@@ -65,7 +141,7 @@ class RemindersPanel extends StatelessWidget {
     required String title,
     required String detail,
     required bool value,
-    required Reminders Function(bool on) change,
+    required Reminders Function(Reminders saved, bool on) change,
     VoidCallback? onEdit,
   }) {
     final text = Theme.of(context).textTheme;
@@ -107,7 +183,7 @@ class RemindersPanel extends StatelessWidget {
                 trackOutlineColor: WidgetStatePropertyAll(
                   value ? AppColors.ice : AppColors.muted,
                 ),
-                onChanged: (on) => unawaited(_toggle(context, on, change)),
+                onChanged: (on) => unawaited(_toggle(on, change)),
               ),
             ),
           ],
@@ -117,22 +193,11 @@ class RemindersPanel extends StatelessWidget {
   }
 
   Future<void> _toggle(
-    BuildContext context,
     bool on,
-    Reminders Function(bool on) change,
+    Reminders Function(Reminders saved, bool on) change,
   ) async {
-    if (on && !await onAllow()) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Libere as notificações do Pump Arena nas configurações do celular.',
-          ),
-        ),
-      );
-      return;
-    }
-    onChanged(change(on));
+    if (on && !await _allow()) return;
+    widget.onChanged((saved) => change(saved, on));
   }
 
   Future<void> _pickWorkout(BuildContext context) async {
@@ -141,6 +206,7 @@ class RemindersPanel extends StatelessWidget {
       _reminders.workoutAt,
       help: 'Hora do treino',
     );
-    if (picked != null) onChanged(_reminders.copyWith(workoutAt: picked));
+    if (picked == null) return;
+    widget.onChanged((saved) => saved.copyWith(workoutAt: picked));
   }
 }

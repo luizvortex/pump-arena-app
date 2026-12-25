@@ -61,15 +61,21 @@ class _MarketPageState extends State<MarketPage> {
   }
 
   Future<void> _buy(Offer offer) async {
-    final market = widget.market;
-    if (await showOffer(context, offer, market) != true || !mounted) return;
-    _close(market.buy(offer), 'Boa escolha. ${offer.item.name} é seu!');
+    final confirmed = await showOffer(context, offer, widget.market);
+    if (confirmed != true || !mounted) return;
+    // O dia pode ter virado com a folha aberta: vale o mercado de agora.
+    final market = widget.market.buy(offer);
+    if (identical(market, widget.market)) {
+      setState(() => _reply = 'Essa oferta já saiu. Veja as de hoje!');
+      return;
+    }
+    _close(market, 'Boa escolha. ${offer.item.name} é seu!');
   }
 
   Future<void> _sell(Item item) async {
-    final market = widget.market;
     final sale = await showSale(context, item);
     if (!mounted) return;
+    final market = widget.market;
     switch (sale) {
       case null:
         return;
@@ -87,15 +93,14 @@ class _MarketPageState extends State<MarketPage> {
   }
 
   Future<void> _buyLook(Outfit look) async {
-    final market = widget.market;
     final confirmed = await showLook(
       context,
       look,
-      market,
+      widget.market,
       preview: HunterFigure(avatar: widget.avatar.copyWith(outfit: look)),
     );
     if (confirmed != true || !mounted) return;
-    _close(market.buyLook(look), '${look.label}? Caiu bem em você!');
+    _close(widget.market.buyLook(look), '${look.label}? Caiu bem em você!');
   }
 
   void _cancel(Listing listing) {

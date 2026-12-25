@@ -65,12 +65,20 @@ const _panels = [
 
 /// Abertura do app: o logo e a história, em quadros de manhwa.
 class StoryView extends StatefulWidget {
-  const StoryView({super.key, required this.onDone, this.onSignIn});
+  const StoryView({
+    super.key,
+    required this.onDone,
+    this.onSignIn,
+    this.onCancel,
+  });
 
   final VoidCallback onDone;
 
   /// Nulo quando não há conta para entrar.
   final VoidCallback? onSignIn;
+
+  /// Nulo quando não há para onde voltar.
+  final VoidCallback? onCancel;
 
   @override
   State<StoryView> createState() => _StoryViewState();
@@ -151,10 +159,12 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: _index < 0,
+    canPop: _index < 0 && widget.onCancel == null,
     onPopInvokedWithResult: (popped, _) {
       if (popped) return;
-      if (_index == 0) {
+      if (_index < 0) {
+        widget.onCancel?.call();
+      } else if (_index == 0) {
         setState(() => _index = -1);
       } else {
         _show(_index - 1);
@@ -199,6 +209,10 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
                   onPressed: onSignIn,
                   child: const Text('Já tenho conta'),
                 ),
+              ],
+              if (widget.onCancel case final onCancel?) ...[
+                const SizedBox(height: 8),
+                TextButton(onPressed: onCancel, child: const Text('Cancelar')),
               ],
             ],
           ),

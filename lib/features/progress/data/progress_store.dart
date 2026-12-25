@@ -17,6 +17,9 @@ class ProgressStore {
   static const _workoutsKey = 'treinos';
   static const _spentKey = 'pontos';
   static const _daysKey = 'dias';
+
+  /// Textos de dias que não deram para ler, só neste aparelho.
+  static const _brokenDaysKey = 'dias-ilegiveis';
   static const _routineKey = 'rotina';
   static const _rankKey = 'rank';
 
@@ -28,7 +31,13 @@ class ProgressStore {
   static final saves = ValueNotifier(0);
 
   final _prefs = SharedPreferencesAsync();
-  Future<void> _pending = Future.value();
+
+  /// A última gravação em andamento, de qualquer tela; nulo se não há.
+  static Future<void>? _pending;
+
+  /// Solta a fila: o que um teste deixou pela metade não termina mais.
+  @visibleForTesting
+  static void reset() => _pending = null;
 
   Future<Progress> load() async {
     final saved = await _prefs.getStringList(_workoutsKey) ?? const [];
@@ -70,21 +79,30 @@ class ProgressStore {
     }
   }
 
-  Future<void> _saveDays(Progress progress) => _prefs.setString(
-    _daysKey,
-    jsonEncode({
-      for (final MapEntry(:key, :value) in progress.days.entries)
-        key.toIso8601String().substring(0, 10): value.toJson(),
-    }),
-  );
+  Future<void> _saveDays(Progress progress) async {
+    final old = await _prefs.getString(_daysKey) ?? '';
+    if (old.isNotEmpty && _decode(old) is! Map<String, Object?>) {
+      await _prefs.setStringList(_brokenDaysKey, [
+        ...?await _prefs.getStringList(_brokenDaysKey),
+        old,
+      ]);
+    }
+    await _prefs.setString(
+      _daysKey,
+      jsonEncode({
+        for (final MapEntry(:key, :value) in progress.days.entries)
+          Workout.dateLabel(key): value.toJson(),
+      }),
+    );
+  }
 
   /// Guarda o treino e diz o que ele rendeu. Chamar de novo com o mesmo
   /// início atualiza o que estava guardado.
-  Future<Gain> record(Workout workout) => _enqueue(() async {
+  Future<Gain> record(Workout workout) => alone(() async {
     final saved = await load();
     final hunter = await HunterStore().load();
     final before = saved.without(workout, hunter);
-    final after = before.add(workout).checkWorkout(hunter, workout.startedAt);
+    final after = before.add(workout).checkWorkout(hunter, workout.day);
     await _prefs.setStringList(_workoutsKey, [
       for (final w in after.workouts) jsonEncode(w.toJson()),
     ]);
@@ -99,7 +117,7 @@ class ProgressStore {
 
   /// Marca ou desmarca algo no dia de [now].
   Future<Change> log(DateTime now, DayLog Function(DayLog day) update) =>
-      _enqueue(() async {
+      alone(() async {
         final before = await load();
         final after = before.withDay(now, update(before.day(now)));
         await _saveDays(after);
@@ -107,13 +125,36 @@ class ProgressStore {
         return Change(before: before, after: after, at: now);
       });
 
-  Future<void> saveRoutine(Routine routine) => _enqueue(() async {
+  Future<void> saveRoutine(Routine routine) => alone(() async {
     await _prefs.setString(_routineKey, jsonEncode(routine.toJson()));
     saves.value++;
   });
 
+  /// Muda a rotina que está guardada, e não a que a tela mostrava. Uma meta
+  /// menor pode cumprir a missão do dia de [now].
+  Future<void> changeRoutine(
+    DateTime now,
+    Routine Function(Routine routine) update,
+  ) => alone(() async {
+    final saved = await load();
+    final after = saved.withRoutine(update(saved.routine));
+    await _prefs.setString(_routineKey, jsonEncode(after.routine.toJson()));
+    final checked = after.checkDay(await HunterStore().load(), now);
+    if (!identical(checked, after)) await _saveDays(checked);
+    saves.value++;
+  });
+
+  /// O registro mudou, e as metas de [now] com ele.
+  Future<void> checkDay(DateTime now) => alone(() async {
+    final saved = await load();
+    final checked = saved.checkDay(await HunterStore().load(), now);
+    if (identical(checked, saved)) return;
+    await _saveDays(checked);
+    saves.value++;
+  });
+
   /// O rank já foi mostrado: não mostra de novo.
-  Future<void> sawRank(Rank rank) => _enqueue(() async {
+  Future<void> sawRank(Rank rank) => alone(() async {
     await _prefs.setString(_rankKey, rank.name);
     saves.value++;
   });
@@ -124,13 +165,13 @@ class ProgressStore {
   /// O total que os clãs já deram, sempre o do servidor.
   Future<void> setClanGold(int gold) => _setGold(_clanGoldKey, gold);
 
-  Future<void> _setGold(String key, int gold) => _enqueue(() async {
+  Future<void> _setGold(String key, int gold) => alone(() async {
     if ((await _prefs.getInt(key) ?? 0) == gold) return;
     await _prefs.setInt(key, gold);
     saves.value++;
   });
 
-  Future<void> spend(Map<Attribute, int> choice) => _enqueue(() async {
+  Future<void> spend(Map<Attribute, int> choice) => alone(() async {
     final after = (await load()).spend(choice);
     await _prefs.setString(
       _spentKey,
@@ -142,10 +183,18 @@ class ProgressStore {
     saves.value++;
   });
 
-  /// Uma gravação por vez, para nenhuma apagar a outra.
-  Future<T> _enqueue<T>(Future<T> Function() action) {
-    final result = _pending.then((_) => action());
-    _pending = result.then<void>((_) {}, onError: (_) {});
+  /// Uma gravação por vez, para nenhuma apagar a outra. A cópia da conta
+  /// também entra na fila.
+  static Future<T> alone<T>(Future<T> Function() action) {
+    final previous = _pending;
+    final result = previous == null ? action() : previous.then((_) => action());
+    late final Future<void> mine;
+    void done() {
+      if (identical(_pending, mine)) _pending = null;
+    }
+
+    mine = result.then<void>((_) => done(), onError: (_) => done());
+    _pending = mine;
     return result;
   }
 }

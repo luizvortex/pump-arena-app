@@ -147,11 +147,14 @@ DuelRecord _towers({int pushUp = 655, Duration wait = Duration.zero}) =>
     );
 
 class _FakeReminders implements ReminderScheduler {
-  bool allowed = true;
+  bool permission = true;
   List<PlannedReminder> plan = const [];
 
   @override
-  Future<bool> allow() async => allowed;
+  Future<bool> allowed() async => permission;
+
+  @override
+  Future<bool> allow() async => permission;
 
   @override
   Future<void> replace(List<PlannedReminder> plan) async => this.plan = plan;
@@ -755,7 +758,7 @@ void main() {
   testWidgets('missões: lembretes só ligam com a permissão', (tester) async {
     await setScreen(tester, portrait);
     await HunterStore().save(const Hunter(name: 'Luiz'));
-    final reminders = _FakeReminders()..allowed = false;
+    final reminders = _FakeReminders()..permission = false;
     await tester.pumpWidget(PumpArenaApp(reminders: reminders));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Missões'));
@@ -776,7 +779,7 @@ void main() {
     ).removeCurrentSnackBar();
     await tester.pumpAndSettle();
 
-    reminders.allowed = true;
+    reminders.permission = true;
     for (var i = 0; i < 3; i++) {
       await tester.tap(find.byType(Switch).at(i));
       await tester.pumpAndSettle();

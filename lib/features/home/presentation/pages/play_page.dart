@@ -40,6 +40,7 @@ class PlayPage extends StatelessWidget {
     this.towers,
     this.towerError,
     this.onAccount,
+    this.now = DateTime.now,
   });
 
   final Hunter hunter;
@@ -67,6 +68,7 @@ class PlayPage extends StatelessWidget {
   final DuelRecord? towers;
   final DuelError? towerError;
   final VoidCallback onTowerRetry;
+  final DateTime Function() now;
 
   void _menu(BuildContext context) => showModalBottomSheet<void>(
     context: context,
@@ -75,7 +77,7 @@ class PlayPage extends StatelessWidget {
     builder: (sheet) {
       Widget entry(IconData icon, String label, VoidCallback onTap) => ListTile(
         leading: Icon(icon, color: AppColors.ice),
-        title: Text(label, style: Theme.of(context).textTheme.labelLarge),
+        title: Text(label, style: Theme.of(sheet).textTheme.labelLarge),
         onTap: () {
           Navigator.of(sheet).pop();
           onTap();
@@ -148,7 +150,7 @@ class PlayPage extends StatelessWidget {
           stageHeight: (area.maxHeight - 590).clamp(190, 300).toDouble(),
           minHeight: max(0, area.maxHeight),
           left: const _DailyPortalButton(),
-          right: _ChestButton(progress.day(DateTime.now()), onTap: onMissions),
+          right: _ChestButton(progress.day(now()), onTap: onMissions),
         );
         return rankedMode
             ? RankedPanel(

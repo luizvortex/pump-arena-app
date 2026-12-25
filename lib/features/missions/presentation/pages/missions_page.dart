@@ -32,16 +32,20 @@ class MissionsPage extends StatefulWidget {
     required this.onRoutine,
     required this.onTrain,
     required this.onFood,
+    required this.onRemindersAllowed,
     required this.onAllowReminders,
+    this.now = DateTime.now,
   });
 
   final Hunter hunter;
   final Progress progress;
   final ValueChanged<DayLog Function(DayLog day)> onLog;
-  final ValueChanged<Routine> onRoutine;
+  final ValueChanged<Routine Function(Routine routine)> onRoutine;
   final VoidCallback onTrain;
   final VoidCallback onFood;
+  final Future<bool> Function() onRemindersAllowed;
   final Future<bool> Function() onAllowReminders;
+  final DateTime Function() now;
 
   @override
   State<MissionsPage> createState() => _MissionsPageState();
@@ -55,7 +59,7 @@ class _MissionsPageState extends State<MissionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
+    final now = widget.now();
     return TabBody(
       children: [
         TabTitle('MISSÕES', gold: _progress.gold),
@@ -179,7 +183,7 @@ class _MissionsPageState extends State<MissionsPage> {
       help: 'Hora de dormir',
     );
     if (picked == null || !mounted) return;
-    widget.onRoutine(_routine.withBedtime(picked));
+    widget.onRoutine((routine) => routine.withBedtime(picked));
   }
 
   List<Widget> _week(Week week) => [
@@ -223,7 +227,8 @@ class _MissionsPageState extends State<MissionsPage> {
               ),
               IconButton(
                 tooltip: 'Apagar $task',
-                onPressed: () => widget.onRoutine(_routine.removeTask(task)),
+                onPressed: () =>
+                    widget.onRoutine((routine) => routine.removeTask(task)),
                 icon: const Icon(Icons.delete_outline),
                 color: AppColors.muted,
               ),
@@ -236,8 +241,10 @@ class _MissionsPageState extends State<MissionsPage> {
     const SizedBox(height: 4),
     RemindersPanel(
       routine: _routine,
-      onChanged: (reminders) =>
-          widget.onRoutine(_routine.withReminders(reminders)),
+      onChanged: (change) => widget.onRoutine(
+        (routine) => routine.withReminders(change(routine.reminders)),
+      ),
+      onAllowed: widget.onRemindersAllowed,
       onAllow: widget.onAllowReminders,
     ),
   ];
@@ -245,7 +252,8 @@ class _MissionsPageState extends State<MissionsPage> {
   Widget _newTask() => OutlinedButton.icon(
     onPressed: () async {
       final name = await showNewTask(context);
-      if (name != null && mounted) widget.onRoutine(_routine.addTask(name));
+      if (name == null || !mounted) return;
+      widget.onRoutine((routine) => routine.addTask(name));
     },
     icon: const Icon(Icons.add),
     label: const Text('Nova tarefa'),

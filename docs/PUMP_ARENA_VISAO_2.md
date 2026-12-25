@@ -353,7 +353,8 @@ O bônus aparece no sorteio, na escolha paga, na aba Caçador e antes do andar q
 - **Atributos:** +1 em Vitalidade a cada 10 hábitos cumpridos; +1 em Foco a cada 10 tarefas
   ou baús do dia.
 - **Lembretes** ✅: treino na hora escolhida, água às 10h, 14h e 17h, e meia hora antes de
-  dormir. Ficam em Missões › Minhas e começam desligados; a permissão só é pedida ao ligar.
+  dormir. Ficam em Missões › Minhas e começam desligados; a permissão só é pedida ao
+  ligar ou, se ela faltar, ao tocar no aviso do painel.
   O que já foi cumprido não avisa, nem o treino em dia de descanso ou depois dos dias
   prometidos na semana. São agendados 7 dias à frente, sem servidor: quem para de abrir o
   app deixa de ser avisado. Horários aprovados 🎯.

@@ -28,6 +28,8 @@ class Reminders {
   /// Meia hora antes da hora de dormir da rotina.
   final bool sleep;
 
+  bool get any => workout || water || sleep;
+
   Reminders copyWith({
     bool? workout,
     int? workoutAt,

@@ -25,6 +25,9 @@ import '../fake_clans.dart';
 
 class _NoReminders implements ReminderScheduler {
   @override
+  Future<bool> allowed() async => true;
+
+  @override
   Future<bool> allow() async => false;
   @override
   Future<void> replace(List<PlannedReminder> plan) async {}
