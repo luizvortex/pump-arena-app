@@ -37,6 +37,38 @@ class ExerciseAnalyzer {
   /// Mínima para contar como em pé, já que o tronco avança no agachamento.
   static const minStandingInclination = 30.0;
 
+  /// Inclinação mínima da perna esticada, do quadril ao tornozelo: em pé dá
+  /// perto de 90, mesmo com o celular torto; sentado, perto de 0.
+  static const _minLegInclination = 45.0;
+
+  /// Quanto o quadril desce no agachamento, em tamanhos de perna. O mais raso
+  /// que vale desce 0,23; erguer o calcanhar tira até 0,1. Quem só mexe a perna
+  /// não desce, mas o tremor engana um pouco.
+  static const _minHipDrop = 0.12;
+
+  /// Quanto o tronco sobe no abdominal, em graus. O mais curto que vale sobe
+  /// 35; quem só puxa os joelhos não sobe.
+  static const _minTorsoRise = 30.0;
+
+  /// No abdominal a coxa aponta para cima ou fica no chão; apontando para baixo
+  /// além disso, a pessoa está em pé ou ajoelhada.
+  static const _maxThighSlope = 45.0;
+
+  /// Com os pés perto do quadril, deitado ele mede menos que o limiar de
+  /// estendido. Vale o tronco quase tão baixo quanto já esteve, em graus: assim
+  /// o celular torto não atrapalha...
+  static const _restMargin = 15.0;
+
+  /// ...perto do chão mesmo com o celular torto...
+  static const _maxRestInclination = 30.0;
+
+  /// ...e com o quadril aberto: joelhos no peito não é descanso.
+  static const _minRestHip = 90.0;
+
+  /// O ponto mais baixo do tronco sobe devagar, em graus por segundo, para uma
+  /// leitura errada não valer para sempre.
+  static const _restDrift = 2.0;
+
   /// Largura dos ombros, perto da altura deles até as mãos, para contar como
   /// de frente.
   static const _minFacingWidth = 0.3;
@@ -77,12 +109,17 @@ class ExerciseAnalyzer {
 
   final Exercise exercise;
   final RepCounter counter;
-  final List<({Duration at, double angle})> _recent = [];
+  final List<({Duration at, double angle, double effort})> _recent = [];
   final _arm = ArmReach();
   final _hands = PlantedHands();
   bool _usesLeft = true;
   Duration? _lastTracked;
   Duration? _outSince;
+
+  /// Descanso e ponto mais distante dele, na medida de [_effort]. No
+  /// agachamento o descanso é o último; no abdominal, o mais baixo.
+  double? _rest;
+  double _peak = 0;
 
   /// Vista atual: de frente, de lado ou, nulo, ainda sem saber.
   bool? _facing;
@@ -143,10 +180,18 @@ class ExerciseAnalyzer {
                     _straightBody(frame, useLeft) &&
                     _onHands(frame, useLeft)),
       Posture.lyingAtStart =>
-        torso <= maxLyingInclination || raw <= exercise.thresholds.extended,
-      Posture.standing => torso >= minStandingInclination,
+        (torso <= maxLyingInclination || raw <= exercise.thresholds.extended) &&
+            _thighUp(frame, useLeft),
+      Posture.standing =>
+        torso >= minStandingInclination && !_legsForward(frame, useLeft),
     };
-    if (!inPosition) return _lost(frame, PoseStatus.notInPosition);
+    if (!inPosition) {
+      // Com o tronco muito à frente embaixo, a descida ainda aconteceu.
+      if (exercise == Exercise.squat) {
+        _peak = max(_peak, frame.points[hip]!.y);
+      }
+      return _lost(frame, PoseStatus.notInPosition);
+    }
     _outSince = null;
 
     var handAway = false;
@@ -163,21 +208,93 @@ class ExerciseAnalyzer {
       handAway = _hands.away;
     }
 
+    final step = frame.timestamp - (_lastTracked ?? frame.timestamp);
     _lastTracked = frame.timestamp;
+    final (effort: seen, :needed) = _effort(frame, useLeft);
     _recent
       ..removeWhere((r) => frame.timestamp - r.at > _smoothing)
-      ..add((at: frame.timestamp, angle: raw));
+      ..add((at: frame.timestamp, angle: raw, effort: seen));
     final angle = _recent.fold(0.0, (sum, r) => sum + r.angle) / _recent.length;
     // Mão no rosto ou pontos em outra pessoa também "dobram" o braço.
     if (handAway) return ExerciseReading(PoseStatus.tracking, angle: angle);
 
-    final valid =
-        exercise != Exercise.pushUp || _hands.settledAt(frame.timestamp);
-    return ExerciseReading(
-      PoseStatus.tracking,
-      angle: angle,
-      rep: counter.update(angle, frame.timestamp, valid: valid),
+    if (exercise == Exercise.pushUp) {
+      return ExerciseReading(
+        PoseStatus.tracking,
+        angle: angle,
+        rep: counter.update(
+          angle,
+          frame.timestamp,
+          valid: _hands.settledAt(frame.timestamp),
+        ),
+      );
+    }
+
+    // O ângulo sozinho não diz qual parte do corpo se moveu.
+    final effort =
+        _recent.fold(0.0, (sum, r) => sum + r.effort) / _recent.length;
+    var resting = angle > exercise.thresholds.extended;
+    if (exercise == Exercise.sitUp) {
+      final low = max(effort, -_maxRestInclination);
+      final drift = _restDrift * step.inMicroseconds / 1e6;
+      final rest = _rest = min(low, (_rest ?? low) + drift);
+      resting |=
+          angle >= _minRestHip &&
+          effort <= min(rest + _restMargin, _maxRestInclination);
+    }
+    _peak = max(_peak, effort);
+    final rep = counter.update(
+      angle,
+      frame.timestamp,
+      extended: resting,
+      valid: _peak - min(_rest ?? effort, effort) >= needed,
     );
+    if (resting) {
+      _peak = effort;
+      if (exercise == Exercise.squat) _rest = effort;
+    }
+    return ExerciseReading(PoseStatus.tracking, angle: angle, rep: rep);
+  }
+
+  /// O que tem de mudar na repetição, e quanto: a inclinação do tronco no
+  /// abdominal, em graus, ou a descida do quadril no agachamento, na imagem.
+  /// Nenhum dos dois depende do ângulo medido.
+  ({double effort, double needed}) _effort(PoseFrame frame, bool left) {
+    final [shoulder, hip] = [
+      for (final p in left ? _leftTorso : _rightTorso) frame.points[p]!,
+    ];
+    if (exercise == Exercise.sitUp) {
+      return (
+        effort: _elevation(hip, shoulder, frame.aspectRatio),
+        needed: _minTorsoRise,
+      );
+    }
+    final [_, knee, ankle] = [
+      for (final p in left ? exercise.left : exercise.right) frame.points[p]!,
+    ];
+    final leg =
+        distance(hip, knee, frame.aspectRatio) +
+        distance(knee, ankle, frame.aspectRatio);
+    return (effort: hip.y, needed: leg * _minHipDrop);
+  }
+
+  /// Quanto [to] está acima de [from]: -90 a 90 graus.
+  double _elevation(Keypoint from, Keypoint to, double aspectRatio) =>
+      atan2(from.y - to.y, ((to.x - from.x) * aspectRatio).abs()) * 180 / pi;
+
+  bool _thighUp(PoseFrame frame, bool left) {
+    final [_, hip, knee] = [
+      for (final p in left ? exercise.left : exercise.right) frame.points[p]!,
+    ];
+    return _elevation(hip, knee, frame.aspectRatio) >= -_maxThighSlope;
+  }
+
+  /// Perna esticada para a frente: sentado, não em pé.
+  bool _legsForward(PoseFrame frame, bool left) {
+    final leg = left ? exercise.left : exercise.right;
+    if (_angle(frame, leg) <= exercise.thresholds.extended) return false;
+    final hip = frame.points[leg.first]!, ankle = frame.points[leg.last]!;
+    return _elevation(ankle, hip, frame.aspectRatio) < _minLegInclination;
   }
 
   ExerciseReading _lost(PoseFrame frame, PoseStatus status) {
@@ -190,6 +307,7 @@ class ExerciseAnalyzer {
         out && now - (_outSince ??= now) >= _outTolerance) {
       counter.interrupt();
       _recent.clear();
+      _rest = null;
       _arm.reset();
       _hands.reset();
       _facing = null;

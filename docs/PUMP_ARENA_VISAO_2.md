@@ -547,6 +547,15 @@ tudo.
 - **Conferida com dois vídeos reais**, um de cada ângulo: 7 de 7 nos dois. Falta conferir no
   celular, com mais pessoas e lugares. Ainda pode enganar quem deita e ergue só o peito.
 
+### Como o agachamento e o abdominal são contados ✅
+
+- **Agachamento:** o quadril precisa descer. Mexer as pernas sentado ou erguer só o joelho não vale.
+- **Abdominal:** o tronco precisa subir. Vale com os pés perto do quadril; puxar os joelhos
+  deitado ou dobrar o corpo em pé não vale.
+- **Conferidos só com corpos simulados.** Falta conferir no celular, com pessoas de verdade.
+- **Câmera que para no meio:** após 7 segundos sem imagem o app a reabre uma vez; se ela faltar
+  de novo, avisa. A contagem fica guardada.
+
 ## 5.2 Dungeon evolui junto 💡
 
 Equipamento melhor não pode significar **menos exercício**. Cada rank tem uma versão da
@@ -616,6 +625,7 @@ diferente. Reaproveita a arte pronta e fecha à meia-noite.
 - **Vale para todo mundo desde o primeiro dia**, sem precisar conquistar uma dungeon. Também
   conta para os andares da semana e para a missão inicial de vencer um andar.
 - Sair no meio guarda o progresso até a meia-noite. Fechado, ele não abre de novo.
+  Quem já está lutando na virada termina, e vale para o portal de ontem.
 - A tela mostra a regra, o exercício e quantos são, mas não quais inimigos.
 - A data é a do celular: mudar o relógio abre outro portal. Só a conta resolve (seção 8).
 

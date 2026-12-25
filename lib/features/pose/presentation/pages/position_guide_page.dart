@@ -13,6 +13,7 @@ import '../../../hunter/data/hunter_store.dart';
 import '../../../hunter/domain/hunter_class.dart';
 import '../../../progress/data/progress_store.dart';
 import '../../../progress/domain/attribute_effect.dart';
+import '../../../progress/domain/workout.dart';
 import '../../../hunter/presentation/widgets/class_emblem.dart';
 import '../../../ranked/presentation/mode_style.dart';
 import '../../data/camera_pose_source.dart';
@@ -30,6 +31,7 @@ class PositionGuidePage extends StatefulWidget {
     this.startAt = 0,
     this.onDefeated,
     this.demo = false,
+    this.clock,
   });
 
   /// Nulo no treino livre.
@@ -40,6 +42,9 @@ class PositionGuidePage extends StatefulWidget {
   final int startAt;
   final ValueChanged<int>? onDefeated;
   final bool demo;
+
+  /// Só para testes: que horas são.
+  final DateTime Function()? clock;
 
   @override
   State<PositionGuidePage> createState() => _PositionGuidePageState();
@@ -77,6 +82,12 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
 
   void _start() {
     final PositionGuidePage(:dungeon, :floorIndex, :startAt) = widget;
+    final day = dungeon?.day;
+    if (day != null && day != Workout.dayOf((widget.clock ?? DateTime.now)())) {
+      // O portal fechou à meia-noite: a tela anterior mostra o de hoje.
+      Navigator.of(context).pop();
+      return;
+    }
     final run = dungeon == null
         ? null
         : DungeonRun(

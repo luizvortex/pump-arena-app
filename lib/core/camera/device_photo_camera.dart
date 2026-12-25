@@ -34,10 +34,18 @@ abstract class DevicePhotoCamera<T> implements PhotoCamera<T> {
       await camera.initialize();
       if (_disposed) return await camera.dispose();
       _camera = camera;
-    } on CameraException catch (e) {
-      await camera?.dispose();
+    } on CameraFailure {
+      rethrow;
+    } on Object catch (e) {
+      // Listar as câmeras também falha, e não com CameraException.
+      debugPrint('Câmera não abriu: $e');
+      try {
+        await camera?.dispose();
+      } on Object catch (e) {
+        debugPrint('Câmera não fechou: $e');
+      }
       throw CameraFailure(
-        e.code.startsWith('CameraAccess')
+        e is CameraException && e.code.startsWith('CameraAccess')
             ? CameraError.permissionDenied
             : CameraError.unavailable,
       );

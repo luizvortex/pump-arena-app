@@ -27,6 +27,13 @@ class CameraPoseSource implements PoseSource {
   /// Sem resposta do ML Kit por este tempo, segue para a próxima imagem.
   static const _timeout = Duration(seconds: 5);
 
+  /// Uma câmera presa pelo sistema pode nunca responder ao abrir ou fechar.
+  static const _openTimeout = Duration(seconds: 10);
+  static const _closeTimeout = Duration(seconds: 3);
+
+  /// A câmera já abriu uma vez: não há mais pedido de permissão a esperar.
+  bool _allowed = false;
+
   static bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
 
   static const _screen = MethodChannel('pump_arena/screen');
@@ -59,7 +66,9 @@ class CameraPoseSource implements PoseSource {
             ? ImageFormatGroup.nv21
             : ImageFormatGroup.bgra8888,
       );
-      await camera.initialize();
+      final opening = camera.initialize();
+      await (_allowed ? opening.timeout(_openTimeout) : opening);
+      _allowed = true;
       await _describe(camera, cameras);
       final opened = camera;
       final detector = _detector = PoseDetector(options: PoseDetectorOptions());
@@ -315,7 +324,7 @@ class CameraPoseSource implements PoseSource {
     _queue = null;
     _detector = null;
     try {
-      await camera?.dispose();
+      await camera?.dispose().timeout(_closeTimeout);
     } on Object catch (e) {
       debugPrint('Câmera não fechou: $e');
     }
