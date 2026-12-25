@@ -38,6 +38,9 @@ class _FoodScanPageState extends State<FoodScanPage> {
       if (mounted) setState(() => _ready = true);
     } on CameraFailure catch (e) {
       if (mounted) setState(() => _error = e.error);
+    } on Object catch (error) {
+      debugPrint('Câmera da comida não abriu: $error');
+      if (mounted) setState(() => _error = CameraError.unavailable);
     }
   }
 

@@ -53,10 +53,25 @@ class _ClassDrawState extends State<ClassDraw> with TickerProviderStateMixin {
   HunterClass? _previous;
 
   @override
+  void initState() {
+    super.initState();
+    // A pessoa voltou antes de a roda parar: ela gira de novo.
+    if (widget.result != null && !widget.revealed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _roll();
+      });
+    }
+  }
+
+  @override
   void didUpdateWidget(ClassDraw old) {
     super.didUpdateWidget(old);
     if (widget.result == null || widget.result == old.result) return;
     _previous = old.result;
+    _roll();
+  }
+
+  void _roll() {
     _reveal.value = 0;
     _spin.value = 0;
     if (MediaQuery.disableAnimationsOf(context)) {
