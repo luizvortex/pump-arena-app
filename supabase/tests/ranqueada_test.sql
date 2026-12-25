@@ -15,6 +15,7 @@ alter default privileges in schema public grant execute on functions to anon, au
 \ir ../migrations/20261224150000_duelos.sql
 \ir ../migrations/20261224210000_ranqueada.sql
 \ir ../migrations/20261224230000_ranqueada_modos.sql
+\ir ../migrations/20261225130000_correcoes.sql
 
 create schema teste;
 grant usage on schema teste to authenticated;

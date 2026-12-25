@@ -18,6 +18,7 @@ alter default privileges in schema public grant execute on functions to anon, au
 \ir ../migrations/20261224210000_ranqueada.sql
 \ir ../migrations/20261224230000_ranqueada_modos.sql
 \ir ../migrations/20261225120000_cla.sql
+\ir ../migrations/20261225130000_correcoes.sql
 
 -- Ajudantes. As funções *_at são chamadas direto, com a hora escolhida.
 create schema teste;
@@ -150,12 +151,14 @@ select teste.limpa();
 do $$ declare n text; begin
   foreach n in array array['ab', 'a', '', '   ', '---', 'Nome Muito Comprido', 'Lobo_1', 'Lobos!', 'Лобос', 'Oi <b>',
     'puta', 'P.U.T.A', 'p u t a', 'pu7a', 'PÚTA', 'Os Putos', 'puuuta', 'c u', 'Porra', 'p0rr4', 'Buceta Azul',
-    'xcaralhox', 'Nazistas', 'H1tler', 'Merdas', 'f d p', 'filho-da-puta', 'Cuzão', 'Viados', 'Fodase', 'pica grossa'] loop
+    'xcaralhox', 'Nazistas', 'H1tler', 'Merdas', 'f d p', 'filho-da-puta', 'Cuzão', 'Viados', 'Fodase', 'pica grossa',
+    'Boceta', 'B0cetas', 'Puta1', '2puta', 'Porra2', 'p0rr41', 'put4s 99', 'Nazismo', 'Viadão', 'Viado5', 'Fudido'] loop
     perform teste.recusa(format('select teste.funda(1, %L)', n), 'name');
   end loop;
   foreach n in array array['Disputa', 'Computador', 'Reputação', 'Deputados', 'Culto Sagrado', 'Escudo Azul',
     'Corporação', 'Custo Zero', 'Pica-Pau', 'Análise', 'Cumbuca', 'Níger', 'Lobos 300', 'Ação-Ímpar', 'Clã 1 2 3',
-    'Picareta'] loop
+    'Picareta', 'Viaduto 9', 'Nazaré', 'Bocejo', 'Disputa1', 'Computador2', 'Escudo10', 'Cubo 3', 'C4 U2',
+    'Pica-Pau 2', 'Deputado5', 'Cuiabá 65', 'Porto 10'] loop
     assert public.clan_name(n) = n, 'falso positivo: ' || n;
   end loop;
   assert public.clan_plain('ÀÁÂÃÄÅÈÉÊËÌÍÎÏÒÓÔÕÖÙÚÛÜÇÑÝàáâãäåèéêëìíîïòóôõöùúûüçñýÿ')
@@ -578,6 +581,27 @@ do $$ declare a uuid; r jsonb; p uuid; q uuid; begin
   perform public.clan_leave_at(teste.id(1), teste.h('8 hours'));
   perform teste.entra(1, (select id from public.clans where name = 'Outro'), teste.h('9 hours'));
   perform teste.recusa('select public.clan_ask_at(teste.id(1), 1, teste.h(''10 hours''))', 'limit');
+end $$;
+
+\echo doar o último fôlego sai da fila de duelos
+do $$ declare a uuid; p uuid; begin
+  perform teste.limpa(); a := teste.funda(1, t => now());
+  perform teste.entra(2, a, now());
+  insert into public.ranked_breath values (teste.id(1), now() + interval '44 minutes'), (teste.id(2), now() + interval '75 minutes');
+  perform public.clan_ask_at(teste.id(2), 2);
+  select id into p from public.clan_asks;
+  perform teste.sou(1);
+  perform public.duel_find('squat', '{}');
+  perform public.clan_give(p);
+  assert exists (select from public.duel_queue where user_id = teste.id(1)), 'ainda tem fôlego: não perde a vez';
+  delete from public.clan_gifts;
+  perform public.clan_give(p);
+  assert not exists (select from public.duel_queue where user_id = teste.id(1)), 'saiu da fila';
+  -- É este aviso que o app mostra a quem procurava.
+  perform teste.recusa('select public.duel_find(''squat'', ''{}'')', 'PA001');
+  perform teste.sou(3);
+  assert public.duel_find('squat', '{}')->'duel' = 'null', 'ninguém duela sem fôlego';
+  perform public.duel_leave();
 end $$;
 
 \echo mural, aparência e denúncia

@@ -3,8 +3,13 @@
 -- Não há tarefa agendada: o que vence é resolvido na próxima chamada.
 --
 -- Travas, sempre nesta ordem, para duas chamadas não travarem uma à outra:
---   1. a linha do clã; 2. as linhas de clan_people, por user_id;
---   3. as de ranked_breath, por user_id.
+--   1. a da fila (pg_advisory_xact_lock); 2. as linhas de duels, por id;
+--   3. as de duel_profiles e depois as de ranked, por user_id;
+--   4. a linha do clã; 5. as de clan_people, por user_id;
+--   6. as de ranked_breath, por user_id.
+-- Ninguém usa todas: os duelos vão de 1 a 3 e à 6; o clã, de 4 a 6; só
+-- delete_account junta os dois. Linhas de duel_queue: com a trava 1 na mão, ou
+-- sem esperar (skip locked).
 -- Quem muda gente, cargo, pedido de fôlego, mural ou Fenda segura o clã. Quem
 -- muda ouro, espera ou pedido de entrada de alguém segura a pessoa.
 
@@ -287,22 +292,30 @@ declare
     bosta,foda,fode,foder,fodase,fodido,fodida,pica,piroca,boquete,xoxota,
     xereca,siririca,viado,viadinho,bicha,bichona,boiola,traveco,sapatao,vadia,
     vagabunda,vagabundo,corno,otario,retardado,retardada,mongoloide,penis,
-    porno,porn,nazi,fdp,vsf,vtnc,pqp,bitch,cunt,whore,slut,pussy}';
+    porno,porn,nazi,fdp,vsf,vtnc,pqp,bitch,cunt,whore,slut,pussy,putinha,
+    fuder,fudido,fudida,viadao,viadagem}';
   -- Em qualquer lugar: não aparecem dentro de palavra comum.
-  inside text[] := '{bucet,caralh,punhet,arrombad,estupr,pedofil,nazist,
-    hitler,filhodaput,filhadaput,putaquepari,fuck,nigger,nigga,faggot}';
+  inside text[] := '{bucet,bocet,caralh,punhet,arrombad,estupr,pedofil,nazist,
+    nazism,hitler,filhodaput,filhadaput,putaquepari,fuck,nigger,nigga,faggot}';
   -- Expressões comuns que têm uma palavra da primeira lista.
   fine text := '\mpica pau';
+  raw text := public.clan_plain(translate(said, '@$', 'as'));
   word text;
 begin
-  -- Números e sinais usados como letra: "p0rr4".
-  said := public.clan_plain(translate(said, '013457@$', 'oieastas'));
+  raw := regexp_replace(raw, fine, ' ', 'g');
+  -- Números usados como letra: "p0rr4".
+  said := translate(raw, '013457', 'oieast');
   -- Letras soltas viram palavra: "p.u.t.a".
   said := regexp_replace(said, '\m([a-z]) (?=[a-z]\M)', '\1', 'g');
   said := regexp_replace(said, fine, ' ', 'g');
-  -- Cada letra pode vir repetida: "puuuta".
   foreach word in array whole loop
-    if said ~ ('\m' || regexp_replace(word, '(.)', '\1+', 'g') || 's*\M') then
+    -- Cada letra pode vir repetida ou como número, e a palavra pode ter números
+    -- em volta: "puuuta", "puta1", "p0rr477".
+    word := regexp_replace(word, '(.)', '[\1]+', 'g');
+    word := replace(replace(replace(word, 'o', 'o0'), 'i', 'i1'), 'e', 'e3');
+    word := replace(replace(replace(word, 'a', 'a4'), 's', 's5'), 't', 't7');
+    word := '\m[0-9]*' || word || 's*[0-9]*\M';
+    if said ~ word or raw ~ word then
       return false;
     end if;
   end loop;
@@ -588,8 +601,9 @@ $$;
 create trigger clan_gone after delete on public.clan_members
   for each row execute function public.clan_gone();
 
--- A mesma de antes, segurando primeiro os clãs em que a pessoa aparece: sem
--- isso, poderia travar com um golpe dado no mesmo instante.
+-- A mesma de antes, segurando primeiro, na ordem do topo do arquivo, a fila, os
+-- duelos abertos e os clãs em que a pessoa aparece: sem isso, poderia travar com
+-- o rival fechando o duelo ou com um golpe dado no mesmo instante.
 create or replace function public.delete_account()
 returns void
 language plpgsql
@@ -600,6 +614,10 @@ begin
   if auth.uid() is null then
     raise exception 'sem conta' using errcode = '42501';
   end if;
+  perform pg_advisory_xact_lock(hashtextextended('pump_arena.duel_queue', 0));
+  perform 1 from public.duels d
+  where auth.uid() in (d.player_a, d.player_b) and d.settled_at is null
+  order by d.id for update;
   perform 1 from public.clans c where c.id in (
     select m.clan_id from public.clan_members m where m.user_id = auth.uid()
     union
@@ -1205,6 +1223,14 @@ begin
     then greatest(b.full_at, t) + interval '15 minutes'
     else b.full_at - interval '15 minutes' end
   where b.user_id in (who, friend);
+  -- Doou o último: sai da fila de duelos, e a próxima procura avisa que falta
+  -- fôlego. Se a linha está presa, ranked_debt resolve.
+  if (public.ranked_breath_state(who, t) ->> 'left')::integer < 1 then
+    delete from public.duel_queue q where q.user_id in (
+      select x.user_id from public.duel_queue x where x.user_id = who
+      for update skip locked
+    );
+  end if;
 
   insert into public.clan_gifts (ask_id, user_id) values (a.id, who);
   update public.clan_asks x set got = x.got + 1 where x.id = a.id;
@@ -1351,13 +1377,18 @@ returns jsonb
 language plpgsql
 set search_path = ''
 as $$
+declare
+  answer jsonb;
 begin
   card := public.duel_card(card);
   perform public.clan_hold(who);
-  perform public.clan_person(who);
   update public.clan_members m set card = $2 where m.user_id = who;
+  answer := public.clan_home_at(who, t);
+  -- A pessoa por último: depois dela não se pode mais segurar um clã. A
+  -- resposta não mostra a aparência dos próprios pedidos.
+  perform public.clan_person(who);
   update public.clan_requests r set card = $2 where r.user_id = who;
-  return public.clan_home_at(who, t);
+  return answer;
 end;
 $$;
 
