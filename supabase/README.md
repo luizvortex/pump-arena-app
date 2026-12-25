@@ -6,8 +6,7 @@ projeto. Sem isso, o app segue funcionando só no aparelho.
 1. Aplicar `migrations/` no projeto, em ordem: `conta` guarda o progresso, `duelos` faz o
    duelo ao vivo; `ranqueada` e `ranqueada_modos` cuidam de runas, fôlego e prêmios; `cla`,
    dos clãs; `correcoes`, de acertos nos duelos. Os testes das regras são os de `tests/`,
-   sempre em um Postgres vazio. As quatro primeiras já estão no projeto `pump-arena`
-   (São Paulo); faltam a `cla` e a `correcoes`.
+   sempre em um Postgres vazio. As seis já estão no projeto `pump-arena` (São Paulo).
 2. Em Authentication, no modelo dos e-mails "Magic Link" e "Confirm signup", mostrar o
    código com `{{ .Token }}`; o app não usa o link. O código tem 6 números.
 3. Configurar um envio de e-mail próprio (SMTP): o do Supabase é só para testes.
