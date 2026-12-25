@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/whole_words.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../progress/domain/progress.dart';
 import '../../data/daily_portal_store.dart';
@@ -170,20 +171,24 @@ class DailyPortalCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'PORTAL DO DIA',
-                      style: text.labelLarge?.copyWith(
-                        fontSize: 13,
-                        letterSpacing: 2,
-                        color: color,
+                    WholeWords(
+                      child: Text(
+                        'PORTAL DO DIA',
+                        style: text.labelLarge?.copyWith(
+                          fontSize: 13,
+                          letterSpacing: 2,
+                          color: color,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      done ? 'FECHADO' : portal.rule.title.toUpperCase(),
-                      style: text.displayLarge?.copyWith(
-                        fontSize: 26,
-                        height: 1.15,
+                    WholeWords(
+                      child: Text(
+                        done ? 'FECHADO' : portal.rule.title.toUpperCase(),
+                        style: text.displayLarge?.copyWith(
+                          fontSize: 26,
+                          height: 1.15,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 6),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/pick_time.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../missions/domain/habit.dart';
 import '../../../missions/domain/routine.dart';
 import '../../domain/reminder_plan.dart';
@@ -157,7 +158,12 @@ class _RemindersPanelState extends State<RemindersPanel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: text.labelLarge?.copyWith(fontSize: 15)),
+                  WholeWords(
+                    child: Text(
+                      title,
+                      style: text.labelLarge?.copyWith(fontSize: 15),
+                    ),
+                  ),
                   const SizedBox(height: 2),
                   Text(
                     detail,

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_icons.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../../core/widgets/whole_words.dart';
 
 /// As runas depois do duelo. Na vitória, mini runas saem do placar e voam até
 /// o número, que sobe uma a uma; na derrota, elas se soltam dele e apagam.
@@ -82,12 +83,14 @@ class RuneChange extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(label, style: text.labelLarge),
-                        Text(
-                          detail,
-                          style: text.bodyLarge?.copyWith(
-                            fontSize: 13,
-                            height: 1.3,
+                        WholeWords(child: Text(label, style: text.labelLarge)),
+                        WholeWords(
+                          child: Text(
+                            detail,
+                            style: text.bodyLarge?.copyWith(
+                              fontSize: 13,
+                              height: 1.3,
+                            ),
                           ),
                         ),
                       ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../hunter/domain/hunter_class.dart';
 import '../../../hunter/presentation/widgets/class_emblem.dart';
 
@@ -111,9 +112,11 @@ class _ClassChoiceState extends State<_ClassChoice> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        owned ? 'Sua classe atual' : c.bonus,
-                        style: text.bodyLarge?.copyWith(fontSize: 14),
+                      WholeWords(
+                        child: Text(
+                          owned ? 'Sua classe atual' : c.bonus,
+                          style: text.bodyLarge?.copyWith(fontSize: 14),
+                        ),
                       ),
                     ],
                   ),

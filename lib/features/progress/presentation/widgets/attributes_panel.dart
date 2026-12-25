@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../hunter/domain/hunter_class.dart';
 import '../../domain/attribute.dart';
 import '../../domain/attribute_effect.dart';
@@ -71,11 +72,13 @@ class _AttributesPanelState extends State<AttributesPanel> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            attribute.label,
-                            style: text.bodyLarge?.copyWith(
-                              fontSize: 15,
-                              height: 1.3,
+                          child: WholeWords(
+                            child: Text(
+                              attribute.label,
+                              style: text.bodyLarge?.copyWith(
+                                fontSize: 15,
+                                height: 1.3,
+                              ),
                             ),
                           ),
                         ),

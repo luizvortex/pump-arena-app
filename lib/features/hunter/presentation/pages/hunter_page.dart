@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../account/domain/account.dart';
 import '../../../account/presentation/widgets/account_tile.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
@@ -112,9 +113,11 @@ class _HunterPageState extends State<HunterPage> {
                   ),
                   child: Column(
                     children: [
-                      Text(
-                        value,
-                        style: text.displayLarge?.copyWith(fontSize: 32),
+                      WholeWords(
+                        child: Text(
+                          value,
+                          style: text.displayLarge?.copyWith(fontSize: 32),
+                        ),
                       ),
                       FittedBox(
                         fit: BoxFit.scaleDown,

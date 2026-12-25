@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../../items/domain/item.dart';
 import '../../../items/presentation/widgets/item_icon.dart';
@@ -186,11 +187,14 @@ class ShopCard extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(9, 6, 9, 8),
-                child: Text(
-                  name,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelLarge?.copyWith(fontSize: 13, height: 1.25),
+                child: WholeWords(
+                  child: Text(
+                    name,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontSize: 13,
+                      height: 1.25,
+                    ),
+                  ),
                 ),
               ),
             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../hunter/domain/avatar.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../../items/domain/item.dart';
@@ -207,9 +208,11 @@ class _Line extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              label,
-              style: text.bodyLarge?.copyWith(fontSize: 14, height: 1.3),
+            child: WholeWords(
+              child: Text(
+                label,
+                style: text.bodyLarge?.copyWith(fontSize: 14, height: 1.3),
+              ),
             ),
           ),
           const SizedBox(width: 12),

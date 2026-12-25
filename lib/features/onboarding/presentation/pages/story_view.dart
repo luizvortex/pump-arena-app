@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -322,47 +323,57 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
           curve: Curves.easeOutCubic,
         ).transform(_scene.value);
         return LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: IntrinsicHeight(
-                child: Column(
-                  children: [
-                    if (panel.sound case final sound?)
-                      Expanded(
-                        child: Align(
-                          alignment: panel.soundAt,
-                          child: _Sound(sound, part(0.12, 0.22)),
+          builder: (context, constraints) {
+            final margin = max(0.0, constraints.maxWidth - _Caption.maxWidth);
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    children: [
+                      if (panel.sound case final sound?) ...[
+                        Expanded(
+                          child: Align(
+                            alignment: panel.soundAt,
+                            child: _Sound(sound, part(0.12, 0.22)),
+                          ),
                         ),
-                      )
-                    else
-                      const Spacer(),
-                    const SizedBox(height: 16),
-                    for (final (i, line) in panel.lines.indexed)
-                      Align(
-                        alignment: i.isEven
-                            ? Alignment.centerLeft
-                            : Alignment.centerRight,
-                        child: _Caption(
-                          line,
-                          part(0.2 + 0.4 * i, 0.34 + 0.4 * i),
+                        const SizedBox(height: 16),
+                      ] else
+                        const Spacer(),
+                      // A margem, e não um limite na fala, diz ao
+                      // IntrinsicHeight em que largura o texto quebra.
+                      for (final (i, line) in panel.lines.indexed)
+                        Padding(
+                          padding: i.isEven
+                              ? EdgeInsets.only(right: margin)
+                              : EdgeInsets.only(left: margin),
+                          child: Align(
+                            alignment: i.isEven
+                                ? Alignment.centerLeft
+                                : Alignment.centerRight,
+                            child: _Caption(
+                              line,
+                              part(0.2 + 0.4 * i, 0.34 + 0.4 * i),
+                            ),
+                          ),
                         ),
-                      ),
-                    if (last)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 14),
-                        child: HoldSeal(
-                          hold: _hold,
-                          ringKey: _sealKey,
-                          label: 'Segure para entrar',
-                          onAccepted: widget.onDone,
+                      if (last)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 14),
+                          child: HoldSeal(
+                            hold: _hold,
+                            ringKey: _sealKey,
+                            label: 'Segure para entrar',
+                            onAccepted: widget.onDone,
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         );
       },
     );
@@ -372,6 +383,8 @@ class _StoryViewState extends State<StoryView> with TickerProviderStateMixin {
 /// Caixa de narração: papel branco, tinta preta.
 class _Caption extends StatelessWidget {
   const _Caption(this.text, this.shown);
+
+  static const maxWidth = 330.0;
 
   final String text;
   final double shown;
@@ -383,7 +396,6 @@ class _Caption extends StatelessWidget {
       offset: Offset(0, 14 * (1 - shown)),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        constraints: const BoxConstraints(maxWidth: 330),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: Colors.white,

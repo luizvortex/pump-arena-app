@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_button.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../duel/presentation/widgets/hex_avatar.dart';
 import '../../domain/clan.dart';
 import '../../domain/clan_hall.dart';
@@ -250,6 +251,16 @@ class _AskRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final open = !ask.mine && !ask.given && ask.got < ask.want;
     final can = open && me.giftsLeft > 0 && !hall.busy;
+    // Com letra bem grande, ao lado não sobra largura para o nome.
+    final below = MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    final status = ClanClock(
+      ask.endsAt,
+      builder: (context, left) => ClanFact.icon(
+        ask.given ? Icons.check : Icons.schedule,
+        label: ask.given ? 'Você doou' : left ?? 'Encerrado',
+        color: ask.given ? AppColors.jade : AppColors.muted,
+      ),
+    );
     return ClanPanel(
       color: AppColors.jade,
       padding: const EdgeInsets.fromLTRB(8, 8, 10, 8),
@@ -271,7 +282,8 @@ class _AskRow extends StatelessWidget {
                 Semantics(
                   label: '${ask.got} de ${ask.want} de fôlego',
                   excludeSemantics: true,
-                  child: Row(
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       for (var i = 0; i < ask.want; i++)
                         Padding(
@@ -292,11 +304,12 @@ class _AskRow extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (!open && below) status,
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          if (open)
+          if (open) ...[
+            const SizedBox(width: 8),
             SizedBox(
               width: 104,
               height: 54,
@@ -316,16 +329,11 @@ class _AskRow extends StatelessWidget {
                       )
                     : null,
               ),
-            )
-          else
-            ClanClock(
-              ask.endsAt,
-              builder: (context, left) => ClanFact.icon(
-                ask.given ? Icons.check : Icons.schedule,
-                label: ask.given ? 'Você doou' : left ?? 'Encerrado',
-                color: ask.given ? AppColors.jade : AppColors.muted,
-              ),
             ),
+          ] else if (!below) ...[
+            const SizedBox(width: 8),
+            status,
+          ],
         ],
       ),
     );
@@ -450,13 +458,15 @@ class _News extends StatelessWidget {
             SizedBox(width: 46, child: Icon(icon, color: color, size: 22)),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                wallText(line),
-                style: text.labelLarge?.copyWith(
-                  fontSize: 14,
-                  color: line.event == ClanEvent.goal
-                      ? AppColors.gold
-                      : AppColors.text,
+              child: WholeWords(
+                child: Text(
+                  wallText(line),
+                  style: text.labelLarge?.copyWith(
+                    fontSize: 14,
+                    color: line.event == ClanEvent.goal
+                        ? AppColors.gold
+                        : AppColors.text,
+                  ),
                 ),
               ),
             ),

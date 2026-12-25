@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../pose/domain/exercise.dart';
 import '../../domain/ranked.dart';
 import '../mode_style.dart';
@@ -370,9 +371,11 @@ class _FloorGate extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  floor > Ranked.floors ? 'TOPO' : 'ANDAR $floor',
-                  style: text.displayLarge?.copyWith(fontSize: 34),
+                WholeWords(
+                  child: Text(
+                    floor > Ranked.floors ? 'TOPO' : 'ANDAR $floor',
+                    style: text.displayLarge?.copyWith(fontSize: 34),
+                  ),
                 ),
                 Text(
                   open ? 'Conquistado' : 'Chegue a ${stage.runes} runas',

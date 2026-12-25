@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../duel/presentation/widgets/hex_avatar.dart';
 import '../../domain/clan.dart';
 import '../clan_words.dart';
@@ -178,10 +179,12 @@ class ClanNumbers extends StatelessWidget {
               style: text.displayLarge?.copyWith(fontSize: 26, color: color),
             ),
           ),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: text.bodyLarge?.copyWith(fontSize: 12, height: 1.3),
+          WholeWords(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: text.bodyLarge?.copyWith(fontSize: 12, height: 1.3),
+            ),
           ),
         ],
       ),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/whole_words.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/keep_screen_on.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
@@ -393,15 +394,18 @@ class _TopOverlay extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        [
-                          if (demo) 'DEMONSTRAÇÃO',
-                          ?run?.dungeon.rule?.title.toUpperCase(),
-                        ].join('  ·  '),
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: Colors.white70,
-                          fontSize: 11,
-                          letterSpacing: 2,
+                      child: WholeWords(
+                        child: Text(
+                          [
+                            if (demo) 'DEMONSTRAÇÃO',
+                            ?run?.dungeon.rule?.title.toUpperCase(),
+                          ].join('  ·  '),
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: Colors.white70,
+                                fontSize: 11,
+                                letterSpacing: 2,
+                              ),
                         ),
                       ),
                     ),

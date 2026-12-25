@@ -814,6 +814,9 @@ Sono, alimentação e exercício são tratados como **dados de saúde**, sensív
 
 - Entra-se com um código de 6 números por e-mail, sem senha. A conta é opcional.
 - O aparelho manda: o jogo segue sem internet e a cópia sobe depois.
+- **A cópia automática do Android está desligada**, para peso, altura e idade não saírem do
+  aparelho sem a pessoa pedir. Ao trocar de celular, só quem tem conta recupera o progresso;
+  quem não tem recomeça.
 - Peso, altura, idade, objetivo, sono, água, refeições e rotina só sobem se a pessoa ligar
   a opção, que começa desligada. Desligar apaga esses dados da conta.
 - Os dias treinados e de descanso sobem sempre: a sequência depende deles.

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/choice_tile.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../face/data/device_face_camera.dart';
 import '../../../face/domain/face_camera.dart';
 import '../../../face/presentation/pages/face_scan_page.dart';
@@ -340,7 +341,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(_step.title, style: text.displayLarge?.copyWith(fontSize: 38)),
+          WholeWords(
+            child: Text(
+              _step.title,
+              style: text.displayLarge?.copyWith(fontSize: 38),
+            ),
+          ),
           const SizedBox(height: 6),
           Text(_step.subtitle, style: text.bodyLarge),
           const SizedBox(height: 24),

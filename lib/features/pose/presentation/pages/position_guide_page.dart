@@ -140,7 +140,10 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
                         for (final e in Exercise.values)
                           ButtonSegment(
                             value: e,
-                            label: Text(e.singular.toUpperCase()),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(e.singular.toUpperCase()),
+                            ),
                           ),
                       ],
                       selected: {_exercise},
