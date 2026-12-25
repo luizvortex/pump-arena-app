@@ -634,7 +634,7 @@ void main() {
 
     await tester.tap(find.text('Missões'));
     await tester.pumpAndSettle();
-    expect(find.text('Baú do dia'), findsOneWidget);
+    expect(find.text('BAÚ DO DIA'), findsOneWidget);
     await shot(tester, 'h2-missoes');
 
     await tapSeen(tester, find.text('SEMANA'));
@@ -694,7 +694,7 @@ void main() {
     await shot(tester, 'h4f-anuncios');
     await tester.tap(find.byTooltip('Cancelar anúncio'));
     await tester.pumpAndSettle();
-    expect(find.text('Seus anúncios'), findsNothing);
+    expect(find.text('SEUS ANÚNCIOS'), findsNothing);
 
     await tester.tap(find.text('Caçador'));
     await tester.pumpAndSettle();
@@ -765,7 +765,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('MINHAS'));
     await tester.pumpAndSettle();
-    expect(find.text('Lembretes'), findsOneWidget);
+    expect(find.text('LEMBRETES'), findsOneWidget);
     await shot(tester, 'm7-lembretes');
 
     // Permissão negada: explica e continua desligado.
@@ -775,7 +775,7 @@ void main() {
     expect(reminders.plan, isEmpty);
     await shot(tester, 'm7b-sem-permissao');
     ScaffoldMessenger.of(
-      tester.element(find.text('Lembretes')),
+      tester.element(find.text('LEMBRETES')),
     ).removeCurrentSnackBar();
     await tester.pumpAndSettle();
 
@@ -1183,7 +1183,7 @@ void main() {
     await tester.pumpAndSettle();
     await shot(tester, 'f2-alimentacao');
 
-    await tester.tap(find.text('FOTOGRAFAR O PRATO'));
+    await tester.tap(find.text('FOTOGRAFAR'));
     await tester.pumpAndSettle();
     await shot(tester, 'f3-foto');
     await tester.tap(find.text('TIRAR FOTO'));
@@ -1198,7 +1198,7 @@ void main() {
     expect(find.textContaining('Faltam 51 g'), findsOneWidget);
 
     // Agora pela lista, até bater a meta.
-    await tester.tap(find.text('Escolher na lista'));
+    await tester.tap(find.text('Lista'));
     await tester.pumpAndSettle();
     expect(find.text('ESCOLHA UM ALIMENTO'), findsOneWidget);
     await tester.tap(find.text('Carne bovina'));
@@ -1279,7 +1279,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       await shot(tester, name);
-      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
       await tester.pumpAndSettle();
     }
   });
@@ -1295,7 +1295,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Descansar hoje (3 na semana)'));
     await tester.pumpAndSettle();
-    expect(find.text('Dia de descanso'), findsOneWidget);
+    expect(find.text('DIA DE DESCANSO'), findsOneWidget);
     // Sem câmera não há ouro.
     expect(find.textContaining('de ouro'), findsNothing);
     await shot(tester, 'm7-descanso');
@@ -1607,7 +1607,7 @@ void main() {
     await tester.pumpAndSettle();
     await shot(tester, '3-torre-andamento');
     await tapSeen(tester, find.text('ANDAR 4'));
-    await tester.ensureVisible(find.text('Músculos trabalhados'));
+    await tester.ensureVisible(find.text('MÚSCULOS TRABALHADOS'));
     await tester.pumpAndSettle();
     await shot(tester, '3-torre-base');
     expect(find.text('CONTINUAR NO ANDAR 3'), findsOneWidget);
@@ -1804,7 +1804,7 @@ void main() {
     await until(tester, find.textContaining('BOA AMPLITUDE'));
     await tester.tap(find.text('Encerrar treino'));
     await tester.pumpAndSettle();
-    expect(find.text('abdominais'), findsOneWidget);
+    expect(find.text('ABDOMINAIS'), findsOneWidget);
   });
 
   testWidgets('trio de esqueletos com abdominal', (tester) async {
@@ -1888,7 +1888,7 @@ void main() {
     await until(tester, find.text('FLEXÃO'), max: 60);
     await until(tester, find.text('VITÓRIA!'), max: 60);
     await tester.pumpAndSettle();
-    expect(find.textContaining('agachamento'), findsOneWidget);
+    expect(find.textContaining('AGACHAMENTO'), findsOneWidget);
     await shot(tester, 'f6-vitoria');
   });
 
@@ -1917,7 +1917,7 @@ void main() {
     await shot(tester, 'e10-chefe-flexao');
     await until(tester, find.text('VITÓRIA!'), max: 90);
     await tester.pumpAndSettle();
-    expect(find.textContaining('  ·  8\u00A0abdominais'), findsOneWidget);
+    expect(find.textContaining('  ·  8\u00A0ABDOMINAIS'), findsOneWidget);
     await shot(tester, 'e11-vitoria');
   });
 

@@ -12,12 +12,13 @@ class SampleRewards extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        // Antes do item, para nunca ficar escondido embaixo do botão.
+        const SampleNotice(text: 'O item ainda é de exemplo'),
+        const SizedBox(height: 10),
         SurfaceCard(
           border: Sample.drop.rarity.color,
           child: const ItemSummary(Sample.drop),
         ),
-        const SizedBox(height: 14),
-        const SampleNotice(text: 'O item ainda é de exemplo'),
       ],
     );
   }

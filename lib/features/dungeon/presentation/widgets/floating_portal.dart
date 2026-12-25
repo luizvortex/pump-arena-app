@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/game_page.dart';
 
 /// O lugar de cada portal: uma ilha própria, e não a mesma com outra cor.
 enum PortalPlace {
@@ -168,8 +169,11 @@ class PortalBackdrop extends StatelessWidget {
   final PortalPlace place;
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(size: Size.infinite, painter: _BackdropPainter(place)),
+  Widget build(BuildContext context) => HexBackdrop(
+    tile: place.tile,
+    tileLight: place.tileLight,
+    line: place.line,
+    glow: place.glow,
   );
 }
 
@@ -467,64 +471,4 @@ class _LifePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LifePainter old) => old.t != t || old.place != place;
-}
-
-class _BackdropPainter extends CustomPainter {
-  const _BackdropPainter(this.place);
-
-  final PortalPlace place;
-
-  static const _wide = 82.0, _tall = 71.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const w = _wide / 2 - 1.3, h = _tall * 0.64;
-    final edge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
-      ..color = place.line.withValues(alpha: 0.6);
-    canvas
-      ..clipRect(Offset.zero & size)
-      ..drawColor(AppColors.ink, BlendMode.src);
-    for (var row = 0; row * _tall < size.height + _tall; row++) {
-      for (var col = 0; col * _wide < size.width + _wide; col++) {
-        final x = col * _wide + (row.isOdd ? _wide / 2 : 0);
-        final y = row * _tall;
-        final top = [
-          Offset(x - w, y - h / 2),
-          Offset(x, y - h),
-          Offset(x + w, y - h / 2),
-        ];
-        canvas
-          ..drawPath(
-            _shape([
-              ...top,
-              Offset(x + w, y + h / 2),
-              Offset(x, y + h),
-              Offset(x - w, y + h / 2),
-            ]),
-            Paint()
-              ..color = (row * 3 + col * 5) % 4 == 0
-                  ? place.tileLight
-                  : place.tile,
-          )
-          ..drawPath(Path()..addPolygon(top, false), edge);
-      }
-    }
-    final center = Offset(size.width / 2, size.height * 0.36);
-    final radius = size.width * 0.75;
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            place.glow.withValues(alpha: 0.3),
-            place.glow.withValues(alpha: 0),
-          ],
-        ).createShader(Rect.fromCircle(center: center, radius: radius)),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_BackdropPainter old) => old.place != place;
 }

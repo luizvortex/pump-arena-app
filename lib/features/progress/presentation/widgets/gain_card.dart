@@ -18,7 +18,7 @@ class GainCard extends StatelessWidget {
     final small = text.bodyLarge?.copyWith(fontSize: 14, height: 1.4);
     final leveledUp = gain.levels > 0;
     return SurfaceCard(
-      border: leveledUp ? AppColors.gold : null,
+      prize: leveledUp,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

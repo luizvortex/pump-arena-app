@@ -17,55 +17,58 @@ class MissionRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final complete = mission.complete;
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: 10),
       child: MergeSemantics(
-        child: Row(
-          children: [
-            IconTile(
-              complete ? Icons.check : mission.icon,
-              color: complete ? AppColors.good : mission.color,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: WholeWords(
-                          child: Text(
-                            mission.title,
-                            style: text.labelLarge?.copyWith(fontSize: 15),
+        child: SurfaceCard(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              IconTile(
+                complete ? Icons.check : mission.icon,
+                color: complete ? AppColors.good : mission.color,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: WholeWords(
+                            child: Text(
+                              mission.title,
+                              style: text.labelLarge?.copyWith(fontSize: 15),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Prize(xp: mission.xp, earned: complete),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Meter(
-                          mission.done / mission.goal,
-                          color: complete ? AppColors.good : AppColors.ice,
+                        const SizedBox(width: 8),
+                        Prize(xp: mission.xp, earned: complete),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Meter(
+                            mission.done / mission.goal,
+                            color: complete ? AppColors.good : AppColors.ice,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        '${mission.done} de ${mission.goal}',
-                        style: text.bodyLarge?.copyWith(
-                          fontSize: 13,
-                          height: 1.3,
+                        const SizedBox(width: 10),
+                        Text(
+                          '${mission.done} de ${mission.goal}',
+                          style: text.bodyLarge?.copyWith(
+                            fontSize: 13,
+                            height: 1.3,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

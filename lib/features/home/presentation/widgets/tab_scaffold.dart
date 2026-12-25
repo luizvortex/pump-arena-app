@@ -123,10 +123,10 @@ class SectionTitle extends StatelessWidget {
             header: true,
             child: WholeWords(
               child: Text(
-                title,
+                title.toUpperCase(),
                 style: Theme.of(
                   context,
-                ).textTheme.labelLarge?.copyWith(fontSize: 18),
+                ).textTheme.displayLarge?.copyWith(fontSize: 23),
               ),
             ),
           ),

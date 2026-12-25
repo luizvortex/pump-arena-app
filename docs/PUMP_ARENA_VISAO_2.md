@@ -909,6 +909,12 @@ imagens; o Higgsfield, depois, os movimentos.
 
 **Ainda provisórios:** os ícones dos itens, à espera do pacote que você vai escolher 🎯.
 
+**Peças comuns:** as telas usam as mesmas peças, em `lib/core/widgets/`: fundo de
+hexágonos, voltar em tecla, título de tela 32, título de seção 23, cartão com canto 16,
+painel em ouro só para prêmio e uma ação principal por tela, sempre à vista embaixo. Já
+estão assim: Prepare o campo, Alimentação, Missões, Vitória e Conta. Os botões ainda vão
+mudar em uma próxima rodada.
+
 **Portais individuais:** cada portal da campanha é uma ilha flutuante só sua: toca dos
 goblins, cripta dos esqueletos e poço dos slimes. A ilha balança, com fogo, almas ou
 bolhas, sobre um fundo de hexágonos na cor do lugar. Trancado, aparece em sombra, com

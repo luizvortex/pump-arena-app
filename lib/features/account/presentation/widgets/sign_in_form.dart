@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_logo.dart';
+import '../../../../core/widgets/game_button.dart';
+import '../../../../core/widgets/game_page.dart';
 import '../../domain/account.dart';
 import '../../domain/account_gateway.dart';
 import '../pages/account_page.dart';
@@ -85,7 +87,7 @@ class _SignInFormState extends State<SignInForm> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Center(child: LogoMark(size: 72)),
+      const Center(child: LogoMark(size: 104)),
       const SizedBox(height: 20),
       if (_sentTo case final email?) ..._codeStep(email) else ..._emailStep(),
     ],
@@ -115,19 +117,21 @@ class _SignInFormState extends State<SignInForm> {
       },
     ),
     const SizedBox(height: 16),
-    ElevatedButton(
-      onPressed: _busy || !_emailShape.hasMatch(_email.text.trim())
-          ? null
-          : _send,
-      child: Text(_busy ? 'ENVIANDO…' : 'RECEBER CÓDIGO'),
+    SizedBox(
+      height: 76,
+      child: GameButton(
+        title: _busy ? 'ENVIANDO…' : 'RECEBER CÓDIGO',
+        onTap: _busy || !_emailShape.hasMatch(_email.text.trim())
+            ? null
+            : _send,
+      ),
     ),
     const SizedBox(height: 20),
-    const _Promise(Icons.key_off_outlined, 'Sem senha para lembrar'),
-    const _Promise(Icons.phone_android, 'Seu progresso em qualquer celular'),
-    const _Promise(
-      Icons.videocam_off_outlined,
-      'O vídeo do treino nunca sai do aparelho',
-    ),
+    const TileRow([
+      HintTile(Icons.key_off_outlined, 'Sem senha para lembrar'),
+      HintTile(Icons.phone_android, 'Seu progresso em qualquer celular'),
+      HintTile(Icons.videocam_off_outlined, 'O vídeo do treino não sai daqui'),
+    ]),
   ];
 
   List<Widget> _codeStep(String email) => [
@@ -156,11 +160,14 @@ class _SignInFormState extends State<SignInForm> {
       },
     ),
     const SizedBox(height: 16),
-    ElevatedButton(
-      onPressed: _busy || _code.text.length != AccountGateway.codeLength
-          ? null
-          : _confirm,
-      child: Text(_busy ? 'ENTRANDO…' : 'ENTRAR'),
+    SizedBox(
+      height: 76,
+      child: GameButton(
+        title: _busy ? 'ENTRANDO…' : 'ENTRAR',
+        onTap: _busy || _code.text.length != AccountGateway.codeLength
+            ? null
+            : _confirm,
+      ),
     ),
     const SizedBox(height: 8),
     TextButton(
@@ -179,30 +186,4 @@ class _SignInFormState extends State<SignInForm> {
       child: const Text('Trocar o e-mail'),
     ),
   ];
-}
-
-class _Promise extends StatelessWidget {
-  const _Promise(this.icon, this.text);
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: Row(
-      children: [
-        Icon(icon, size: 22, color: AppColors.ice),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            text,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyLarge?.copyWith(fontSize: 15),
-          ),
-        ),
-      ],
-    ),
-  );
 }

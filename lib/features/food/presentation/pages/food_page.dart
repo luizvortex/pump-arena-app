@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/day_watch.dart';
+import '../../../../core/widgets/game_button.dart';
+import '../../../../core/widgets/game_page.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../../hunter/domain/hunter.dart';
 import '../../../missions/domain/day_log.dart';
 import '../../../missions/domain/habit.dart';
@@ -93,105 +96,131 @@ class _FoodPageState extends State<FoodPage> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final small = text.bodyLarge?.copyWith(fontSize: 14, height: 1.4);
+    final small = text.bodyLarge?.copyWith(fontSize: 13, height: 1.4);
     final day = _progress.day(widget.now());
     final done = day.isDone(Habit.protein);
     final left = _goal - day.protein;
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.ink,
-        title: Text(
-          'Alimentação',
-          style: text.labelLarge?.copyWith(fontSize: 18),
-        ),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-          children: [
-            SurfaceCard(
-              border: done ? AppColors.good : null,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Proteína de hoje', style: text.labelLarge),
-                  const SizedBox(height: 6),
-                  Text.rich(
-                    TextSpan(
-                      text: '${day.protein}',
-                      style: text.displayLarge?.copyWith(fontSize: 56),
-                      children: [
-                        TextSpan(
-                          text: ' de $_goal g',
-                          style: text.bodyLarge?.copyWith(
-                            fontStyle: FontStyle.normal,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Meter(
-                    day.protein / _goal,
-                    height: 10,
-                    color: done ? AppColors.good : AppColors.ice,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    done
-                        ? 'Missão cumprida: +${Habit.protein.xp} XP'
-                        : 'Faltam $left g · +${Habit.protein.xp} XP',
-                    style: small?.copyWith(color: done ? AppColors.good : null),
-                  ),
-                ],
+    final color = done ? AppColors.good : AppColors.ice;
+    return GamePage(
+      title: 'Alimentação',
+      trailing: GoldChip(_progress.gold),
+      action: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 82,
+            child: GameTile(
+              icon: const Icon(
+                Icons.format_list_bulleted,
+                color: AppColors.ice,
+                size: 28,
               ),
+              label: 'Lista',
+              onTap: _add,
             ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: _photo,
-              icon: const Icon(Icons.photo_camera_outlined),
-              label: const Text('FOTOGRAFAR O PRATO'),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: GameButton(
+              title: 'FOTOGRAFAR',
+              detail: 'O prato',
+              onTap: _photo,
             ),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: _add,
-              child: const Text('Escolher na lista'),
+          ),
+        ],
+      ),
+      children: [
+        Text(
+          'PROTEÍNA DE HOJE',
+          textAlign: TextAlign.center,
+          style: text.labelLarge?.copyWith(
+            fontSize: 13,
+            letterSpacing: 3,
+            color: color,
+          ),
+        ),
+        const SizedBox(height: 4),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text.rich(
+            TextSpan(
+              text: '${day.protein}',
+              style: text.displayLarge?.copyWith(fontSize: 84),
+              children: [
+                TextSpan(
+                  text: ' / $_goal g',
+                  style: text.displayLarge?.copyWith(
+                    fontSize: 32,
+                    color: AppColors.muted,
+                  ),
+                ),
+              ],
             ),
-            if (day.meals.isNotEmpty) ...[
-              const SizedBox(height: 24),
-              Text('Refeições de hoje', style: text.labelLarge),
-              for (final meal in day.meals) _meal(meal),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SurfaceCard(
+          border: done ? AppColors.good : AppColors.line,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Meter(day.protein / _goal, height: 12, color: color),
+              const SizedBox(height: 10),
+              Text(
+                done
+                    ? 'Missão cumprida: +${Habit.protein.xp} XP'
+                    : 'Faltam $left g · +${Habit.protein.xp} XP',
+                style: small?.copyWith(color: done ? AppColors.good : null),
+              ),
             ],
-            const SizedBox(height: 24),
-            SurfaceCard(
-              padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
-              child: Row(
-                children: [
-                  Expanded(child: Text('Minha meta, em g', style: small)),
-                  AmountStepper(
-                    name: 'meta',
-                    value: '$_goal',
-                    onLess: _goal <= ProteinGoal.min
-                        ? null
-                        : () => _setGoal(_goal - ProteinGoal.step),
-                    onMore: _goal >= ProteinGoal.max
-                        ? null
-                        : () => _setGoal(_goal + ProteinGoal.step),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Sugestão para quem treina: '
-              '${ProteinGoal.suggested(widget.hunter)} g. Os valores são '
-              'aproximados. Se você tem doença nos rins ou segue uma dieta, '
-              'use a meta do seu médico ou nutricionista.',
-              style: small,
-            ),
-          ],
+          ),
         ),
-      ),
+        if (day.meals.isNotEmpty) ...[
+          SectionTitle(
+            'Refeições',
+            trailing: Text('${day.meals.length} hoje', style: small),
+          ),
+          for (final meal in day.meals) _meal(meal),
+        ],
+        const SizedBox(height: 10),
+        SurfaceCard(
+          padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Minha meta',
+                      style: text.labelLarge?.copyWith(fontSize: 15),
+                    ),
+                    Text('Em gramas por dia', style: small),
+                  ],
+                ),
+              ),
+              AmountStepper(
+                name: 'meta',
+                value: '$_goal',
+                onLess: _goal <= ProteinGoal.min
+                    ? null
+                    : () => _setGoal(_goal - ProteinGoal.step),
+                onMore: _goal >= ProteinGoal.max
+                    ? null
+                    : () => _setGoal(_goal + ProteinGoal.step),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Sugestão para quem treina: '
+          '${ProteinGoal.suggested(widget.hunter)} g. Os valores são '
+          'aproximados. Se você tem doença nos rins ou segue uma dieta, '
+          'use a meta do seu médico ou nutricionista.',
+          style: small,
+        ),
+      ],
     );
   }
 
@@ -201,9 +230,11 @@ class _FoodPageState extends State<FoodPage> {
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: SurfaceCard(
-        padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
+        padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
         child: Row(
           children: [
+            const IconTile(Icons.restaurant),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,11 +245,19 @@ class _FoodPageState extends State<FoodPage> {
                   ),
                   Text(
                     '${'${time.hour}'.padLeft(2, '0')}:'
-                    '${'${time.minute}'.padLeft(2, '0')} · '
-                    '${meal.protein} g de proteína',
+                    '${'${time.minute}'.padLeft(2, '0')}',
                     style: text.bodyLarge?.copyWith(fontSize: 13),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '${meal.protein} g',
+              semanticsLabel: '${meal.protein} g de proteína',
+              style: text.labelLarge?.copyWith(
+                fontSize: 15,
+                color: AppColors.ice,
               ),
             ),
             IconButton(

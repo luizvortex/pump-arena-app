@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/pick_time.dart';
+import '../../../../core/widgets/game_page.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/segments.dart';
 import '../../../../core/widgets/surface_card.dart';
@@ -61,22 +62,24 @@ class _MissionsPageState extends State<MissionsPage> {
   @override
   Widget build(BuildContext context) {
     final now = widget.now();
-    return TabBody(
-      children: [
-        TabTitle('MISSÕES', gold: _progress.gold),
-        const SizedBox(height: 14),
-        Segments(
-          labels: const ['Hoje', 'Semana', 'Minhas'],
-          selected: _part,
-          onChanged: (part) => setState(() => _part = part),
-        ),
-        const SizedBox(height: 14),
-        ...switch (_part) {
-          0 => _today(now),
-          1 => _week(_progress.week(now)),
-          _ => _mine(),
-        },
-      ],
+    return GameBackground(
+      child: TabBody(
+        children: [
+          TabTitle('MISSÕES', gold: _progress.gold),
+          const SizedBox(height: 14),
+          Segments(
+            labels: const ['Hoje', 'Semana', 'Minhas'],
+            selected: _part,
+            onChanged: (part) => setState(() => _part = part),
+          ),
+          const SizedBox(height: 14),
+          ...switch (_part) {
+            0 => _today(now),
+            1 => _week(_progress.week(now)),
+            _ => _mine(),
+          },
+        ],
+      ),
     );
   }
 
@@ -277,7 +280,7 @@ class _ProteinCard extends StatelessWidget {
       child: Semantics(
         button: true,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: SurfaceCard(
             padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
@@ -347,7 +350,7 @@ class _Chest extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final open = done >= goal;
     return SurfaceCard(
-      border: open ? AppColors.gold : AppColors.gold.withValues(alpha: 0.45),
+      prize: true,
       child: Row(
         children: [
           IconTile(
@@ -364,7 +367,10 @@ class _Chest extends StatelessWidget {
                   children: [
                     Expanded(
                       child: WholeWords(
-                        child: Text(title, style: text.labelLarge),
+                        child: Text(
+                          title.toUpperCase(),
+                          style: text.displayLarge?.copyWith(fontSize: 26),
+                        ),
                       ),
                     ),
                     Text(

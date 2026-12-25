@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/choice_tile.dart';
+import '../../../../core/widgets/game_button.dart';
 import '../../domain/account.dart';
 import '../../domain/account_gateway.dart';
 import '../../domain/save_data.dart';
@@ -69,9 +70,12 @@ class _ConflictViewState extends State<ConflictView> {
         onTap: () => setState(() => _keepLocal = false),
       ),
       const SizedBox(height: 24),
-      ElevatedButton(
-        onPressed: _busy || _keepLocal == null ? null : _choose,
-        child: const Text('CONTINUAR COM ESTE'),
+      SizedBox(
+        height: 76,
+        child: GameButton(
+          title: 'CONTINUAR COM ESTE',
+          onTap: _busy || _keepLocal == null ? null : _choose,
+        ),
       ),
     ],
   );

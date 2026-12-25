@@ -5,6 +5,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/format.dart';
+import '../../../../core/widgets/game_button.dart';
+import '../../../../core/widgets/game_page.dart';
+import '../../../../core/widgets/surface_card.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../combat/domain/combat_engine.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
 import '../../../progress/domain/change.dart';
@@ -42,7 +46,7 @@ class WorkoutSummaryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
     final averageMs =
         reps.map((r) => r.duration.inMilliseconds).reduce((a, b) => a + b) /
         reps.length;
@@ -88,152 +92,111 @@ class WorkoutSummaryPage extends StatelessWidget {
     };
     final hits = run?.allHits ?? const <Hit>[];
 
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            'assets/game/scenes/'
-            '${run?.dungeon.floors.last.scene ?? 'sala-goblin-boss.webp'}',
-            fit: BoxFit.cover,
-          ),
-          const ColoredBox(color: Color(0xCC07090F)),
-          SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        children: [
-                          Text(
-                            title,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.displayLarge?.copyWith(
-                              fontSize: run?.completed ?? false ? 34 : 28,
-                              color: run?.completed ?? false
-                                  ? AppColors.gold
-                                  : run?.lost ?? false
-                                  ? AppColors.danger
-                                  : theme.colorScheme.secondary,
-                            ),
-                          ),
-                          if (subtitle != null) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              subtitle,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyLarge,
-                            ),
-                          ],
-                          const SizedBox(height: 16),
-                          Text(
-                            '${reps.length}',
-                            style: theme.textTheme.displayLarge?.copyWith(
-                              fontSize: 136,
-                              height: 1.15,
-                              shadows: [
-                                Shadow(
-                                  color: theme.colorScheme.primary,
-                                  blurRadius: 32,
-                                ),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            switch (counts.keys.toList()) {
-                              [final only] =>
-                                reps.length == 1 ? only.singular : only.plural,
-                              _ => [
-                                for (final MapEntry(:key, :value)
-                                    in counts.entries)
-                                  key.count(value),
-                              ].join('  ·  '),
-                            },
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 24),
-                          if (recorded)
-                            FutureBuilder(
-                              future: gain,
-                              builder: (context, saved) => switch (saved.data) {
-                                final gain? => GainCard(gain),
-                                _
-                                    when saved.connectionState ==
-                                        ConnectionState.done =>
-                                  Text(
-                                    'Não foi possível guardar este treino.',
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodyLarge,
-                                  ),
-                                // A leitura é local e dura um instante.
-                                _ => const SizedBox(height: 110),
-                              },
-                            )
-                          else
-                            Text(
-                              'Demonstração: este treino não rende XP.',
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyLarge,
-                            ),
-                          const SizedBox(height: 12),
-                          if (run?.completed ?? false) ...[
-                            const SampleRewards(),
-                            const SizedBox(height: 24),
-                          ],
-                          Row(
-                            children: [
-                              _Stat(
-                                value: '$average s',
-                                label: 'Tempo por repetição',
-                              ),
-                              const SizedBox(width: 16),
-                              _Stat(value: '$best%', label: 'Melhor amplitude'),
-                            ],
-                          ),
-                          if (hits.isNotEmpty) ...[
-                            const SizedBox(height: 16),
-                            Row(
-                              children: [
-                                _Stat(
-                                  value: formatDecimal(
-                                    hits.map((h) => h.damage).reduce(max),
-                                  ),
-                                  label: 'Golpe mais forte',
-                                ),
-                                const SizedBox(width: 16),
-                                _Stat(
-                                  value:
-                                      '${hits.where((h) => h.critical).length}',
-                                  label: 'Críticos',
-                                ),
-                              ],
-                            ),
-                          ],
-                          if (diagnostic case final diagnostic?
-                              when kDebugMode && !diagnostic.isEmpty) ...[
-                            const SizedBox(height: 24),
-                            DiagnosticCard(diagnostic),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 10, 24, 16),
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('CONTINUAR'),
-                  ),
-                ),
+    final won = run?.completed ?? false;
+    final color = won
+        ? AppColors.gold
+        : run?.lost ?? false
+        ? AppColors.danger
+        : AppColors.ice;
+    final gap = SizedBox(height: hits.isEmpty ? 0 : 10);
+
+    return GamePage(
+      action: GameButton(
+        title: 'CONTINUAR',
+        onTap: () => Navigator.of(context).pop(),
+      ),
+      children: [
+        WholeWords(
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: text.displayLarge?.copyWith(
+              fontSize: won ? 52 : 32,
+              color: color,
+              shadows: [
+                if (won)
+                  Shadow(color: color.withValues(alpha: 0.6), blurRadius: 24),
               ],
             ),
           ),
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: text.bodyLarge?.copyWith(fontSize: 15),
+          ),
         ],
-      ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '${reps.length}',
+            style: text.displayLarge?.copyWith(
+              fontSize: 136,
+              height: 1.15,
+              shadows: const [Shadow(color: AppColors.ice, blurRadius: 32)],
+            ),
+          ),
+        ),
+        WholeWords(
+          child: Text(
+            switch (counts.keys.toList()) {
+              [final only] => reps.length == 1 ? only.singular : only.plural,
+              _ => [
+                for (final MapEntry(:key, :value) in counts.entries)
+                  key.count(value),
+              ].join('  ·  '),
+            }.toUpperCase(),
+            textAlign: TextAlign.center,
+            style: text.displayLarge?.copyWith(fontSize: 26),
+          ),
+        ),
+        const SizedBox(height: 18),
+        if (recorded)
+          FutureBuilder(
+            future: gain,
+            builder: (context, saved) => switch (saved.data) {
+              final gain? => GainCard(gain),
+              _ when saved.connectionState == ConnectionState.done => Text(
+                'Não foi possível guardar este treino.',
+                textAlign: TextAlign.center,
+                style: text.bodyLarge,
+              ),
+              // A leitura é local e dura um instante.
+              _ => const SizedBox(height: 110),
+            },
+          )
+        else
+          Text(
+            'Demonstração: este treino não rende XP.',
+            textAlign: TextAlign.center,
+            style: text.bodyLarge,
+          ),
+        const SizedBox(height: 10),
+        TileRow([
+          _Stat(value: '$average s', label: 'por repetição'),
+          _Stat(value: '$best%', label: 'melhor amplitude'),
+        ]),
+        gap,
+        if (hits.isNotEmpty)
+          TileRow([
+            _Stat(
+              value: formatDecimal(hits.map((h) => h.damage).reduce(max)),
+              label: 'golpe mais forte',
+            ),
+            _Stat(
+              value: '${hits.where((h) => h.critical).length}',
+              label: 'críticos',
+            ),
+          ]),
+        if (won) ...[const SizedBox(height: 14), const SampleRewards()],
+        if (diagnostic case final diagnostic?
+            when kDebugMode && !diagnostic.isEmpty) ...[
+          const SizedBox(height: 24),
+          DiagnosticCard(diagnostic),
+        ],
+      ],
     );
   }
 }
@@ -246,25 +209,19 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          children: [
-            Text(value, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13),
-            ),
-          ],
-        ),
+    final text = Theme.of(context).textTheme;
+    return SurfaceCard(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      child: Column(
+        children: [
+          Text(value, style: text.displayLarge?.copyWith(fontSize: 26)),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: text.bodyLarge?.copyWith(fontSize: 13, height: 1.3),
+          ),
+        ],
       ),
     );
   }

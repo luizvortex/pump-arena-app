@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/pick_time.dart';
+import '../../../../core/widgets/game_button.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../domain/account.dart';
@@ -137,9 +138,12 @@ class _AccountPanelState extends State<AccountPanel> {
         ),
         if (_account.state == SyncState.empty) ...[
           const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            child: const Text('CRIAR MEU CAÇADOR'),
+          SizedBox(
+            height: 76,
+            child: GameButton(
+              title: 'CRIAR MEU CAÇADOR',
+              onTap: () => Navigator.of(context).maybePop(),
+            ),
           ),
         ],
         const SectionTitle('O que a conta guarda'),

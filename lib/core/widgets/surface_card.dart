@@ -7,12 +7,16 @@ class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     super.key,
     required this.child,
-    this.border,
+    this.border = AppColors.line,
+    this.prize = false,
     this.padding = const EdgeInsets.all(16),
   });
 
   final Widget child;
-  final Color? border;
+  final Color border;
+
+  /// Prêmio para receber: borda e brilho em ouro.
+  final bool prize;
   final EdgeInsets padding;
 
   @override
@@ -20,9 +24,15 @@ class SurfaceCard extends StatelessWidget {
     width: double.infinity,
     padding: padding,
     decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(18),
-      border: border == null ? null : Border.all(color: border!, width: 1.5),
+      color: prize ? null : AppColors.surface,
+      gradient: prize
+          ? const LinearGradient(colors: [Color(0xFF2E2816), AppColors.surface])
+          : null,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(
+        color: prize ? AppColors.gold : border,
+        width: prize ? 1.5 : 1,
+      ),
     ),
     child: child,
   );

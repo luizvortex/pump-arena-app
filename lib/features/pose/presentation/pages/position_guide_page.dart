@@ -4,11 +4,16 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/game_button.dart';
+import '../../../../core/widgets/game_page.dart';
+import '../../../../core/widgets/segments.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../combat/domain/combat_engine.dart';
 import '../../../combat/domain/hunter_power.dart';
 import '../../../dungeon/domain/dungeon.dart';
 import '../../../dungeon/domain/dungeon_run.dart';
+import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../../hunter/data/hunter_store.dart';
 import '../../../hunter/domain/hunter_class.dart';
 import '../../../progress/data/progress_store.dart';
@@ -115,133 +120,107 @@ class _PositionGuidePageState extends State<PositionGuidePage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        title: const Text('Prepare o campo'),
+    final text = Theme.of(context).textTheme;
+    final standing = _exercise.posture == Posture.standing;
+    return GamePage(
+      title: 'Prepare o campo',
+      action: GameButton(
+        title: 'ESTOU PRONTO',
+        detail:
+            _exercise.singular[0].toUpperCase() +
+            _exercise.singular.substring(1),
+        onTap: _start,
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                children: [
-                  if (_class case final hunterClass?
-                      when hunterClass.specialty == _exercise) ...[
-                    _ClassBonus(hunterClass),
-                    const SizedBox(height: 16),
-                  ],
-                  if (widget.dungeon == null) ...[
-                    SegmentedButton<Exercise>(
-                      segments: [
-                        for (final e in Exercise.values)
-                          ButtonSegment(
-                            value: e,
-                            label: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(e.singular.toUpperCase()),
-                            ),
-                          ),
-                      ],
-                      selected: {_exercise},
-                      showSelectedIcon: false,
-                      onSelectionChanged: (s) =>
-                          setState(() => _exercise = s.first),
-                      style: SegmentedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        selectedForegroundColor: Colors.white,
-                        selectedBackgroundColor: theme.colorScheme.primary,
-                        minimumSize: const Size.fromHeight(48),
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        textStyle: theme.textTheme.labelLarge?.copyWith(
-                          fontSize: 13,
-                        ),
+      children: [
+        if (_class case final hunterClass?
+            when hunterClass.specialty == _exercise) ...[
+          _ClassBonus(hunterClass),
+          const SizedBox(height: 14),
+        ],
+        if (widget.dungeon == null) ...[
+          Segments(
+            labels: [for (final e in Exercise.values) e.singular],
+            selected: _exercise.index,
+            onChanged: (i) => setState(() => _exercise = Exercise.values[i]),
+          ),
+          const SizedBox(height: 14),
+        ],
+        Container(
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.ice),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: LayoutBuilder(
+              builder: (context, box) => SizedBox(
+                // Deitado, a figura inteira cabe acima do botão.
+                height: min(
+                  box.maxWidth / 1.5,
+                  MediaQuery.sizeOf(context).height * 0.45,
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      'assets/game/scenes/'
+                      '${widget.dungeon?.floors.first.scene ?? 'caverna-goblins.webp'}',
+                      fit: BoxFit.cover,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: MovingExerciseFigure(
+                        _exercise,
+                        color: _exercise.color,
                       ),
                     ),
-                    const SizedBox(height: 16),
                   ],
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: LayoutBuilder(
-                      builder: (context, box) => SizedBox(
-                        // Deitado, a figura inteira cabe acima do botão.
-                        height: min(
-                          box.maxWidth / 1.5,
-                          MediaQuery.sizeOf(context).height * 0.6,
-                        ),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            Image.asset(
-                              'assets/game/scenes/'
-                              '${widget.dungeon?.floors.first.scene ?? 'caverna-goblins.webp'}',
-                              fit: BoxFit.cover,
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: MovingExerciseFigure(
-                                _exercise,
-                                color: _exercise.color,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  const _Tip(
-                    icon: Icons.stay_current_portrait,
-                    title: 'Celular no chão, apoiado',
-                    text:
-                        'Em pé ou deitado, encostado em algo firme, com a tela '
-                        'virada para você.',
-                  ),
-                  _Tip(
-                    icon: Icons.straighten,
-                    title: _exercise.posture == Posture.standing
-                        ? 'A uns 3 metros de distância'
-                        : 'A uns 2 metros de distância',
-                    text: 'Você precisa aparecer inteiro, da cabeça aos pés.',
-                  ),
-                  _Tip(
-                    icon: Icons.switch_account_outlined,
-                    title: _exercise == Exercise.pushUp
-                        ? 'De lado ou de frente'
-                        : 'Fique de lado para a câmera',
-                    text: _exercise.cameraTip,
-                  ),
-                  const _Tip(
-                    icon: Icons.light_mode_outlined,
-                    title: 'Capriche na luz',
-                    text: 'Ambiente escuro atrapalha a contagem.',
-                  ),
-                  if (widget.dungeon case final dungeon?)
-                    _Tip(
-                      icon: Icons.favorite_border,
-                      title: 'Parado, você apanha',
-                      text:
-                          'O inimigo ataca a cada '
-                          '${(dungeon.rule?.window ?? CombatEngine.comboWindow).inSeconds} '
-                          'segundos sem repetição. '
-                          'Para descansar, saia: o que você derrotou fica salvo.',
-                    ),
-                ],
+                ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
-              child: ElevatedButton(
-                onPressed: _start,
-                child: const Text('ESTOU PRONTO'),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+        const SectionTitle('Antes de começar'),
+        const SizedBox(height: 10),
+        TileRow([
+          const HintTile(
+            Icons.stay_current_portrait,
+            'Celular no chão, apoiado',
+          ),
+          HintTile(
+            Icons.straighten,
+            standing
+                ? 'A uns 3 metros de distância'
+                : 'A uns 2 metros de distância',
+          ),
+        ]),
+        const SizedBox(height: 10),
+        TileRow([
+          HintTile(
+            Icons.switch_account_outlined,
+            _exercise == Exercise.pushUp
+                ? 'De lado ou de frente'
+                : 'Fique de lado para a câmera',
+          ),
+          const HintTile(Icons.light_mode_outlined, 'Capriche na luz'),
+        ]),
+        if (widget.dungeon case final dungeon?) ...[
+          const SizedBox(height: 10),
+          HintTile(
+            Icons.favorite_border,
+            'O inimigo ataca a cada '
+            '${(dungeon.rule?.window ?? CombatEngine.comboWindow).inSeconds} '
+            'segundos sem repetição. Para descansar, saia: o que você '
+            'derrotou fica salvo.',
+          ),
+        ],
+        const SizedBox(height: 12),
+        Text(
+          'Apareça inteiro, da cabeça aos pés. ${_exercise.cameraTip}',
+          textAlign: TextAlign.center,
+          style: text.bodyLarge?.copyWith(fontSize: 13),
+        ),
+      ],
     );
   }
 }
@@ -271,40 +250,4 @@ class _ClassBonus extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _Tip extends StatelessWidget {
-  const _Tip({required this.icon, required this.title, required this.text});
-
-  final IconData icon;
-  final String title;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: theme.colorScheme.primary, size: 28),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: theme.textTheme.labelLarge),
-                const SizedBox(height: 4),
-                Text(
-                  text,
-                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: 14),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

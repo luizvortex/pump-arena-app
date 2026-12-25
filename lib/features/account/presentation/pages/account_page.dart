@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/game_page.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../domain/account.dart';
 import '../widgets/account_panel.dart';
 import '../widgets/conflict_view.dart';
@@ -12,40 +14,22 @@ class AccountPage extends StatelessWidget {
   final Account account;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: SizedBox(height: 56, child: BackButton()),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-                  child: ListenableBuilder(
-                    listenable: account,
-                    builder: (context, _) => switch (account.conflict) {
-                      _ when account.user == null => SignInForm(account),
-                      final conflict? => ConflictView(
-                        account,
-                        local: conflict.local,
-                        remote: conflict.remote.data,
-                      ),
-                      null => AccountPanel(account),
-                    },
-                  ),
-                ),
-              ),
-            ],
+  Widget build(BuildContext context) => GamePage(
+    title: 'Conta',
+    children: [
+      ListenableBuilder(
+        listenable: account,
+        builder: (context, _) => switch (account.conflict) {
+          _ when account.user == null => SignInForm(account),
+          final conflict? => ConflictView(
+            account,
+            local: conflict.local,
+            remote: conflict.remote.data,
           ),
-        ),
+          null => AccountPanel(account),
+        },
       ),
-    ),
+    ],
   );
 }
 
@@ -60,11 +44,21 @@ class AccountHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(title, style: text.displayLarge?.copyWith(fontSize: 38)),
+        WholeWords(
+          child: Text(
+            title.toUpperCase(),
+            textAlign: TextAlign.center,
+            style: text.displayLarge?.copyWith(fontSize: 32),
+          ),
+        ),
         const SizedBox(height: 6),
-        Text(detail, style: text.bodyLarge),
+        Text(
+          detail,
+          textAlign: TextAlign.center,
+          style: text.bodyLarge?.copyWith(fontSize: 15),
+        ),
         const SizedBox(height: 24),
       ],
     );

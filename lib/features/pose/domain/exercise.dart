@@ -78,7 +78,7 @@ enum Exercise {
     bendHint: 'SUBA',
     extendHint: 'DESÇA',
     deeperHint: 'Suba mais para acender o fogo',
-    cameraTip: 'É assim que ela enxerga o tronco subir.',
+    cameraTip: 'De lado, a câmera enxerga o tronco subir.',
   ),
   squat(
     singular: 'agachamento',
@@ -94,7 +94,7 @@ enum Exercise {
     bendHint: 'DESÇA',
     extendHint: 'SUBA',
     deeperHint: 'Desça mais para acender o fogo',
-    cameraTip: 'É assim que ela enxerga o joelho dobrar.',
+    cameraTip: 'De lado, a câmera enxerga o joelho dobrar.',
   );
 
   const Exercise({
