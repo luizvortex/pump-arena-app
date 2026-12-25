@@ -54,6 +54,7 @@ class OnboardingPage extends StatefulWidget {
     this.openFaceCamera = DeviceFaceCamera.new,
     this.random,
     this.onSignIn,
+    this.onCancel,
   });
 
   /// [enterPortal] é verdadeiro para quem quer ir direto ao primeiro portal.
@@ -64,6 +65,9 @@ class OnboardingPage extends StatefulWidget {
   final FaceCamera Function() openFaceCamera;
   final Random? random;
   final VoidCallback? onSignIn;
+
+  /// Sai sem mudar nada; nulo no primeiro registro.
+  final VoidCallback? onCancel;
 
   @override
   State<OnboardingPage> createState() => _OnboardingPageState();
@@ -248,6 +252,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         ? StoryView(
             onDone: () => setState(() => _inStory = false),
             onSignIn: widget.onSignIn,
+            onCancel: widget.onCancel,
           )
         : _form(context),
   );

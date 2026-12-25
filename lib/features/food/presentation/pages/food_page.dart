@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/day_watch.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../hunter/domain/hunter.dart';
@@ -28,13 +29,15 @@ class FoodPage extends StatefulWidget {
     required this.openCamera,
     required this.onLog,
     required this.onRoutine,
+    this.now = DateTime.now,
   });
 
   final Hunter hunter;
   final Progress initial;
   final FoodCamera Function() openCamera;
   final ValueChanged<DayLog Function(DayLog day)> onLog;
-  final ValueChanged<Routine> onRoutine;
+  final ValueChanged<Routine Function(Routine routine)> onRoutine;
+  final DateTime Function() now;
 
   @override
   State<FoodPage> createState() => _FoodPageState();
@@ -42,6 +45,7 @@ class FoodPage extends StatefulWidget {
 
 class _FoodPageState extends State<FoodPage> {
   late Progress _progress = widget.initial;
+  late final DayWatch _day;
 
   int get _goal => _progress.proteinGoal(widget.hunter);
 
@@ -49,11 +53,13 @@ class _FoodPageState extends State<FoodPage> {
   void initState() {
     super.initState();
     ProgressStore.saves.addListener(_load);
+    _day = DayWatch(() => setState(() {}), now: widget.now);
   }
 
   @override
   void dispose() {
     ProgressStore.saves.removeListener(_load);
+    _day.dispose();
     super.dispose();
   }
 
@@ -80,14 +86,15 @@ class _FoodPageState extends State<FoodPage> {
     widget.onLog((day) => day.addMeal(meal, goal));
   }
 
-  void _setGoal(int grams) =>
-      widget.onRoutine(_progress.routine.withProtein(ProteinGoal.clamp(grams)));
+  void _setGoal(int grams) => widget.onRoutine(
+    (routine) => routine.withProtein(ProteinGoal.clamp(grams)),
+  );
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final small = text.bodyLarge?.copyWith(fontSize: 14, height: 1.4);
-    final day = _progress.day(DateTime.now());
+    final day = _progress.day(widget.now());
     final done = day.isDone(Habit.protein);
     final left = _goal - day.protein;
     return Scaffold(

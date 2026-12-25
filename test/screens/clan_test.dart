@@ -44,6 +44,8 @@ const _sizes = {
 
 class _NoReminders implements ReminderScheduler {
   @override
+  Future<bool> allowed() async => false;
+  @override
   Future<bool> allow() async => false;
   @override
   Future<void> replace(List<PlannedReminder> plan) async {}

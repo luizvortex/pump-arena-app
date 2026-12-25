@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/sample/sample_data.dart';
+import '../../../../core/utils/day_watch.dart';
 import '../../../account/domain/account.dart';
 import '../../../account/presentation/pages/account_page.dart';
 import '../../../clan/domain/clan_gateway.dart';
@@ -19,6 +20,7 @@ import '../../../market/domain/market.dart';
 import '../../../market/presentation/pages/market_page.dart';
 import '../../../missions/domain/day_log.dart';
 import '../../../missions/domain/mission.dart';
+import '../../../missions/domain/routine.dart';
 import '../../../missions/presentation/pages/missions_page.dart';
 import '../../../pose/domain/exercise.dart';
 import '../../../progress/data/progress_store.dart';
@@ -41,6 +43,7 @@ class HomePage extends StatefulWidget {
     this.account,
     this.duels,
     this.clans,
+    this.now = DateTime.now,
   });
 
   final Hunter hunter;
@@ -54,6 +57,7 @@ class HomePage extends StatefulWidget {
 
   /// Servidor dos clãs; nulo enquanto o app não tem servidor.
   final ClanGateway? clans;
+  final DateTime Function() now;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -63,7 +67,7 @@ class _HomePageState extends State<HomePage> {
   final _store = ProgressStore();
   MainTab _tab = MainTab.play;
   Progress _progress = const Progress();
-  Market _market = Sample.marketOn(DateTime.now());
+  late Market _market = Sample.marketOn(widget.now());
 
   /// Jogar abre na campanha.
   bool _ranked = false;
@@ -75,7 +79,7 @@ class _HomePageState extends State<HomePage> {
   /// Só a resposta do último pedido vale.
   int _towerRequest = 0;
   late Exercise _exercise = widget.hunter.hunterClass.specialty;
-  late final AppLifecycleListener _lifecycle;
+  late final DayWatch _day;
 
   late final ClanHall? _clan = switch (widget.clans) {
     final gateway? => ClanHall(
@@ -95,15 +99,10 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     ProgressStore.saves.addListener(_load);
-    // O dia pode ter virado com o app em segundo plano.
-    _lifecycle = AppLifecycleListener(
-      onResume: () {
-        setState(() {
-          _market = Sample.marketOn(DateTime.now(), _market);
-        });
-        _remind();
-      },
-    );
+    _day = DayWatch(now: widget.now, () {
+      setState(() => _market = Sample.marketOn(widget.now(), _market));
+      _remind();
+    });
     unawaited(_load());
   }
 
@@ -127,7 +126,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     ProgressStore.saves.removeListener(_load);
-    _lifecycle.dispose();
+    _day.dispose();
     _clan?.dispose();
     super.dispose();
   }
@@ -135,7 +134,7 @@ class _HomePageState extends State<HomePage> {
   Future<void> _log(DayLog Function(DayLog day) update) async {
     _busy = true;
     try {
-      final change = await _store.log(DateTime.now(), update);
+      final change = await _store.log(widget.now(), update);
       if (!mounted) return;
       if (change.levels > 0 || change.milestones.isNotEmpty) {
         await showChange(context, change);
@@ -227,9 +226,18 @@ class _HomePageState extends State<HomePage> {
   /// Refaz os avisos: o que já foi cumprido sai do plano.
   void _remind() => unawaited(
     widget.reminders.replace(
-      planReminders(widget.hunter, _progress, DateTime.now()),
+      planReminders(widget.hunter, _progress, widget.now()),
     ),
   );
+
+  void _changeRoutine(Routine Function(Routine routine) update) =>
+      unawaited(_store.changeRoutine(widget.now(), update));
+
+  Future<bool> _allowReminders() async {
+    final allowed = await widget.reminders.allow();
+    if (allowed && mounted) _remind();
+    return allowed;
+  }
 
   void _openFood() => unawaited(
     Navigator.of(context).push(
@@ -239,7 +247,8 @@ class _HomePageState extends State<HomePage> {
           initial: _progress,
           openCamera: widget.openFoodCamera,
           onLog: (update) => unawaited(_log(update)),
-          onRoutine: (routine) => unawaited(_store.saveRoutine(routine)),
+          onRoutine: _changeRoutine,
+          now: widget.now,
         ),
       ),
     ),
@@ -267,7 +276,7 @@ class _HomePageState extends State<HomePage> {
     MainTab.missions: Mission.daily(
       _progress,
       widget.hunter,
-      DateTime.now(),
+      widget.now(),
     ).where((m) => !m.complete).length,
   };
 
@@ -291,6 +300,7 @@ class _HomePageState extends State<HomePage> {
         MainTab.play => PlayPage(
           hunter: widget.hunter,
           progress: _progress,
+          now: widget.now,
           rankedMode: _ranked,
           onMode: (ranked) => _setMode(ranked: ranked),
           towers: _towers,
@@ -320,13 +330,15 @@ class _HomePageState extends State<HomePage> {
           hunter: widget.hunter,
           progress: _progress,
           onLog: (update) => unawaited(_log(update)),
-          onRoutine: (routine) => unawaited(_store.saveRoutine(routine)),
+          onRoutine: _changeRoutine,
           onTrain: () => setState(() {
             _ranked = false;
             _tab = MainTab.play;
           }),
           onFood: _openFood,
-          onAllowReminders: widget.reminders.allow,
+          onRemindersAllowed: widget.reminders.allowed,
+          onAllowReminders: _allowReminders,
+          now: widget.now,
         ),
         MainTab.hunter => HunterPage(
           hunter: widget.hunter,

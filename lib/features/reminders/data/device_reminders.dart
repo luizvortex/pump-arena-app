@@ -35,24 +35,46 @@ class DeviceReminders implements ReminderScheduler {
           ),
         ),
       )
-      .then((_) {});
+      .then(
+        (_) {},
+        onError: (Object error, StackTrace trace) {
+          // Para o próximo uso tentar de novo.
+          _ready = null;
+          Error.throwWithStackTrace(error, trace);
+        },
+      );
+
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
+  IOSFlutterLocalNotificationsPlugin? get _ios => _plugin
+      .resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin
+      >();
+
+  @override
+  Future<bool> allowed() async {
+    try {
+      await _start();
+      if (_android case final android?) {
+        return await android.areNotificationsEnabled() ?? true;
+      }
+      return (await _ios?.checkPermissions())?.isEnabled ?? true;
+    } on Object catch (error) {
+      debugPrint('Permissão de avisos não lida: $error');
+      return true;
+    }
+  }
 
   @override
   Future<bool> allow() async {
     try {
       await _start();
-      final android = _plugin
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >();
-      if (android != null) {
+      if (_android case final android?) {
         return await android.requestNotificationsPermission() ?? false;
       }
-      final ios = _plugin
-          .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin
-          >();
-      return await ios?.requestPermissions(alert: true, sound: true) ?? false;
+      return await _ios?.requestPermissions(alert: true, sound: true) ?? false;
     } on Exception catch (error) {
       debugPrint('Permissão de avisos não pedida: $error');
       return false;
@@ -70,6 +92,8 @@ class DeviceReminders implements ReminderScheduler {
       await _start();
       await _plugin.cancelAllPendingNotifications();
       for (final (id, reminder) in plan.indexed) {
+        // Venceu enquanto os outros eram agendados: o plugin o recusaria.
+        if (!reminder.at.isAfter(DateTime.now())) continue;
         await _plugin.zonedSchedule(
           id: id,
           title: reminder.title,
@@ -82,7 +106,8 @@ class DeviceReminders implements ReminderScheduler {
         );
       }
       _current = plan;
-    } on Exception catch (error) {
+    } on Object catch (error) {
+      // Também [Error]: solto, ele prenderia a fila e nenhum plano sairia.
       // Sem avisos o app continua funcionando; tenta de novo no próximo uso.
       _current = null;
       debugPrint('Avisos não agendados: $error');

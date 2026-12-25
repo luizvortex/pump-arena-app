@@ -62,6 +62,7 @@ class PumpArenaApp extends StatefulWidget {
     this.accounts,
     this.duels,
     this.clans,
+    this.now = DateTime.now,
   });
 
   /// Mostra a abertura antes da primeira tela.
@@ -81,6 +82,9 @@ class PumpArenaApp extends StatefulWidget {
 
   /// Servidor dos clãs; nulo enquanto o app não tem servidor.
   final ClanGateway? clans;
+
+  /// Que horas são; os testes trocam.
+  final DateTime Function() now;
 
   @override
   State<PumpArenaApp> createState() => _PumpArenaAppState();
@@ -190,8 +194,21 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
     });
   }
 
+  Future<void> _save(Hunter hunter) async {
+    await _store.save(hunter);
+    _account?.changed();
+    // As metas do dia saem do registro.
+    await ProgressStore().checkDay(widget.now());
+  }
+
+  /// Desiste de refazer o registro. A classe pode ter sido trocada antes.
+  void _cancelReplay() {
+    setState(() => _replaying = false);
+    unawaited(_load());
+  }
+
   void _register(Hunter hunter, {required bool enterPortal}) {
-    unawaited(_store.save(hunter).then((_) => _account?.changed()));
+    unawaited(_save(hunter));
     setState(() {
       _hunter = hunter;
       _replaying = false;
@@ -229,6 +246,7 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
       account: _account,
       duels: widget.duels,
       clans: widget.clans,
+      now: widget.now,
     ),
     final hunter => OnboardingPage(
       initial: hunter,
@@ -236,6 +254,7 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
       openFaceCamera: widget.openFaceCamera,
       random: widget.random,
       // Quem está refazendo o registro já entra pela aba Caçador.
+      onCancel: hunter == null ? null : _cancelReplay,
       onSignIn: _account == null || hunter != null ? null : _openAccount,
     ),
   };
