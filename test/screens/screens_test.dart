@@ -589,6 +589,19 @@ void main() {
     expect(find.text('CRIPTA DOS ESQUELETOS'), findsOneWidget);
     expect(find.text('TRANCADO'), findsOneWidget);
     await shot(tester, 'h1b-trancado');
+    // Do quarto em diante, o portal aparece, mas ainda não abre.
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byTooltip('Próximo portal'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('PORTAL 4 DE 10'), findsOneWidget);
+    expect(find.text('Em breve'), findsOneWidget);
+    expect(find.text('TRANCADO'), findsOneWidget);
+    await shot(tester, 'h1b-em-breve');
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byTooltip('Portal anterior'));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.byTooltip('Portal anterior'));
     await tester.pumpAndSettle();
 
@@ -1705,6 +1718,26 @@ void main() {
     );
     await tester.pumpAndSettle();
     await shot(tester, 'e1-portais');
+    // Os que vêm depois aparecem trancados, e tocar neles não faz nada.
+    final list = find.byType(Scrollable).first;
+    for (final name in ['TOCA DA MATILHA', 'RUÍNAS DOS GOLENS']) {
+      await tester.scrollUntilVisible(find.text(name), 200, scrollable: list);
+      await tester.pumpAndSettle();
+      await shot(tester, 'e1b-${name.split(' ').first}');
+    }
+    await tester.scrollUntilVisible(
+      find.text('COVIL DO DRAGÃO'),
+      200,
+      scrollable: list,
+    );
+    await tester.drag(list, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    await shot(tester, 'e1b-fim');
+    await tester.tap(find.text('COVIL DO DRAGÃO'));
+    await tester.pumpAndSettle();
+    expect(find.text('PORTAIS'), findsOneWidget);
+    await tester.drag(list, const Offset(0, 4000));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('CRIPTA DOS ESQUELETOS'));
     await tester.pumpAndSettle();
     expect(find.text('PORTAIS'), findsOneWidget);

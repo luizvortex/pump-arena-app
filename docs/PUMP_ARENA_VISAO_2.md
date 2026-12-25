@@ -950,7 +950,9 @@ cadeado e parado; com as animações desligadas no celular, também não se move
 ranqueada, os 10 andares têm a sua ilha ✅: os três primeiros usam essas mesmas, e depois
 vêm a toca da matilha no gelo, o ninho das aranhas, a forja dos orcs, o pântano das
 bruxas, as ruínas dos golens, o castelo dos cavaleiros caídos e o covil do dragão. A tela
-mostra só "Andar 4", sem dizer o que há lá. O portal do dia continua como fenda, porque
+mostra só "Andar 4", sem dizer o que há lá. Na
+campanha, os portais 4 a 10 já aparecem trancados, com "Em breve", até ganharem os seus
+andares e inimigos. O portal do dia continua como fenda, porque
 muda todo dia. O desenho fica em `assets/game/portals/` e o movimento em
 `floating_portal.dart` (1 a 3) e `floor_life.dart` (4 a 10).
 

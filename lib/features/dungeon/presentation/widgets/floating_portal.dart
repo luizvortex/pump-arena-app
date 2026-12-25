@@ -41,6 +41,7 @@ enum PortalPlace {
   ),
   wolves(
     'toca-matilha',
+    soon: 'Toca da Matilha',
     glow: Color(0xFF8FE6FF),
     stone: Color(0xFF6FA9CC),
     stoneLight: Color(0xFFD6F1FF),
@@ -50,6 +51,7 @@ enum PortalPlace {
   ),
   spiders(
     'ninho-aranhas',
+    soon: 'Ninho das Aranhas',
     glow: Color(0xFFFF6FB5),
     stone: Color(0xFF5A3148),
     stoneLight: Color(0xFF8A4F6C),
@@ -59,6 +61,7 @@ enum PortalPlace {
   ),
   forge(
     'forja-orcs',
+    soon: 'Forja dos Orcs',
     glow: Color(0xFFFF5A36),
     stone: Color(0xFF3F434D),
     stoneLight: Color(0xFF6B707C),
@@ -68,6 +71,7 @@ enum PortalPlace {
   ),
   swamp(
     'pantano-bruxas',
+    soon: 'Pântano das Bruxas',
     glow: Color(0xFFDBE64C),
     stone: Color(0xFF4C4A2A),
     stoneLight: Color(0xFF77743C),
@@ -77,6 +81,7 @@ enum PortalPlace {
   ),
   ruins(
     'ruinas-golens',
+    soon: 'Ruínas dos Golens',
     glow: Color(0xFF36F0D6),
     stone: Color(0xFF8A744F),
     stoneLight: Color(0xFFC9AE79),
@@ -86,6 +91,7 @@ enum PortalPlace {
   ),
   castle(
     'castelo-caidos',
+    soon: 'Castelo dos Cavaleiros Caídos',
     glow: Color(0xFF5C86FF),
     stone: Color(0xFF6D7180),
     stoneLight: Color(0xFFB4B8C4),
@@ -95,6 +101,7 @@ enum PortalPlace {
   ),
   dragon(
     'covil-dragao',
+    soon: 'Covil do Dragão',
     glow: Color(0xFFFFCB3D),
     stone: Color(0xFF3D2430),
     stoneLight: Color(0xFF6D3B42),
@@ -111,6 +118,7 @@ enum PortalPlace {
     required this.tile,
     required this.tileLight,
     required this.line,
+    this.soon,
   });
 
   final String _file;
@@ -120,6 +128,9 @@ enum PortalPlace {
   final Color tile;
   final Color tileLight;
   final Color line;
+
+  /// Nome do portal da campanha que ainda não tem dungeon; nulo se já tem.
+  final String? soon;
 
   String get image => 'assets/game/portals/$_file.webp';
 }

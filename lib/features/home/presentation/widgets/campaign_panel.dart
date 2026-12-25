@@ -64,7 +64,7 @@ class _CampaignPanelState extends State<CampaignPanel> {
   }
 
   void _show(int index) {
-    if (index < 0 || index >= Dungeon.all.length) return;
+    if (index < 0 || index >= PortalPlace.values.length) return;
     setState(() => _chosen = index);
   }
 
@@ -75,6 +75,8 @@ class _CampaignPanelState extends State<CampaignPanel> {
   @override
   Widget build(BuildContext context) {
     final index = _chosen ?? _current;
+    final place = PortalPlace.values[index];
+    if (place.soon case final name?) return _soon(index, name);
     final dungeon = Dungeon.all[index];
     final progress = _of(dungeon);
     final floors = dungeon.floors.length;
@@ -84,7 +86,6 @@ class _CampaignPanelState extends State<CampaignPanel> {
     final started =
         progress.cleared > 0 || progress.defeated.values.any((n) => n > 0);
     final exercise = dungeon.floors.first.exercise.singular;
-    final place = PortalPlace.values[index];
     final text = Theme.of(context).textTheme;
     final enter = !open
         ? null
@@ -95,63 +96,12 @@ class _CampaignPanelState extends State<CampaignPanel> {
                 : DungeonOpeningPage(dungeon: dungeon),
           );
 
-    return widget.frame.build(
-      context,
-      background: AnimatedSwitcher(
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 300),
-        child: SizedBox.expand(
-          key: ValueKey(place),
-          child: PortalBackdrop(place),
-        ),
-      ),
-      stage: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onHorizontalDragEnd: (drag) {
-          final speed = drag.primaryVelocity ?? 0;
-          if (speed.abs() > 100) _show(index + (speed < 0 ? 1 : -1));
-        },
-        child: Stack(
-          children: [
-            Center(
-              child: Semantics(
-                button: true,
-                enabled: open,
-                label: 'Portal ${dungeon.name}',
-                child: GestureDetector(
-                  onTap: enter,
-                  child: FloatingPortal(place, open: open),
-                ),
-              ),
-            ),
-            if (index > 0)
-              Align(
-                alignment: const Alignment(-1, 0.75),
-                child: _Arrow(
-                  Icons.chevron_left,
-                  'Portal anterior',
-                  () => _show(index - 1),
-                ),
-              ),
-            if (index < Dungeon.all.length - 1)
-              Align(
-                alignment: const Alignment(1, 0.75),
-                child: _Arrow(
-                  Icons.chevron_right,
-                  'Próximo portal',
-                  () => _show(index + 1),
-                ),
-              ),
-          ],
-        ),
-      ),
+    return _frame(
+      index,
+      name: dungeon.name,
+      open: open,
+      enter: enter,
       bottom: [
-        PlayTitle(
-          above: 'PORTAL ${index + 1} DE ${Dungeon.all.length}',
-          title: dungeon.name.toUpperCase(),
-        ),
-        const SizedBox(height: 12),
         SurfaceCard(
           border: AppColors.line,
           padding: const EdgeInsets.all(14),
@@ -198,15 +148,7 @@ class _CampaignPanelState extends State<CampaignPanel> {
         ),
         const SizedBox(height: 14),
         PlayActions(
-          left: GameTile(
-            icon: const Icon(
-              Icons.fitness_center,
-              color: AppColors.fire,
-              size: 30,
-            ),
-            label: 'Treino livre',
-            onTap: () => _push(const PositionGuidePage()),
-          ),
+          left: _freeTraining,
           main: GameButton(
             title: !open
                 ? 'TRANCADO'
@@ -220,11 +162,7 @@ class _CampaignPanelState extends State<CampaignPanel> {
                 : 'Andar ${progress.cleared + 1}',
             onTap: enter,
           ),
-          right: GameTile(
-            icon: const Icon(Icons.checklist, color: AppColors.ice, size: 30),
-            label: 'Portais',
-            onTap: () => _push(const PortalsPage()),
-          ),
+          right: _allPortals,
         ),
         const SizedBox(height: 10),
         PlayCaption(
@@ -236,6 +174,124 @@ class _CampaignPanelState extends State<CampaignPanel> {
               ? 'Vença os $floors andares para concluir a torre'
               : 'Vença os $floors andares para abrir o próximo portal',
         ),
+      ],
+    );
+  }
+
+  Widget get _freeTraining => GameTile(
+    icon: const Icon(Icons.fitness_center, color: AppColors.fire, size: 30),
+    label: 'Treino livre',
+    onTap: () => _push(const PositionGuidePage()),
+  );
+
+  Widget get _allPortals => GameTile(
+    icon: const Icon(Icons.checklist, color: AppColors.ice, size: 30),
+    label: 'Portais',
+    onTap: () => _push(const PortalsPage()),
+  );
+
+  /// Portal que já tem lugar na campanha, mas ainda não dá para entrar.
+  Widget _soon(int index, String name) => _frame(
+    index,
+    name: name,
+    open: false,
+    bottom: [
+      SurfaceCard(
+        border: AppColors.line,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            const Icon(Icons.lock_rounded, color: AppColors.gold, size: 26),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Em breve',
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontSize: 16),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 14),
+      PlayActions(
+        left: _freeTraining,
+        main: const GameButton(title: 'TRANCADO', onTap: null),
+        right: _allPortals,
+      ),
+      const SizedBox(height: 10),
+      const PlayCaption('Este portal chega em uma próxima atualização'),
+    ],
+  );
+
+  /// O portal no meio, com o nome; [bottom] é o que muda em cada um.
+  Widget _frame(
+    int index, {
+    required String name,
+    required bool open,
+    required List<Widget> bottom,
+    VoidCallback? enter,
+  }) {
+    final place = PortalPlace.values[index];
+    return widget.frame.build(
+      context,
+      background: AnimatedSwitcher(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 300),
+        child: SizedBox.expand(
+          key: ValueKey(place),
+          child: PortalBackdrop(place),
+        ),
+      ),
+      stage: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragEnd: (drag) {
+          final speed = drag.primaryVelocity ?? 0;
+          if (speed.abs() > 100) _show(index + (speed < 0 ? 1 : -1));
+        },
+        child: Stack(
+          children: [
+            Center(
+              child: Semantics(
+                button: true,
+                enabled: open,
+                label: 'Portal $name',
+                child: GestureDetector(
+                  onTap: enter,
+                  child: FloatingPortal(place, open: open),
+                ),
+              ),
+            ),
+            if (index > 0)
+              Align(
+                alignment: const Alignment(-1, 0.75),
+                child: _Arrow(
+                  Icons.chevron_left,
+                  'Portal anterior',
+                  () => _show(index - 1),
+                ),
+              ),
+            if (index < PortalPlace.values.length - 1)
+              Align(
+                alignment: const Alignment(1, 0.75),
+                child: _Arrow(
+                  Icons.chevron_right,
+                  'Próximo portal',
+                  () => _show(index + 1),
+                ),
+              ),
+          ],
+        ),
+      ),
+      bottom: [
+        PlayTitle(
+          above: 'PORTAL ${index + 1} DE ${PortalPlace.values.length}',
+          title: name.toUpperCase(),
+        ),
+        const SizedBox(height: 12),
+        ...bottom,
       ],
     );
   }

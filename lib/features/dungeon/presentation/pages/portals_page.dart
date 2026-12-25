@@ -7,6 +7,7 @@ import '../../data/dungeon_progress_store.dart';
 import '../../domain/dungeon.dart';
 import '../../domain/dungeon_progress.dart';
 import '../../../pose/presentation/pages/position_guide_page.dart';
+import '../../../ranked/presentation/mode_style.dart';
 import '../widgets/daily_portal_card.dart';
 import '../widgets/floating_portal.dart';
 import 'dungeon_opening_page.dart';
@@ -50,6 +51,20 @@ class _PortalsPageState extends State<PortalsPage> {
     if (mounted) setState(() => _progress = progress);
   }
 
+  bool _open(Dungeon dungeon, Map<Dungeon, DungeonProgress> progress) =>
+      switch (dungeon.requires) {
+        final required? =>
+          widget.demo || progress[required]!.conquers(required),
+        null => true,
+      };
+
+  String _status(Dungeon dungeon, Map<Dungeon, DungeonProgress> progress) =>
+      !_open(dungeon, progress)
+      ? 'Conquiste a ${dungeon.requires!.name} para abrir'
+      : progress[dungeon]!.conquers(dungeon)
+      ? 'Conquistada'
+      : '${progress[dungeon]!.cleared} de ${dungeon.floors.length} andares';
+
   @override
   Widget build(BuildContext context) {
     final progress = _progress;
@@ -73,43 +88,59 @@ class _PortalsPageState extends State<PortalsPage> {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 460),
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      DailyPortalCard(demo: widget.demo),
-                      const SizedBox(height: 8),
-                      for (final (i, dungeon) in Dungeon.all.indexed)
-                        _Portal(
-                          place: PortalPlace.values[i],
-                          dungeon: dungeon,
-                          progress: progress[dungeon]!,
-                          mirrored: i.isOdd,
-                          open: switch (dungeon.requires) {
-                            final required? =>
-                              widget.demo ||
-                                  progress[required]!.conquers(required),
-                            null => true,
-                          },
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => DungeonOpeningPage(
-                                dungeon: dungeon,
-                                demo: widget.demo,
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                          children: [
+                            DailyPortalCard(demo: widget.demo),
+                            const SizedBox(height: 8),
+                            for (final (i, dungeon) in Dungeon.all.indexed)
+                              _Portal(
+                                place: PortalPlace.values[i],
+                                rank: 'RANK ${dungeon.rank}',
+                                name: dungeon.name,
+                                exercise: dungeon.floors.first.exercise.title,
+                                status: _status(dungeon, progress),
+                                conquered: progress[dungeon]!.conquers(dungeon),
+                                mirrored: i.isOdd,
+                                open: _open(dungeon, progress),
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => DungeonOpeningPage(
+                                      dungeon: dungeon,
+                                      demo: widget.demo,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            // Já têm lugar na campanha, mas ainda não dá para entrar.
+                            for (final place in PortalPlace.values)
+                              if (place.soon case final name?)
+                                _Portal(
+                                  place: place,
+                                  rank: 'PORTAL ${place.index + 1}',
+                                  name: name,
+                                  status: 'Em breve',
+                                  mirrored: place.index.isOdd,
+                                ),
+                          ],
+                        ),
+                      ),
+                      if (!widget.demo)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const PositionGuidePage(),
                               ),
                             ),
+                            child: const Text('Treino livre'),
                           ),
                         ),
-                      if (!widget.demo) ...[
-                        const SizedBox(height: 14),
-                        OutlinedButton(
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const PositionGuidePage(),
-                            ),
-                          ),
-                          child: const Text('Treino livre'),
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -122,32 +153,31 @@ class _PortalsPageState extends State<PortalsPage> {
 class _Portal extends StatelessWidget {
   const _Portal({
     required this.place,
-    required this.dungeon,
-    required this.progress,
+    required this.rank,
+    required this.name,
+    required this.status,
     required this.mirrored,
-    required this.open,
-    required this.onTap,
+    this.exercise,
+    this.conquered = false,
+    this.open = false,
+    this.onTap,
   });
 
   final PortalPlace place;
-  final Dungeon dungeon;
-  final DungeonProgress progress;
+  final String rank;
+  final String name;
+  final String status;
   final bool mirrored;
+  final String? exercise;
+  final bool conquered;
   final bool open;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     const gold = AppColors.gold;
     final theme = Theme.of(context);
     final cyan = theme.colorScheme.secondary;
-    final conquered = progress.conquers(dungeon);
-    final status = !open
-        ? 'Conquiste a ${dungeon.requires!.name} para abrir'
-        : conquered
-        ? 'Conquistada'
-        : '${progress.cleared} de ${dungeon.floors.length} andares';
-    final exercise = dungeon.floors.first.exercise.singular;
 
     return Semantics(
       button: true,
@@ -169,7 +199,7 @@ class _Portal extends StatelessWidget {
                       : CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'RANK ${dungeon.rank}',
+                      rank,
                       style: theme.textTheme.labelLarge?.copyWith(
                         fontSize: 14,
                         letterSpacing: 3,
@@ -178,7 +208,7 @@ class _Portal extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      dungeon.name.toUpperCase(),
+                      name.toUpperCase(),
                       textAlign: mirrored ? TextAlign.right : TextAlign.left,
                       style: theme.textTheme.displayLarge?.copyWith(
                         fontSize: 21,
@@ -188,13 +218,14 @@ class _Portal extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    Text(
-                      '${exercise[0].toUpperCase()}${exercise.substring(1)}',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontSize: 15,
-                        color: open ? Colors.white : Colors.white60,
+                    if (exercise case final exercise?)
+                      Text(
+                        exercise,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontSize: 15,
+                          color: open ? Colors.white : Colors.white60,
+                        ),
                       ),
-                    ),
                     const SizedBox(height: 4),
                     Text(
                       status,
