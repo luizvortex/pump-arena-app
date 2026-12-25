@@ -95,8 +95,11 @@ class DayLog {
     habits: {...habits, habit: (count(habit) + by).clamp(0, habit.goal)},
   );
 
-  DayLog addMeal(Meal meal, int goal) =>
-      copyWith(meals: [...meals, meal])._checkProtein(goal);
+  /// Comer mais nunca desfaz a missão, mesmo se a meta subiu depois.
+  DayLog addMeal(Meal meal, int goal) {
+    final after = copyWith(meals: [...meals, meal]);
+    return isDone(Habit.protein) ? after : after._checkProtein(goal);
+  }
 
   /// Apagar uma refeição desfaz a missão se a meta deixar de ser atingida.
   DayLog removeMeal(DateTime at, int goal) => copyWith(

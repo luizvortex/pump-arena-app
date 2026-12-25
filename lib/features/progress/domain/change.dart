@@ -56,7 +56,7 @@ class Change {
 /// O que um treino mudou.
 class Gain extends Change {
   Gain({required super.before, required super.after, required this.workout})
-    : super(at: workout.startedAt);
+    : super(at: workout.day);
 
   /// Já com o XP calculado.
   final Workout workout;

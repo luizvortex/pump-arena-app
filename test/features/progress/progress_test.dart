@@ -1,5 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pump_arena/features/food/domain/meal.dart';
+import 'package:pump_arena/features/hunter/data/hunter_store.dart';
+import 'package:pump_arena/features/hunter/domain/hunter.dart';
 import 'package:pump_arena/features/hunter/domain/hunter_class.dart';
+import 'package:pump_arena/features/missions/domain/habit.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
 import 'package:pump_arena/features/progress/data/progress_store.dart';
 import 'package:pump_arena/features/progress/domain/attribute.dart';
@@ -164,6 +170,104 @@ void main() {
         for (var i = 0; i < 5; i++) store.record(workout(1, minute: i)),
       ]);
       expect((await store.load()).totalReps, 5);
+    });
+
+    test('gravações de telas diferentes não se apagam', () async {
+      await Future.wait([
+        ProgressStore().record(workout(20)),
+        ProgressStore().log(now, (day) => day.change(Habit.water, 1)),
+        ProgressStore().log(now, (day) => day.change(Habit.sleep, 1)),
+      ]);
+      final day = (await ProgressStore().load()).day(now);
+      expect((day.count(Habit.water), day.isDone(Habit.sleep)), (1, true));
+    });
+
+    test('uma gravação com erro não prende as próximas', () async {
+      final broken = ProgressStore().log(now, (_) => throw StateError('x'));
+      final next = ProgressStore().record(workout(10));
+      await expectLater(broken, throwsStateError);
+      await next;
+      await ProgressStore().record(workout(10, minute: 1));
+      expect((await ProgressStore().load()).totalReps, 20);
+    });
+
+    test('mudar de fuso não tira o que já foi ganho', () async {
+      // Treinos feitos onde já era o dia seguinte, a partir da segunda.
+      final prefs = SharedPreferencesAsync();
+      await prefs.setStringList('treinos', [
+        for (final day in [14, 16, 18])
+          jsonEncode({
+            'at': DateTime(2026, 12, day - 1, 23, 30).millisecondsSinceEpoch,
+            'day': '2026-12-$day',
+            'reps': {'pushUp': 20},
+            'credited': {'pushUp': 20},
+            'cleared': true,
+            'floor': true,
+            'xp': 70,
+          }),
+      ]);
+      final progress = await ProgressStore().load();
+      // Os três andares seguem na mesma semana.
+      expect(progress.xp, 3 * 70 + 150);
+    });
+
+    test('o treino leva o dia; os antigos seguem o relógio', () async {
+      final prefs = SharedPreferencesAsync();
+      final old = workout(10, daysAgo: 1).toJson();
+      expect(old.containsKey('day'), isFalse);
+      await prefs.setStringList('treinos', [jsonEncode(old)]);
+      await ProgressStore().record(workout(20));
+      final saved = [
+        for (final line in (await prefs.getStringList('treinos'))!)
+          jsonDecode(line) as Map<String, Object?>,
+      ];
+      expect([for (final w in saved) w['day']], [null, '2026-12-23']);
+      expect(
+        [for (final w in (await ProgressStore().load()).workouts) w.day.day],
+        [22, 23],
+      );
+    });
+
+    test('dias ilegíveis ficam guardados antes de gravar por cima', () async {
+      final prefs = SharedPreferencesAsync();
+      await prefs.setString('dias', '{"2026-12-22":{"habi');
+      final store = ProgressStore();
+      await store.log(now, (day) => day.change(Habit.water, 1));
+      await store.log(now, (day) => day.change(Habit.water, 1));
+      expect((await store.load()).day(now).count(Habit.water), 2);
+      expect(await prefs.getStringList('dias-ilegiveis'), [
+        '{"2026-12-22":{"habi',
+      ]);
+    });
+
+    test(
+      'baixar a meta de proteína cumpre a missão; subir não desfaz',
+      () async {
+        await HunterStore().save(const Hunter(name: 'Ana'));
+        final store = ProgressStore();
+        final meal = Meal(at: now, label: 'Frango', protein: 90);
+        await store.changeRoutine(now, (routine) => routine.withProtein(100));
+        await store.log(now, (day) => day.addMeal(meal, 100));
+        Future<bool> done() async =>
+            (await store.load()).day(now).isDone(Habit.protein);
+        expect(await done(), isFalse);
+        await store.changeRoutine(now, (routine) => routine.withProtein(90));
+        expect(await done(), isTrue);
+        await store.changeRoutine(now, (routine) => routine.withProtein(120));
+        expect(await done(), isTrue);
+      },
+    );
+
+    test('refazer o registro com meta menor cumpre o treino do dia', () async {
+      final store = ProgressStore();
+      await HunterStore().save(
+        const Hunter(name: 'Ana', experience: Experience.regular),
+      );
+      await store.record(workout(15));
+      expect((await store.load()).day(now).workoutDone, isFalse);
+      await HunterStore().save(const Hunter(name: 'Ana'));
+      await store.checkDay(now);
+      expect((await store.load()).day(now).workoutDone, isTrue);
     });
 
     test('uma linha estragada não perde as outras', () async {

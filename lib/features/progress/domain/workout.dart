@@ -12,7 +12,8 @@ class Workout {
     this.credited = const {},
     this.xp = 0,
     this.portal,
-  });
+    DateTime? day,
+  }) : _day = day;
 
   /// Nulo se o que está guardado não dá para ler.
   static Workout? fromJson(Object? json) {
@@ -27,6 +28,13 @@ class Workout {
       floorCredited: json['floor'] == true,
       portal: switch (json['portal']) {
         final int at => DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
+        _ => null,
+      },
+      day: switch (json['day']) {
+        final String day => switch (DateTime.tryParse(day)) {
+          final date? => dayOf(date),
+          _ => null,
+        },
         _ => null,
       },
       xp: switch (json['xp']) {
@@ -67,9 +75,16 @@ class Workout {
   int get total => reps.values.fold(0, (a, b) => a + b);
   int get totalCredited => credited.values.fold(0, (a, b) => a + b);
 
-  /// Dia do treino, sem hora. Em UTC para a conta de dias não sofrer com
-  /// horário de verão.
-  DateTime get day => dayOf(startedAt);
+  /// Nulo nos treinos guardados antes de o dia ir junto.
+  final DateTime? _day;
+
+  /// Dia do treino, sem hora, onde a pessoa estava: mudar de fuso não o muda.
+  /// Em UTC para a conta de dias não sofrer com horário de verão.
+  DateTime get day => _day ?? dayOf(startedAt);
+
+  /// A data, como 2026-12-24.
+  static String dateLabel(DateTime day) =>
+      day.toIso8601String().substring(0, 10);
 
   static DateTime dayOf(DateTime at) => DateTime.utc(at.year, at.month, at.day);
 
@@ -85,5 +100,6 @@ class Workout {
     'floor': floorCredited,
     'xp': xp,
     'portal': ?portal?.millisecondsSinceEpoch,
+    if (_day case final day?) 'day': dateLabel(day),
   };
 }

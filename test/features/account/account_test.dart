@@ -9,6 +9,7 @@ import 'package:pump_arena/features/hunter/domain/hunter.dart';
 import 'package:pump_arena/features/missions/domain/day_log.dart';
 import 'package:pump_arena/features/missions/domain/habit.dart';
 import 'package:pump_arena/features/progress/data/progress_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -105,6 +106,25 @@ void main() {
     expect((await other.hunter())!.weightKg, 91);
     expect(other.restored, [true]);
     expect(other.account.health, isTrue);
+  });
+
+  test('o dia de cada treino vai junto, mesmo em outro fuso', () async {
+    // Guardado longe daqui: lá já era dia 25.
+    final line = jsonEncode({
+      'at': DateTime(2026, 12, 24, 23, 30).millisecondsSinceEpoch,
+      'day': '2026-12-25',
+      'reps': {'pushUp': 10},
+    });
+    final old = _Phone(server);
+    await old.rename('Luiz');
+    await SharedPreferencesAsync().setStringList('treinos', [line]);
+    await old.enter();
+    final fresh = _Phone(server);
+    await fresh.enter();
+    expect(
+      (await ProgressStore().load()).workouts.single.day,
+      DateTime.utc(2026, 12, 25),
+    );
   });
 
   test('mudança de um chega ao outro sem apagar a saúde dele', () async {

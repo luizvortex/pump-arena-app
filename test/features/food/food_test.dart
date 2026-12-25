@@ -78,6 +78,13 @@ void main() {
     expect(day.protein, 40);
   });
 
+  test('subir a meta e comer mais não tira a missão cumprida', () {
+    Meal meal(int hour, int protein) =>
+        Meal(at: DateTime(2026, 12, 23, hour), label: 'X', protein: protein);
+    final day = const DayLog().addMeal(meal(8, 100), 100);
+    expect(day.addMeal(meal(12, 10), 120).xp, day.xp);
+  });
+
   test('refeições voltam iguais, e dados estragados são ignorados', () {
     final day = const DayLog().addMeal(Meal.of(noon, {Food.egg: 1}, 0), 100);
     expect(DayLog.fromJson(day.toJson()).toJson(), day.toJson());
