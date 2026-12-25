@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../domain/account.dart';
+import '../../domain/account_gateway.dart';
 import '../pages/account_page.dart';
 
 /// Situação da conta, em uma linha.
@@ -34,7 +35,10 @@ AccountStatus accountStatus(Account account) => switch (account.state) {
   SyncState.waiting => (
     icon: Icons.cloud_off_outlined,
     color: AppColors.gold,
-    text: 'Sobe quando a internet voltar',
+    text: switch (account.problem) {
+      final problem? when problem != AccountError.offline => problem.message,
+      _ => 'Sobe quando a internet voltar',
+    },
   ),
   SyncState.conflict => (
     icon: Icons.warning_amber_rounded,

@@ -27,6 +27,9 @@ class Account extends ChangeNotifier {
   /// Junta mudanças seguidas em um envio só.
   static const delay = Duration(seconds: 4);
 
+  /// Quanto a saída espera pelo último envio.
+  static const leaveWait = Duration(seconds: 5);
+
   final AccountGateway _gateway;
 
   /// O progresso do aparelho foi trocado pelo da conta.
@@ -36,15 +39,29 @@ class Account extends ChangeNotifier {
 
   SyncState _state = SyncState.empty;
   DateTime? _savedAt;
+  bool _ready = false;
+
+  /// De quem são os campos abaixo.
+  String? _owner;
   bool _health = false;
+
+  /// O que a pessoa escolheu e a conta ainda não atendeu. Vale mais que a
+  /// marca e que a conta.
+  bool? _choice;
+  AccountError? _problem;
   ({SaveData local, RemoteSave remote})? _conflict;
   Timer? _timer;
   Future<void>? _running;
   bool _again = false;
   bool _disposed = false;
 
+  /// Já se sabe se há alguém na conta.
+  bool get ready => _ready;
   AccountUser? get user => _gateway.user;
   SyncState get state => _state;
+
+  /// Por que o envio espera, em [SyncState.waiting].
+  AccountError? get problem => _problem;
   DateTime? get savedAt => _savedAt;
 
   /// A pessoa aceitou guardar também corpo, sono, alimentação e tarefas.
@@ -56,8 +73,11 @@ class Account extends ChangeNotifier {
       await _gateway.start();
     } on AccountFailure catch (failure) {
       debugPrint('Conta não iniciada: $failure');
+      _ready = true;
+      _notify();
       return;
     }
+    _ready = true;
     await sync();
   }
 
@@ -82,42 +102,44 @@ class Account extends ChangeNotifier {
 
   Future<void> setHealth(bool on) async {
     _health = on;
+    _choice = on;
     _notify();
-    final user = this.user;
-    final mark = user == null ? null : await _local.mark(user.id);
-    if (mark != null) {
-      await _local.setMark((
-        user: mark.user,
-        revision: mark.revision,
-        text: mark.text,
-        health: on,
-      ));
-    }
+    if (user case final user?) await _local.setChoice(user.id, health: on);
     await sync();
   }
 
-  /// Sai da conta; o progresso continua no aparelho.
+  /// Sai da conta; o progresso continua no aparelho. A marca da cópia também,
+  /// para quem voltar seguir de onde parou.
   Future<void> signOut() async {
+    // O que ainda não subiu tem uma última chance.
+    final late = (_timer?.isActive ?? false) || _state == SyncState.waiting;
+    await (late ? sync() : _running)?.timeout(leaveWait, onTimeout: () {});
     _timer?.cancel();
-    await _running;
     await _gateway.signOut();
-    await _forget();
+    _forget();
   }
 
   Future<void> delete() async {
     _timer?.cancel();
     await _running;
     await _gateway.delete();
-    await _forget();
+    _forget();
+    await _local.clearMark();
+    await _local.clearChoice();
   }
 
-  Future<void> _forget() async {
-    await _local.clearMark();
+  /// Deixa de mostrar a conta anterior.
+  void _forget([String? owner]) {
+    _owner = owner;
     _conflict = null;
     _savedAt = null;
     _health = false;
+    _choice = null;
     _set(SyncState.empty);
   }
+
+  /// A conta mudou enquanto a rede respondia.
+  bool _left(AccountUser user) => this.user?.id != user.id;
 
   /// Tudo o que o app guarda, para a pessoa levar.
   Future<String> export() async => (await _local.read(health: true)).text;
@@ -131,8 +153,7 @@ class Account extends ChangeNotifier {
     try {
       if (keepLocal) {
         final local = await _local.read(health: _health);
-        final revision = await _gateway.save(conflict.remote.revision, local);
-        if (revision != null) await _settle(user, revision, local);
+        await _upload(user, conflict.remote.revision, local);
       } else {
         // Só completa com dados de saúde que já eram desta mesma conta.
         final mine = await _local.mark(user.id) != null;
@@ -164,26 +185,46 @@ class Account extends ChangeNotifier {
     do {
       _again = false;
       final user = this.user;
-      if (user == null) return;
+      if (user == null) return _forget();
+      if (user.id != _owner) _forget(user.id);
       _set(SyncState.syncing);
       try {
         // Repete se outro aparelho gravar no meio.
         for (var i = 0; i < 3; i++) {
           if (await _step(user)) break;
-          if (i == 2) _set(SyncState.waiting);
+          if (i == 2) _wait(AccountError.unknown);
         }
       } on Object catch (error) {
         debugPrint('Progresso não enviado: $error');
-        _set(SyncState.waiting);
+        if (_left(user)) continue;
+        _wait(error is AccountFailure ? error.error : AccountError.unknown);
       }
     } while (_again && !_disposed);
   }
 
   /// Verdadeiro quando não há mais o que fazer.
   Future<bool> _step(AccountUser user) async {
-    final mark = await _local.mark(user.id);
+    var mark = await _local.mark(user.id);
+    final choice = await _local.choice(user.id);
+    if (_left(user)) return true;
+    _choice ??= choice;
+    _health = _choice ?? mark?.health ?? _health;
     final remote = await _gateway.fetch();
-    _health = mark?.health ?? remote?.data.health ?? _health;
+    if (_left(user)) return true;
+    if (remote != null &&
+        remote.revision != mark?.revision &&
+        remote.data.text == await _local.sent(user.id)) {
+      // O envio chegou e só a resposta se perdeu: a cópia é deste aparelho.
+      mark = (
+        user: user.id,
+        revision: remote.revision,
+        text: remote.data.text,
+        health: remote.data.health,
+      );
+      await _local.setMark(mark);
+    }
+    // Sem escolha nova aqui, vale a mais recente, que está na conta.
+    _health = _choice ?? remote?.data.health ?? _health;
     final local = await _local.read(health: _health);
     _conflict = null;
 
@@ -192,14 +233,16 @@ class Account extends ChangeNotifier {
         _set(SyncState.empty);
         return true;
       }
-      await _restore(user, remote, over: null);
-      return true;
+      return _restore(user, remote, over: null);
     }
     if (remote != null && remote.data.text == local.text) {
       await _settle(user, remote.revision, local);
       return true;
     }
-    final changedHere = mark == null || mark.text != local.text;
+    // Ligar ou desligar a saúde não é mudança no progresso.
+    final changedHere =
+        mark == null ||
+        mark.text != (await _local.read(health: mark.health)).text;
     final changedThere = remote != null && mark?.revision != remote.revision;
     if (changedThere) {
       if (changedHere) {
@@ -208,28 +251,43 @@ class Account extends ChangeNotifier {
         return true;
       }
       // Um golpe pode ter sido gravado enquanto a cópia chegava.
-      if ((await _local.read(health: _health)).text != local.text) return false;
-      await _restore(user, remote, over: await _local.read(health: true));
-      return true;
+      final over = await _local.read(health: true);
+      if (SaveData(over.values, health: mark.health).text != mark.text) {
+        return false;
+      }
+      return _restore(user, remote, over: over);
     }
-    final revision = await _gateway.save(remote?.revision ?? 0, local);
+    return _upload(user, remote?.revision ?? 0, local);
+  }
+
+  /// Falso se outro aparelho gravou antes ou a escolha de saúde mudou.
+  Future<bool> _upload(AccountUser user, int expected, SaveData data) async {
+    await _local.setSent(user.id, data.text);
+    if (_left(user)) return true;
+    if (data.health != _health) return false;
+    final revision = await _gateway.save(expected, data);
+    // Se a pessoa saiu, [LocalSave.sent] ainda prova que a cópia é daqui.
+    if (_left(user)) return true;
     if (revision == null) return false;
-    await _settle(user, revision, local);
+    await _settle(user, revision, data);
     return true;
   }
 
   /// [over] é o progresso que já era desta conta, de onde saem os dados de
-  /// saúde que ela não guarda.
-  Future<void> _restore(
+  /// saúde que ela não guarda. Falso se ainda falta atender à escolha.
+  Future<bool> _restore(
     AccountUser user,
     RemoteSave remote, {
     required SaveData? over,
   }) async {
     final data = remote.data.withHealthOf(over);
+    // A marca de outra conta não vale para o progresso que vai entrar.
+    if (await _local.mark(user.id) == null) await _local.clearMark();
     await _local.replace(data);
-    _health = remote.data.health;
+    _health = _choice ?? remote.data.health;
     await _settle(user, remote.revision, remote.data);
     await onRestored(complete: data.hasBody);
+    return _health == remote.data.health;
   }
 
   Future<void> _settle(AccountUser user, int revision, SaveData data) async {
@@ -237,10 +295,21 @@ class Account extends ChangeNotifier {
       user: user.id,
       revision: revision,
       text: data.text,
-      health: _health,
+      health: data.health,
     ));
+    await _local.clearSent();
+    if (_left(user)) return;
+    if (_choice == data.health) {
+      _choice = null;
+      await _local.clearChoice();
+    }
     _savedAt = DateTime.now();
     _set(SyncState.saved);
+  }
+
+  void _wait(AccountError problem) {
+    _problem = problem;
+    _set(SyncState.waiting);
   }
 
   void _set(SyncState state) {

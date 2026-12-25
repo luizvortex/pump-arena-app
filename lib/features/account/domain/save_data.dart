@@ -16,6 +16,14 @@ class SaveData {
           },
   }, health: json['health'] == true);
 
+  /// O contrário de [text]; nulo se não der para ler.
+  static SaveData? parse(String text) {
+    final json = _map(text);
+    return json['values'] is Map<String, Object?>
+        ? SaveData.fromJson(json)
+        : null;
+  }
+
   static const hunterKey = 'cacador-2';
   static const _workoutsKey = 'treinos';
   static const _daysKey = 'dias';
@@ -54,8 +62,31 @@ class SaveData {
     },
   };
 
-  /// Sempre igual para o mesmo conteúdo, para comparar cópias.
-  late final String text = jsonEncode(toJson());
+  /// Sempre igual para o mesmo conteúdo, para comparar cópias: juntar dias
+  /// ou gravar de novo muda a ordem das chaves, não o progresso.
+  late final String text = jsonEncode({
+    ...toJson(),
+    'values': {
+      for (final key in values.keys.toList()..sort())
+        key: switch (values[key]) {
+          final List<Object?> list => [for (final line in list) _tidy(line)],
+          final value => _tidy(value),
+        },
+    },
+  });
+
+  static Object? _tidy(Object? value) {
+    final map = _map(value);
+    return map.isEmpty ? value : jsonEncode(_sorted(map));
+  }
+
+  static Object? _sorted(Object? json) => switch (json) {
+    final Map<String, Object?> map => {
+      for (final key in map.keys.toList()..sort()) key: _sorted(map[key]),
+    },
+    final List<Object?> list => [for (final item in list) _sorted(item)],
+    _ => json,
+  };
 
   String get name => '${_map(values[hunterKey])['name'] ?? ''}';
 
@@ -66,9 +97,10 @@ class SaveData {
   int get workouts => _workouts.length;
 
   /// Completa com os dados de saúde de [local], quando a conta não os tem.
+  /// Só nos dias deste progresso: os outros dias são do que foi deixado.
   SaveData withHealthOf(SaveData? local) {
     if (health || local == null) return this;
-    final days = _map(values[_daysKey]);
+    final days = _map(local.values[_daysKey]);
     final body = _map(local.values[hunterKey]);
     return SaveData({
       ...values,
@@ -78,14 +110,17 @@ class SaveData {
             if (body.containsKey(key)) key: body[key],
           ..._map(values[hunterKey]),
         }),
-      _daysKey: jsonEncode({
-        for (final MapEntry(:key, :value) in _map(
-          local.values[_daysKey],
-        ).entries)
-          key: value,
-        for (final MapEntry(:key, :value) in days.entries)
-          key: {..._mapOf(_map(local.values[_daysKey])[key]), ..._mapOf(value)},
-      }),
+      if (values.containsKey(_daysKey))
+        _daysKey: jsonEncode({
+          for (final MapEntry(:key, :value) in _map(values[_daysKey]).entries)
+            key: {
+              for (final MapEntry(key: name, value: own) in _mapOf(
+                days[key],
+              ).entries)
+                if (!_publicDayKeys.contains(name)) name: own,
+              ..._mapOf(value),
+            },
+        }),
       _routineKey: ?local.values[_routineKey],
     });
   }
