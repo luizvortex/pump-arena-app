@@ -29,6 +29,10 @@ class DuelResultPage extends StatelessWidget {
   final VoidCallback onAgain;
   final VoidCallback onClose;
 
+  /// A mesma nos dois arranjos: girar o celular não refaz a contagem.
+  Widget get _rating =>
+      _Rating(duel, result, key: GlobalObjectKey<State>(result));
+
   String get _line {
     final DuelScore(:mine, :rival, :rivalLeft) = result.score;
     final exercise = duel.exercise;
@@ -146,7 +150,7 @@ class DuelResultPage extends StatelessWidget {
                             children: [
                               line,
                               const SizedBox(height: 16),
-                              _Rating(duel, result),
+                              _rating,
                               const SizedBox(height: 16),
                               buttons,
                             ],
@@ -179,7 +183,7 @@ class DuelResultPage extends StatelessWidget {
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 12,
                                     ),
-                                    child: _Rating(duel, result),
+                                    child: _rating,
                                   ),
                                   line,
                                 ],
@@ -288,7 +292,7 @@ class _Score extends StatelessWidget {
 
 /// Runas que contam até o novo total; no treino, só o aviso.
 class _Rating extends StatelessWidget {
-  const _Rating(this.duel, this.result);
+  const _Rating(this.duel, this.result, {super.key});
 
   final Duel duel;
   final DuelResult result;

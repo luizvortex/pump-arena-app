@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/keep_screen_on.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../pose/domain/exercise.dart';
 import '../../domain/duel.dart';
@@ -55,6 +56,7 @@ class _DuelSearchPageState extends State<DuelSearchPage> {
   DuelError? _error;
   Duel? _duel;
   bool _handed = false;
+  bool _awake = false;
   Timer? _clock;
   Timer? _handOver;
 
@@ -69,11 +71,20 @@ class _DuelSearchPageState extends State<DuelSearchPage> {
     _clock?.cancel();
     _handOver?.cancel();
     unawaited(_leave());
+    _keepAwake(false);
     super.dispose();
+  }
+
+  /// A pessoa apoia o celular e espera: a tela não pode apagar.
+  void _keepAwake(bool on) {
+    if (on == _awake) return;
+    _awake = on;
+    unawaited(keepScreenOn(on));
   }
 
   Future<void> _find() async {
     final search = ++_search;
+    _keepAwake(true);
     _searching = true;
     _seconds = 0;
     _error = null;
@@ -95,6 +106,7 @@ class _DuelSearchPageState extends State<DuelSearchPage> {
     _searching = false;
     _clock?.cancel();
     if (duel == null) {
+      _keepAwake(false);
       setState(() => _error = error);
       return;
     }

@@ -218,6 +218,38 @@ void main() {
     expect(server.count('duel_find'), 1);
   });
 
+  check('pergunta presa que chega depois da saída não volta à fila', (
+    tester,
+    gateway,
+  ) async {
+    final stuck = Completer<Object?>();
+    server.answers['duel_find'] = () => stuck.future;
+    unawaited(gateway.find(Exercise.squat, card));
+    await tester.pump();
+    await tester.pump(SupabaseDuelGateway.timeout);
+    await gateway.leave();
+    expect(server.count('duel_leave'), 1);
+    stuck.complete(waiting());
+    await tester.pump();
+    expect(server.count('duel_leave'), 2);
+  });
+
+  check('pergunta presa que chega durante a procura não sai da fila', (
+    tester,
+    gateway,
+  ) async {
+    final stuck = Completer<Object?>();
+    server.answers['duel_find'] = () => stuck.future;
+    unawaited(gateway.find(Exercise.squat, card));
+    await tester.pump();
+    server.answers['duel_find'] = waiting;
+    await tester.pump(SupabaseDuelGateway.timeout);
+    stuck.complete(waiting());
+    await tester.pump();
+    expect(server.count('duel_leave'), 0);
+    await gateway.leave();
+  });
+
   check('sair no instante do combinado', (tester, gateway) async {
     final reply = Completer<Object?>();
     server.answers['duel_find'] = () => reply.future;

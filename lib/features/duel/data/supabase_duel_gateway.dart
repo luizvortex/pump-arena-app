@@ -61,10 +61,12 @@ class SupabaseDuelGateway implements DuelGateway {
   Future<void> _look(_Search search) async {
     if (search.over) return;
     final sent = _now();
-    final asked = _ask('duel_find', {
-      'exercise': search.exercise.name,
-      'card': search.card.toJson(),
-    }, (reply) => search.read(reply, sent, _now()));
+    final asked = _ask(
+      'duel_find',
+      {'exercise': search.exercise.name, 'card': search.card.toJson()},
+      (reply) => search.read(reply, sent, _now()),
+      onLate: _leaveAgain,
+    );
     search.asked = asked;
     try {
       final duel = await asked;
@@ -110,6 +112,19 @@ class SupabaseDuelGateway implements DuelGateway {
     } on DuelFailure {
       // Sem conexão, o servidor tira da fila sozinho em 5 s.
     }
+  }
+
+  /// Uma pergunta presa na rede chegou depois do prazo. Se já não há procura,
+  /// ela pode ter posto a pessoa de volta na fila.
+  void _leaveAgain() {
+    if (_search case final search? when !search.over) return;
+    unawaited(
+      _ask(
+        'duel_leave',
+        const {},
+        (_) {},
+      ).catchError((_) {}, test: (error) => error is DuelFailure),
+    );
   }
 
   @override
@@ -170,12 +185,18 @@ class SupabaseDuelGateway implements DuelGateway {
   Future<T> _ask<T>(
     String function,
     Map<String, Object?> params,
-    T Function(Map<String, Object?> reply) read,
-  ) async {
+    T Function(Map<String, Object?> reply) read, {
+    void Function()? onLate,
+  }) async {
+    Future<Object?>? asked;
     try {
-      final reply = await _rpc(function, params).timeout(timeout);
+      asked = _rpc(function, params);
+      final reply = await asked.timeout(timeout);
       return read(reply as Map<String, Object?>);
     } on Object catch (error, stack) {
+      if (error is TimeoutException && onLate != null) {
+        asked?.then((_) => onLate(), onError: (_) {}).ignore();
+      }
       Error.throwWithStackTrace(DuelFailure(errorOf(error)), stack);
     }
   }
