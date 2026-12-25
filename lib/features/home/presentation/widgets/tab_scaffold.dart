@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/whole_words.dart';
 
 /// Corpo rolável das abas, com folga para o menu.
 class TabBody extends StatelessWidget {
@@ -43,11 +44,13 @@ class TabTitle extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
-        child: Text(
-          title,
-          style: Theme.of(
-            context,
-          ).textTheme.displayLarge?.copyWith(fontSize: 32),
+        child: WholeWords(
+          child: Text(
+            title,
+            style: Theme.of(
+              context,
+            ).textTheme.displayLarge?.copyWith(fontSize: 32),
+          ),
         ),
       ),
       GoldChip(gold),
@@ -118,11 +121,13 @@ class SectionTitle extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(
-              title,
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(fontSize: 18),
+            child: WholeWords(
+              child: Text(
+                title,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontSize: 18),
+              ),
             ),
           ),
         ),

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_icons.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../domain/clan.dart';
 import '../../domain/clan_gateway.dart';
 import '../../domain/clan_hall.dart';
@@ -139,13 +140,15 @@ class ClanHeading extends StatelessWidget {
               constraints: BoxConstraints(maxWidth: box.maxWidth - 44),
               child: Semantics(
                 header: true,
-                child: Text(
-                  title.toUpperCase(),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontSize: 13,
-                    letterSpacing: 2,
-                    color: color,
+                child: WholeWords(
+                  child: Text(
+                    title.toUpperCase(),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontSize: 13,
+                      letterSpacing: 2,
+                      color: color,
+                    ),
                   ),
                 ),
               ),
@@ -207,11 +210,13 @@ class ClanFact extends StatelessWidget {
         icon,
         const SizedBox(width: 5),
         Flexible(
-          child: Text(
-            label,
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.copyWith(fontSize: 13, color: color),
+          child: WholeWords(
+            child: Text(
+              label,
+              style: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(fontSize: 13, color: color),
+            ),
           ),
         ),
       ],
@@ -428,6 +433,7 @@ Future<bool> sureAbout(
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(title),
         content: Text(
           detail,

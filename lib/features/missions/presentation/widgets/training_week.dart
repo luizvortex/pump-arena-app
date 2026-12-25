@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../progress/domain/progress.dart';
 
 /// Dias treinados na semana.
@@ -32,18 +33,22 @@ class TrainingWeek extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 flex: 3,
-                child: Text(switch (streak) {
-                  0 => 'Comece a sequência',
-                  1 => 'Sequência: 1 treino',
-                  _ => 'Sequência: $streak treinos',
-                }, style: text.labelLarge?.copyWith(fontSize: 15)),
+                child: WholeWords(
+                  child: Text(switch (streak) {
+                    0 => 'Comece a sequência',
+                    1 => 'Sequência: 1 treino',
+                    _ => 'Sequência: $streak treinos',
+                  }, style: text.labelLarge?.copyWith(fontSize: 15)),
+                ),
               ),
               Expanded(
                 flex: 2,
-                child: Text(
-                  '${trained.length} de $goal na semana',
-                  textAlign: TextAlign.right,
-                  style: small,
+                child: WholeWords(
+                  child: Text(
+                    '${trained.length} de $goal na semana',
+                    textAlign: TextAlign.right,
+                    style: small,
+                  ),
                 ),
               ),
             ],

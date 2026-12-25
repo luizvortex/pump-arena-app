@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../domain/mission.dart';
 
 /// Missão com barra de progresso, que avança sozinha.
@@ -31,9 +32,11 @@ class MissionRow extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          mission.title,
-                          style: text.labelLarge?.copyWith(fontSize: 15),
+                        child: WholeWords(
+                          child: Text(
+                            mission.title,
+                            style: text.labelLarge?.copyWith(fontSize: 15),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -111,7 +114,12 @@ class CheckCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: text.labelLarge?.copyWith(fontSize: 15)),
+                  WholeWords(
+                    child: Text(
+                      title,
+                      style: text.labelLarge?.copyWith(fontSize: 15),
+                    ),
+                  ),
                   const SizedBox(height: 2),
                   Text(
                     detail,

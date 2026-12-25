@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_button.dart';
 import '../../../../core/widgets/meter.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../duel/presentation/widgets/hex_avatar.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../../pose/domain/exercise.dart';
@@ -523,7 +524,12 @@ class _Bar extends StatelessWidget {
         children: [
           SizedBox(
             width: 44,
-            child: Text(label, style: style?.copyWith(color: AppColors.muted)),
+            child: WholeWords(
+              child: Text(
+                label,
+                style: style?.copyWith(color: AppColors.muted),
+              ),
+            ),
           ),
           Expanded(child: child),
           const SizedBox(width: 10),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../hunter/domain/hunter_class.dart';
 import '../../../hunter/presentation/widgets/class_emblem.dart';
 
@@ -190,12 +191,14 @@ class _ClassDrawState extends State<ClassDraw> with TickerProviderStateMixin {
         const SizedBox(height: 16),
         Transform.scale(
           scale: 1 + 0.4 * pow(1 - _reveal.value, 3),
-          child: Text(
-            result.label.toUpperCase(),
-            textAlign: TextAlign.center,
-            style: text.displayLarge?.copyWith(
-              fontSize: 52,
-              color: result.color,
+          child: WholeWords(
+            child: Text(
+              result.label.toUpperCase(),
+              textAlign: TextAlign.center,
+              style: text.displayLarge?.copyWith(
+                fontSize: 52,
+                color: result.color,
+              ),
             ),
           ),
         ),

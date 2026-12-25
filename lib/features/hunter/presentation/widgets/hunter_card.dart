@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../rank/domain/rank.dart';
 import '../../domain/hunter.dart';
 import 'avatar_view.dart';
@@ -65,9 +66,11 @@ class HunterCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            hunter.name.toUpperCase(),
-                            style: text.displayLarge?.copyWith(fontSize: 34),
+                          WholeWords(
+                            child: Text(
+                              hunter.name.toUpperCase(),
+                              style: text.displayLarge?.copyWith(fontSize: 34),
+                            ),
                           ),
                           Text(
                             hunterClass.label,
@@ -102,12 +105,14 @@ class HunterCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
-                            value,
-                            textAlign: TextAlign.right,
-                            style: text.labelLarge?.copyWith(
-                              fontSize: 15,
-                              height: 1.45,
+                          child: WholeWords(
+                            child: Text(
+                              value,
+                              textAlign: TextAlign.right,
+                              style: text.labelLarge?.copyWith(
+                                fontSize: 15,
+                                height: 1.45,
+                              ),
                             ),
                           ),
                         ),

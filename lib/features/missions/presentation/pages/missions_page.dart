@@ -7,6 +7,7 @@ import '../../../../core/utils/pick_time.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/segments.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../../hunter/domain/hunter.dart';
 import '../../../progress/domain/progress.dart';
@@ -288,9 +289,11 @@ class _ProteinCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        mission.title,
-                        style: text.labelLarge?.copyWith(fontSize: 15),
+                      WholeWords(
+                        child: Text(
+                          mission.title,
+                          style: text.labelLarge?.copyWith(fontSize: 15),
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -359,7 +362,11 @@ class _Chest extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text(title, style: text.labelLarge)),
+                    Expanded(
+                      child: WholeWords(
+                        child: Text(title, style: text.labelLarge),
+                      ),
+                    ),
                     Text(
                       open ? 'Aberto' : '$done de $goal',
                       style: text.labelLarge?.copyWith(

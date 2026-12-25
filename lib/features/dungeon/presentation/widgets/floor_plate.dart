@@ -113,55 +113,64 @@ class FloorPlate extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (current && avatar != null)
-                          Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.ice,
-                                width: 2,
+                  // Dentro da largura do alto, a mais estreita.
+                  FractionallySizedBox(
+                    widthFactor: 1 - 2 * shape.topInset,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (current && avatar != null)
+                            Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.ice,
+                                  width: 2,
+                                ),
+                              ),
+                              child: AvatarView(
+                                avatar: avatar!,
+                                size: 50,
+                                radius: 25,
+                              ),
+                            )
+                          else if (status != FloorStatus.open)
+                            Icon(
+                              locked ? Icons.lock : Icons.check_circle,
+                              color: color,
+                              size: 24,
+                            ),
+                          const SizedBox(width: 12),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'ANDAR $number',
+                                    style: text.displayLarge?.copyWith(
+                                      fontSize: 25,
+                                      letterSpacing: 1.5,
+                                      color: locked ? AppColors.muted : null,
+                                    ),
+                                  ),
+                                  Text(
+                                    detail,
+                                    style: text.labelLarge?.copyWith(
+                                      fontSize: 13,
+                                      color: color,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            child: AvatarView(
-                              avatar: avatar!,
-                              size: 50,
-                              radius: 25,
-                            ),
-                          )
-                        else if (status != FloorStatus.open)
-                          Icon(
-                            locked ? Icons.lock : Icons.check_circle,
-                            color: color,
-                            size: 24,
                           ),
-                        const SizedBox(width: 12),
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'ANDAR $number',
-                              style: text.displayLarge?.copyWith(
-                                fontSize: 25,
-                                letterSpacing: 1.5,
-                                color: locked ? AppColors.muted : null,
-                              ),
-                            ),
-                            Text(
-                              detail,
-                              style: text.labelLarge?.copyWith(
-                                fontSize: 13,
-                                color: color,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],

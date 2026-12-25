@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_icons.dart';
 import '../../../../core/widgets/segments.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../home/presentation/widgets/tab_scaffold.dart';
 import '../../../hunter/domain/avatar.dart';
 import '../../../hunter/domain/hunter_class.dart';
@@ -289,11 +290,13 @@ class _ShopTitle extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(
-              title,
-              style: Theme.of(
-                context,
-              ).textTheme.displayLarge?.copyWith(fontSize: 23),
+            child: WholeWords(
+              child: Text(
+                title,
+                style: Theme.of(
+                  context,
+                ).textTheme.displayLarge?.copyWith(fontSize: 23),
+              ),
             ),
           ),
         ),
@@ -328,6 +331,19 @@ class _ClassOffer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    // Com letra bem grande, ao lado não sobra largura para o texto.
+    final below = MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    final price = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.ice,
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Text(
+        HunterClass.choicePrice,
+        style: text.labelLarge?.copyWith(fontSize: 14, color: AppColors.ink),
+      ),
+    );
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -343,39 +359,29 @@ class _ClassOffer extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Escolher sua classe',
-                      style: text.labelLarge?.copyWith(fontSize: 15),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      [for (final c in HunterClass.values) c.label].join(', '),
-                      style: text.bodyLarge?.copyWith(
-                        fontSize: 13,
-                        height: 1.3,
+                    WholeWords(
+                      child: Text(
+                        'Escolher sua classe',
+                        style: text.labelLarge?.copyWith(fontSize: 15),
                       ),
                     ),
+                    const SizedBox(height: 2),
+                    WholeWords(
+                      child: Text(
+                        [
+                          for (final c in HunterClass.values) c.label,
+                        ].join(', '),
+                        style: text.bodyLarge?.copyWith(
+                          fontSize: 13,
+                          height: 1.3,
+                        ),
+                      ),
+                    ),
+                    if (below) ...[const SizedBox(height: 10), price],
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.ice,
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Text(
-                  HunterClass.choicePrice,
-                  style: text.labelLarge?.copyWith(
-                    fontSize: 14,
-                    color: AppColors.ink,
-                  ),
-                ),
-              ),
+              if (!below) ...[const SizedBox(width: 10), price],
             ],
           ),
         ),

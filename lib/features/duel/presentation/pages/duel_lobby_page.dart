@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../hunter/presentation/widgets/class_emblem.dart';
 import '../../../pose/domain/exercise.dart';
 import '../../../ranked/domain/breath.dart';
@@ -225,13 +226,15 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
     ],
   );
 
-  Widget _title(double size) => Text(
-    widget.exercise.singular.toUpperCase(),
-    style: Theme.of(context).textTheme.displayLarge?.copyWith(
-      fontSize: size,
-      height: 1,
-      color: widget.exercise.color,
-      shadows: const [Shadow(color: AppColors.ink, blurRadius: 16)],
+  Widget _title(double size) => WholeWords(
+    child: Text(
+      widget.exercise.singular.toUpperCase(),
+      style: Theme.of(context).textTheme.displayLarge?.copyWith(
+        fontSize: size,
+        height: 1,
+        color: widget.exercise.color,
+        shadows: const [Shadow(color: AppColors.ink, blurRadius: 16)],
+      ),
     ),
   );
 
@@ -271,9 +274,11 @@ class _DuelLobbyPageState extends State<DuelLobbyPage> {
                     ClassEmblem(hunterClass: card.hunterClass, size: 22),
                     const SizedBox(width: 8),
                     Flexible(
-                      child: Text(
-                        card.hunterClass.label,
-                        style: text.labelLarge?.copyWith(fontSize: 15),
+                      child: WholeWords(
+                        child: Text(
+                          card.hunterClass.label,
+                          style: text.labelLarge?.copyWith(fontSize: 15),
+                        ),
                       ),
                     ),
                   ],

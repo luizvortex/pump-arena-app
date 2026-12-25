@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/meter.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../../progress/domain/progress.dart';
 import '../../domain/first_mission.dart';
 import 'rank_emblem.dart';
@@ -37,9 +38,11 @@ class FirstMissionsCard extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            'Revele seu rank',
-                            style: text.labelLarge,
+                          child: WholeWords(
+                            child: Text(
+                              'Revele seu rank',
+                              style: text.labelLarge,
+                            ),
                           ),
                         ),
                         Text(

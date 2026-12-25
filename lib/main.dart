@@ -152,6 +152,7 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
     final review = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Falta o seu corpo'),
         content: const Text(
           'Peso, altura, idade e objetivo não estavam na conta. Reveja o '

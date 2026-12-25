@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/choice_tile.dart';
 import '../../../../core/widgets/segments.dart';
+import '../../../../core/widgets/whole_words.dart';
 import '../../domain/avatar.dart';
 import 'avatar_view.dart';
 
@@ -215,12 +216,14 @@ class _AvatarEditorState extends State<AvatarEditor> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
-                        label(value),
-                        textAlign: TextAlign.center,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.labelLarge?.copyWith(fontSize: 13),
+                      WholeWords(
+                        child: Text(
+                          label(value),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.labelLarge?.copyWith(fontSize: 13),
+                        ),
                       ),
                     ],
                   ),
