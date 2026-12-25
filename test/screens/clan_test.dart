@@ -9,6 +9,7 @@ import 'package:pump_arena/core/theme/app_theme.dart';
 import 'package:pump_arena/core/widgets/game_button.dart';
 import 'package:pump_arena/core/widgets/image_layers.dart';
 import 'package:pump_arena/features/clan/domain/clan.dart';
+import 'package:pump_arena/features/clan/domain/clan_day.dart';
 import 'package:pump_arena/features/clan/domain/clan_gateway.dart';
 import 'package:pump_arena/features/clan/domain/clan_hall.dart';
 import 'package:pump_arena/features/clan/domain/crest.dart';
@@ -21,7 +22,9 @@ import 'package:pump_arena/features/duel/data/training_duel_gateway.dart';
 import 'package:pump_arena/features/duel/domain/duel.dart';
 import 'package:pump_arena/features/hunter/data/hunter_store.dart';
 import 'package:pump_arena/features/hunter/domain/hunter.dart';
+import 'package:pump_arena/features/pose/data/simulated_pose_source.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
+import 'package:pump_arena/features/pose/presentation/pages/workout_page.dart';
 import 'package:pump_arena/features/progress/data/progress_store.dart';
 import 'package:pump_arena/features/progress/domain/workout.dart';
 import 'package:pump_arena/features/reminders/domain/reminder_plan.dart';
@@ -227,6 +230,21 @@ void main() {
   });
 
   group('procurando clã', () {
+    testWidgets('clã que passou a pedir aprovação não dá boas-vindas', (
+      tester,
+    ) async {
+      setScreen(tester);
+      // A página abriu com ele aberto; o servidor só guardou o pedido.
+      final server = searching();
+      server.effects['join'] = () => const ClanHome(sent: {'corvos'});
+      await open(tester, server);
+      await tapSeen(tester, find.text('Corvos do Sul'));
+      await tapSeen(tester, find.text('ENTRAR NO CLÃ'));
+      expect(find.text('CANCELAR PEDIDO'), findsOneWidget);
+      expect(find.textContaining('Pedido enviado'), findsOneWidget);
+      expect(find.textContaining('Bem-vindo'), findsNothing);
+    });
+
     testWidgets('recomenda, busca e filtra', (tester) async {
       setScreen(tester);
       final server = searching();
@@ -762,11 +780,12 @@ void main() {
           InMemorySharedPreferencesAsync.empty(),
     );
 
+    // No dia do clã, que começa às 3h UTC, e não no do aparelho.
     Future<void> record(int reps, {int minute = 0}) {
-      final today = DateTime.now();
+      final today = clanDay(DateTime.now());
       return ProgressStore().record(
         Workout(
-          startedAt: DateTime(today.year, today.month, today.day, 0, minute),
+          startedAt: today.add(Duration(hours: 3, minutes: minute)),
           reps: {Exercise.pushUp: reps},
           cleared: false,
         ),
@@ -827,6 +846,35 @@ void main() {
       await record(12);
       await back(tester);
       expect(server.struck, {Exercise.pushUp: 12});
+    });
+
+    testWidgets('sair do treino pelo voltar manda os golpes', (tester) async {
+      final server = FakeClans(inClan());
+      await start(tester, server);
+      Future<void> advance(int seconds) async {
+        for (var i = 0; i < seconds * 20; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      }
+
+      final navigator = tester.state<NavigatorState>(
+        find.byType(Navigator).first,
+      );
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => WorkoutPage(source: SimulatedPoseSource()),
+          ),
+        ),
+      );
+      await advance(9);
+      // O treino só é guardado no fim da volta, depois de a casca aparecer.
+      navigator.pop();
+      await advance(5);
+      final saved = (await ProgressStore().load()).workouts.single;
+      expect(saved.total, greaterThan(0));
+      expect(server.struck, saved.reps);
+      expect(server.count('strike'), 1);
     });
 
     testWidgets('sem internet, o golpe vai na próxima vez', (tester) async {
