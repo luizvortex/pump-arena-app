@@ -82,6 +82,8 @@ class DailyPortal {
     return drawn;
   }
 
+  bool isOpenAt(DateTime now) => Workout.dayOf(now) == day;
+
   /// Quanto falta para fechar, à meia-noite do aparelho.
   static Duration timeLeft(DateTime now) =>
       DateTime(now.year, now.month, now.day + 1).difference(now);

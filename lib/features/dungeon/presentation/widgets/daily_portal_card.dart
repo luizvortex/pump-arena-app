@@ -85,13 +85,21 @@ class _DailyPortalWatcherState extends State<DailyPortalWatcher> {
     });
   }
 
-  void _enter() => unawaited(
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => DailyPortalPage(portal: _portal, demo: widget.demo),
+  void _enter() {
+    // O cartão só se refaz a cada minuto: o dia pode ter virado antes.
+    final portal = _portal.isOpenAt(_now) ? _portal : DailyPortal.of(_now);
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => DailyPortalPage(
+            portal: portal,
+            demo: widget.demo,
+            clock: widget.clock,
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

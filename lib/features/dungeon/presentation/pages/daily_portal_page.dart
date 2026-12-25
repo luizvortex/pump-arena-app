@@ -11,10 +11,18 @@ import '../widgets/portal_frame.dart';
 
 /// Diante do portal de hoje: a regra, antes de entrar.
 class DailyPortalPage extends StatefulWidget {
-  const DailyPortalPage({super.key, required this.portal, this.demo = false});
+  const DailyPortalPage({
+    super.key,
+    required this.portal,
+    this.demo = false,
+    this.clock,
+  });
 
   final DailyPortal portal;
   final bool demo;
+
+  /// Só para testes: que horas são.
+  final DateTime Function()? clock;
 
   @override
   State<DailyPortalPage> createState() => _DailyPortalPageState();
@@ -25,40 +33,85 @@ class _DailyPortalPageState extends State<DailyPortalPage> {
     scope: widget.demo ? 'demonstracao' : 'progresso',
   );
 
+  late final AppLifecycleListener _lifecycle;
+  Timer? _midnight;
+  late DailyPortal _portal = widget.portal;
+
   /// Nulo enquanto carrega.
   int? _defeated;
 
   @override
   void initState() {
     super.initState();
-    unawaited(_load());
+    // Em segundo plano o tempo do Timer pode não andar.
+    _lifecycle = AppLifecycleListener(onShow: _renew);
+    if (!_renew()) unawaited(_load());
+    _waitMidnight();
+  }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  DateTime get _now => (widget.clock ?? DateTime.now)();
+
+  void _waitMidnight() {
+    final left = DailyPortal.timeLeft(_now) + const Duration(seconds: 1);
+    _midnight = Timer(left, () {
+      _renew();
+      _waitMidnight();
+    });
   }
 
   Future<void> _load() async {
-    final defeated = await _store.load(widget.portal);
-    if (mounted) setState(() => _defeated = defeated);
+    final portal = _portal;
+    final defeated = await _store.load(portal);
+    if (mounted && portal == _portal) setState(() => _defeated = defeated);
   }
 
-  void _onDefeated(int count) {
-    setState(() => _defeated = count);
-    unawaited(_store.save(widget.portal, count));
+  /// Depois da meia-noite, troca pelo portal de hoje. Verdadeiro se trocou.
+  bool _renew() {
+    final now = _now;
+    if (_portal.isOpenAt(now)) return false;
+    setState(() {
+      _portal = DailyPortal.of(now);
+      _defeated = null;
+    });
+    unawaited(_load());
+    return true;
   }
 
-  void _enter(int defeated) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => PositionGuidePage(
-        dungeon: widget.portal.dungeon,
-        startAt: defeated,
-        onDefeated: _onDefeated,
-        demo: widget.demo,
+  /// [portal] é o da luta: quem já estava nele na virada vai até o fim.
+  void _onDefeated(DailyPortal portal, int count) {
+    if (portal == _portal) setState(() => _defeated = count);
+    unawaited(_store.save(portal, count));
+  }
+
+  void _enter(int defeated) {
+    if (_renew()) return;
+    final portal = _portal;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PositionGuidePage(
+            dungeon: portal.dungeon,
+            startAt: defeated,
+            onDefeated: (count) => _onDefeated(portal, count),
+            demo: widget.demo,
+            clock: widget.clock,
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final portal = widget.portal;
+    final portal = _portal;
     final defeated = _defeated;
     final done = (defeated ?? 0) >= portal.enemies;
     final exercise = portal.exercise.singular;
