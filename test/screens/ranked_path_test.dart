@@ -125,6 +125,22 @@ void main() {
     });
   }
 
+  testWidgets('cada andar tem a sua arena, e o topo se acende', (tester) async {
+    await show(tester, const Ranked(runes: 2000));
+    await tester.pumpAndSettle();
+    final scroll = tester.widget<ListView>(find.byType(ListView)).controller!;
+    for (var i = 0; i < Ranked.floors; i++) {
+      scroll.jumpTo(170 + 838.0 * i);
+      await tester.pump();
+      seen(tester, 'ANDAR ${i + 1}');
+      await shot(tester, 'w6-andar-${i + 1}');
+    }
+    scroll.jumpTo(scroll.position.maxScrollExtent);
+    await tester.pump();
+    seen(tester, 'TOPO');
+    await shot(tester, 'w6-topo');
+  });
+
   testWidgets('a vitória abre o andar', (tester) async {
     await show(tester, const Ranked(runes: 810), from: 780);
     await tester.pump();
@@ -138,12 +154,11 @@ void main() {
     await tester.pumpAndSettle();
     seen(tester, 'Você · 810');
     seen(tester, 'Novo andar aberto');
-    expect(
-      tester
-          .widgetList<FloatingPortal>(find.byType(FloatingPortal))
-          .map((island) => island.place),
-      contains(PortalPlace.spiders),
-    );
+    final spiders = tester
+        .widgetList<TowerFloor>(find.byType(TowerFloor))
+        .where((floor) => floor.place == PortalPlace.spiders);
+    expect(spiders, isNotEmpty);
+    expect(spiders.every((floor) => floor.open == 1), isTrue);
     await shot(tester, 'w5-aberto');
   });
 

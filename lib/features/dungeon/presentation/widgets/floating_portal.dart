@@ -8,6 +8,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_page.dart';
 
 part 'floor_life.dart';
+part 'tower_floor.dart';
 
 /// O lugar de cada andar da torre: uma ilha própria, e não a mesma com outra
 /// cor. Os três primeiros são também os portais da campanha.

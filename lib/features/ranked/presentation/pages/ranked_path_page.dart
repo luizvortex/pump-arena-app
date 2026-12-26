@@ -11,9 +11,8 @@ import '../../domain/ranked.dart';
 import '../mode_style.dart';
 import '../widgets/prize_icon.dart';
 
-/// A torre inteira: as ilhas flutuam uma sobre a outra, e uma luz sobe por
-/// elas com as runas, com os prêmios dos dois lados. Andar trancado é só uma
-/// sombra.
+/// A torre inteira: cada andar é uma arena, e uma luz sobe pelo meio com as
+/// runas, com os prêmios dos dois lados. Andar trancado é só pedra e sombra.
 class RankedPathPage extends StatefulWidget {
   const RankedPathPage(this.ranked, {super.key, required this.mode, this.from});
 
@@ -59,7 +58,7 @@ class _RankedPathPageState extends State<RankedPathPage>
     final offset = widget.from != null
         ? base - 110
         : max(
-            base - 16,
+            base - 80 * sizes.scale,
             base + sizes.below + sizes.beam * ranked.climbed - height + 170,
           );
     return ScrollController(
@@ -71,18 +70,25 @@ class _RankedPathPageState extends State<RankedPathPage>
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final color = widget.mode.color;
-    final sizes = _Sizes(
-      MediaQuery.textScalerOf(context).scale(13) / 13,
-      MediaQuery.paddingOf(context),
-    );
     return Scaffold(
       backgroundColor: AppColors.ink,
       body: LayoutBuilder(
         builder: (context, area) {
+          final sizes = _Sizes(
+            min(area.maxWidth, 480),
+            MediaQuery.textScalerOf(context).scale(13) / 13,
+            MediaQuery.paddingOf(context),
+          );
           final scroll = _scroll ??= _start(sizes, area.maxHeight);
           return Stack(
             children: [
-              Positioned.fill(child: _Tower(scroll)),
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/game/tower/ceu.webp',
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
+                ),
+              ),
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
@@ -98,25 +104,17 @@ class _RankedPathPageState extends State<RankedPathPage>
                         controller: scroll,
                         // De baixo para cima, como se sobe.
                         reverse: true,
-                        padding: EdgeInsets.only(bottom: sizes.foot),
-                        itemCount: Ranked.floors + 1,
-                        itemBuilder: (context, i) => i == Ranked.floors
-                            ? SizedBox(
-                                height: sizes.head,
-                                child: const Align(
-                                  alignment: Alignment(0, 0.8),
-                                  child: _Top(),
-                                ),
-                              )
-                            : SizedBox(
-                                height: sizes.block,
-                                child: _Floor(
-                                  i,
-                                  now: now,
-                                  sizes: sizes,
-                                  color: color,
-                                ),
-                              ),
+                        itemCount: Ranked.floors + 2,
+                        itemBuilder: (context, i) => switch (i) {
+                          0 => _Foot(now: now, sizes: sizes),
+                          <= Ranked.floors => _Floor(
+                            i - 1,
+                            now: now,
+                            sizes: sizes,
+                            color: color,
+                          ),
+                          _ => _Top(now: now, sizes: sizes),
+                        },
                       );
                     },
                   ),
@@ -172,20 +170,30 @@ class _RankedPathPageState extends State<RankedPathPage>
 
 /// Alturas da subida, medidas de baixo para cima. Letra maior abre espaço.
 class _Sizes {
-  _Sizes(double scale, EdgeInsets safe)
-    : title = 66 * max(1, scale),
-      beam = max(372, 2.5 * (80 + 52 * scale)),
-      foot = 24 + safe.bottom,
-      head = 200 + safe.top;
+  _Sizes(this.width, double text, EdgeInsets safe)
+    : scale = width / 411,
+      beam = max(372, 2.5 * (80 + 52 * text)),
+      _bottom = safe.bottom,
+      _top = safe.top;
 
-  static const island = 262.0;
+  final double width;
 
-  final double title;
+  /// A torre foi desenhada para uma tela de 411.
+  final double scale;
 
   /// O trecho de luz de um andar até o próximo.
   final double beam;
-  final double foot;
-  final double head;
+  final double _bottom;
+  final double _top;
+
+  /// Quanto vale na tela uma medida do desenho dos andares.
+  double get unit => 0.82 * scale;
+
+  /// A placa com o nome, na borda do andar.
+  double get title => 60 * scale;
+  double get island => 406 * scale;
+  double get foot => 250 * scale + _bottom;
+  double get head => below + 150 + _top;
 
   /// Da base do andar até onde a luz começa.
   double get below => title + island;
@@ -226,6 +234,7 @@ class _Moment {
   double lit(int index) =>
       (runes / Ranked.runesPerFloor - index).clamp(0.0, 1.0);
 
+  /// O topo conta como o andar depois do último.
   double open(int index) => index == opening
       ? unlock
       : ranked.best >= index * Ranked.runesPerFloor
@@ -233,55 +242,68 @@ class _Moment {
       : 0;
 }
 
-/// A torre da história, ao fundo. Anda mais devagar que as ilhas.
-class _Tower extends StatelessWidget {
-  const _Tower(this.scroll);
-
-  final ScrollController scroll;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, area) {
-      final width = max(area.maxWidth, area.maxHeight * 1.42 * 9 / 16);
-      final height = width * 16 / 9;
-      return ClipRect(
-        child: AnimatedBuilder(
-          animation: scroll,
-          child: Image.asset(
-            'assets/game/story/4-torre.webp',
-            fit: BoxFit.fill,
-            opacity: const AlwaysStoppedAnimation(0.5),
-            excludeFromSemantics: true,
-          ),
-          builder: (context, image) {
-            final ready =
-                scroll.hasClients && scroll.position.hasContentDimensions;
-            final top = ready ? scroll.position.maxScrollExtent : 0.0;
-            final climbed = top > 0 ? (scroll.offset / top).clamp(0, 1) : 0;
-            return Stack(
-              children: [
-                Positioned(
-                  left: (area.maxWidth - width) / 2,
-                  bottom: -(height - area.maxHeight) * climbed,
-                  width: width,
-                  height: height,
-                  child: image!,
-                ),
-              ],
-            );
-          },
-        ),
-      );
-    },
-  );
-}
-
 const _shadows = [
   Shadow(color: Colors.black, blurRadius: 6),
   Shadow(color: Colors.black, blurRadius: 14),
 ];
 
-/// Um andar: a ilha, o nome embaixo e a luz que sobe até o próximo.
+/// Uma das metades do desenho de um andar, no meio da torre.
+class _Art extends StatelessWidget {
+  const _Art(this.index, {required this.now, required this.sizes, this.under});
+
+  final int index;
+  final _Moment now;
+  final _Sizes sizes;
+  final bool? under;
+
+  @override
+  Widget build(BuildContext context) {
+    final under = this.under ?? false;
+    final side = (sizes.width - TowerFloor.width * sizes.unit) / 2;
+    return Positioned(
+      left: side,
+      right: side,
+      top: under ? 0 : null,
+      bottom: under ? null : 0,
+      child: TowerFloor(
+        index < Ranked.floors ? PortalPlace.values[index] : null,
+        unit: sizes.unit,
+        open: now.open(index),
+        under: under,
+      ),
+    );
+  }
+}
+
+/// A rocha que segura a torre no ar.
+class _Foot extends StatelessWidget {
+  const _Foot({required this.now, required this.sizes});
+
+  final _Moment now;
+  final _Sizes sizes;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: sizes.foot,
+    child: Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.topCenter,
+      children: [
+        Positioned(
+          top: 20 * sizes.scale,
+          width: 320 * sizes.scale,
+          child: Image.asset(
+            'assets/game/tower/base.webp',
+            excludeFromSemantics: true,
+          ),
+        ),
+        _Art(0, now: now, sizes: sizes, under: true),
+      ],
+    ),
+  );
+}
+
+/// Um andar: a arena, o nome na borda e a luz que sobe até o próximo.
 class _Floor extends StatelessWidget {
   const _Floor(
     this.index, {
@@ -299,77 +321,153 @@ class _Floor extends StatelessWidget {
   Widget build(BuildContext context) {
     final lit = now.lit(index);
     const first = Ranked.stagesPerFloor;
-    return Stack(
-      clipBehavior: Clip.none,
+    // A torre passa por trás da arena, desde o piso.
+    final ground = 149 * sizes.unit;
+    final open = now.open(index);
+    Widget column(String file) => Image.asset(
+      'assets/game/tower/$file.webp',
+      fit: BoxFit.fitWidth,
+      repeat: ImageRepeat.repeatY,
       alignment: Alignment.bottomCenter,
-      children: [
-        // A luz nasce atrás da ilha.
-        Positioned(
-          bottom: sizes.below - 38,
-          width: 10,
-          height: sizes.beam + 30,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.raised.withValues(alpha: 0.8),
-              borderRadius: BorderRadius.circular(5),
-              border: Border.all(color: AppColors.line),
+      excludeFromSemantics: true,
+    );
+    return SizedBox(
+      height: sizes.block,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
+        children: [
+          Positioned(
+            bottom: ground,
+            top: 0,
+            width: 206 * sizes.scale,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (open < 1) column('coluna-trancada'),
+                if (open > 0) Opacity(opacity: open, child: column('coluna')),
+                // A cor do lugar sobe pelas colunas.
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      stops: const [0.2, 0.75],
+                      colors: [
+                        PortalPlace.values[index].glow.withValues(
+                          alpha: 0.32 * open,
+                        ),
+                        PortalPlace.values[index].glow.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-        if (lit > 0)
           Positioned(
-            bottom: sizes.below - 38,
+            bottom: ground,
+            top: 0,
             width: 10,
-            height: 38 + (sizes.beam - 8) * lit,
-            child: DecoratedBox(
+            child: const DecoratedBox(
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color.lerp(color, Colors.white, 0.6)!, color],
+                color: AppColors.surface,
+                border: Border.symmetric(
+                  vertical: BorderSide(color: AppColors.line),
                 ),
-                borderRadius: BorderRadius.circular(5),
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withValues(alpha: 0.65),
-                    blurRadius: 16,
-                    spreadRadius: 1,
-                  ),
-                ],
               ),
             ),
           ),
-        // A última etapa é o próprio andar de cima.
-        for (var i = 0; i < first - 1; i++)
+          if (lit > 0)
+            Positioned(
+              bottom: ground,
+              width: 10,
+              height: sizes.below - ground + sizes.beam * lit,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color.lerp(color, Colors.white, 0.6)!, color],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.65),
+                      blurRadius: 16,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          _Art(index + 1, now: now, sizes: sizes, under: true),
+          _Glow(index, now: now, sizes: sizes),
+          _Art(index, now: now, sizes: sizes),
+          // A última etapa é o próprio andar de cima.
+          for (var i = 0; i < first - 1; i++)
+            Positioned(
+              left: 0,
+              right: 0,
+              // O meio do prêmio fica na altura da etapa.
+              top: sizes.beam * (1 - (i + 1) / first) - 32,
+              child: _Prize(
+                Ranked.stages[index * first + i],
+                ranked: now.ranked,
+                color: color,
+                left: (index + i).isOdd,
+              ),
+            ),
           Positioned(
             left: 0,
             right: 0,
-            // O meio do prêmio fica na altura da etapa.
-            top: sizes.beam * (1 - (i + 1) / first) - 32,
-            child: _Prize(
-              Ranked.stages[index * first + i],
-              ranked: now.ranked,
-              color: color,
-              left: (index + i).isOdd,
+            bottom: 0,
+            height: sizes.below,
+            child: _Sign(index, now: now, color: color, title: sizes.title),
+          ),
+          if (now.floor == index)
+            Positioned(
+              bottom: sizes.below + min(sizes.beam - 34, sizes.beam * lit) - 16,
+              child: _Me(now.runes.round(), color: color),
             ),
-          ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: sizes.below,
-          child: _Island(index, now: now, color: color, title: sizes.title),
-        ),
-        if (now.floor == index)
-          Positioned(
-            bottom: sizes.below + min(sizes.beam - 34, sizes.beam * lit) - 16,
-            child: _Me(now.runes.round(), color: color),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-class _Island extends StatelessWidget {
-  const _Island(
+/// Luz do lugar atrás da arena; clareia tudo quando o andar se abre.
+class _Glow extends StatelessWidget {
+  const _Glow(this.index, {required this.now, required this.sizes});
+
+  final int index;
+  final _Moment now;
+  final _Sizes sizes;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = now.open(index);
+    final flash = now.opening == index ? sin(pi * open) : 0.0;
+    final glow = PortalPlace.values[index].glow;
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: sizes.below * 1.15,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            colors: [
+              glow.withValues(alpha: 0.34 * open + flash * 0.4),
+              glow.withValues(alpha: 0),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// O nome na placa, e o cadeado enquanto o andar não abre.
+class _Sign extends StatelessWidget {
+  const _Sign(
     this.index, {
     required this.now,
     required this.color,
@@ -384,7 +482,6 @@ class _Island extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final place = PortalPlace.values[index];
     final open = now.open(index);
     final here = now.floor == index;
     final opening = now.opening == index;
@@ -394,76 +491,36 @@ class _Island extends StatelessWidget {
       1 => ('Conquistado', AppColors.good),
       _ => ('Abre com ${index * Ranked.runesPerFloor} runas', AppColors.gold),
     };
-    // Clarão no meio da abertura.
-    final flash = opening ? sin(pi * open) : 0.0;
-    final glow = open > 0 ? place.glow : color;
     return Semantics(
       label: 'Andar ${index + 1}. $status',
       excludeSemantics: true,
       child: Column(
         children: [
-          SizedBox(
-            height: _Sizes.island,
+          Expanded(
             child: Stack(
               clipBehavior: Clip.none,
               alignment: Alignment.center,
               children: [
-                Positioned.fill(
-                  top: -20,
-                  bottom: -20,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        colors: [
-                          glow.withValues(
-                            alpha: (here ? 0.5 : 0.3) + flash * 0.3,
-                          ),
-                          glow.withValues(alpha: 0),
-                        ],
+                if (open < 1)
+                  Opacity(
+                    opacity: (1 - open * 2).clamp(0, 1),
+                    child: Transform.scale(
+                      scale: 1 + open * 1.6,
+                      child: const Icon(
+                        Icons.lock_rounded,
+                        color: AppColors.gold,
+                        size: 46,
                       ),
                     ),
                   ),
-                ),
-                Transform.scale(
-                  scale: 1 + flash * 0.1,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      if (open > 0)
-                        Opacity(opacity: open, child: FloatingPortal(place)),
-                      if (open < 1) ...[
-                        Opacity(
-                          opacity: 1 - open,
-                          child: ColorFiltered(
-                            colorFilter: const ColorFilter.mode(
-                              Color(0xFA060A14),
-                              BlendMode.srcATop,
-                            ),
-                            child: Image.asset(
-                              place.image,
-                              height: _Sizes.island,
-                            ),
-                          ),
-                        ),
-                        Opacity(
-                          opacity: (1 - open * 2).clamp(0, 1),
-                          child: Transform.scale(
-                            scale: 1 + open * 1.6,
-                            child: const Icon(
-                              Icons.lock_rounded,
-                              color: AppColors.gold,
-                              size: 46,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                if (flash > 0)
+                if (opening && open > 0 && open < 1)
                   Positioned.fill(
                     child: CustomPaint(
-                      painter: _BurstPainter(open, color, place.glow),
+                      painter: _BurstPainter(
+                        open,
+                        color,
+                        PortalPlace.values[index].glow,
+                      ),
                     ),
                   ),
               ],
@@ -471,6 +528,8 @@ class _Island extends StatelessWidget {
           ),
           SizedBox(
             height: title,
+            // Largura da placa.
+            width: title * 3,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Column(
@@ -718,27 +777,45 @@ class _Me extends StatelessWidget {
 }
 
 class _Top extends StatelessWidget {
-  const _Top();
+  const _Top({required this.now, required this.sizes});
+
+  final _Moment now;
+  final _Sizes sizes;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          'TOPO',
-          style: text.displayLarge?.copyWith(fontSize: 34, shadows: _shadows),
-        ),
-        Text(
-          '${Ranked.top} runas',
-          style: text.labelLarge?.copyWith(
-            fontSize: 13,
-            color: AppColors.gold,
-            shadows: _shadows,
+    return SizedBox(
+      height: sizes.head,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
+        children: [
+          _Art(Ranked.floors, now: now, sizes: sizes),
+          SizedBox(
+            height: sizes.title,
+            width: sizes.title * 3,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                children: [
+                  Text(
+                    'TOPO',
+                    style: text.displayLarge?.copyWith(fontSize: 38, height: 1),
+                  ),
+                  Text(
+                    '${Ranked.top} runas',
+                    style: text.labelLarge?.copyWith(
+                      fontSize: 13,
+                      color: AppColors.gold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
