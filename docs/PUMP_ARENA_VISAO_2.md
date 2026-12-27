@@ -973,7 +973,7 @@ Cada etapa termina com algo que dá para usar e com imagens para você validar.
 | **4. Itens** | Raridade, inventário, equipamento, sorteio no servidor | Só as telas; precisa da conta |
 | **5. Forja e classes** | Forja e melhoria | Depois da etapa 4 |
 | **6. Mercado em ouro** | Anúncios, taxa, histórico, defesas | Tela e regras prontas; o resto depois das etapas 4 e 5 |
-| **7. Comunidade** | Duelo ao vivo (adiantado), clã, amigos, temporadas (o portal do dia já está pronto) | Duelo, ranqueada e clã com servidor, falta testar em celular; o resto depois da etapa 6 |
+| **7. Comunidade** | Duelo ao vivo (adiantado), clã, amigos, temporadas (o portal do dia já está pronto) | Duelo, ranqueada e clã com servidor, falta testar em celular; amigos em andamento; o resto depois da etapa 6 |
 | **8. Dinheiro real** ⚖️ | Site, identidade, pagamento | Sinal verde da seção 7.3 |
 
 **Primeira versão para publicar:** etapas 1 a 4. Já entrega a promessa (rotina que vira
@@ -1000,7 +1000,22 @@ RPG com itens) e mostra se as pessoas voltam todos os dias.
 - Sair no meio conta o que já foi feito. O treino com rival simulado não vale runas.
 - O servidor recusa totais impossíveis e repetições fora do tempo. Ainda dá para enganar a câmera
   ou combinar resultados entre duas contas: resolver antes de haver prêmio por posição.
-- Depois: amigos e desafio direto.
+
+## Amigos e salas 💡
+
+O servidor está escrito e testado (`supabase/migrations`, `amigos`), mas ainda não foi ligado ao
+projeto; as telas esperam a aprovação da proposta em imagem.
+
+- **Amigos:** cada Caçador tem um código (#) de 6 letras. Pedir, aceitar, recusar, desfazer e
+  bloquear. Até 50 amigos. Dá para ver quem está online ou em uma partida.
+- **Sala:** 1 contra 1 ou 2 contra 2, cada um no próprio celular. Entra-se pelo convite, que
+  aparece dentro do app, ou pelo código da sala. Dá para trocar de lado; quem abriu escolhe o
+  exercício.
+- Quando todos os lugares estão cheios e confirmados, começa em 10 segundos. Dura 60 segundos.
+- **2 contra 2:** as repetições da dupla se somam. Quem sai no meio deixa o que já fez.
+- **É amistoso:** não vale runas nem gasta fôlego, para amigos não combinarem resultado.
+- A sala continua aberta para a revanche.
+- Depois: aviso com o app fechado, dupla contra dupla desconhecida e guerra de clãs.
 
 # 11.3 Torre ranqueada 🎯
 
