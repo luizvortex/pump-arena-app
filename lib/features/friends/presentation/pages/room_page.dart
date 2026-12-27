@@ -34,9 +34,13 @@ class _RoomPageState extends State<RoomPage> {
   late Room _room = _hall.room!;
 
   /// A última partida aberta aqui: cada uma só abre uma vez.
-  late int _played = _room.startsAt == null ? _room.round : _room.round - 1;
+  late int _played = _before(_room);
   bool _playing = false;
   bool _leaving = false;
+
+  /// As partidas de [room] que não abrem mais.
+  static int _before(Room room) =>
+      room.startsAt == null ? room.round : room.round - 1;
 
   @override
   void initState() {
@@ -61,6 +65,8 @@ class _RoomPageState extends State<RoomPage> {
       _close('Você não está mais na sala.');
       return;
     }
+    // A procura levou para outra sala, com a contagem dela.
+    if (room.id != _room.id) _played = _before(room);
     setState(() => _room = room);
     final duel = room.duel;
     if (duel == null ||
@@ -315,7 +321,28 @@ class _RoomPageState extends State<RoomPage> {
     );
   }
 
+  /// Só quem comanda uma sala de 2 x 2 com lugar vago pode completar.
+  bool get _canSeek => _room.size == 4 && _room.free > 0 && _room.me.host;
+
+  void _seek({required bool seek}) =>
+      unawaited(_change(() => _hall.gateway.seek(seek: seek)));
+
   Widget _ready() {
+    if (_room.seeking) {
+      final free = _room.free;
+      return _button(
+        GameButton(
+          title: 'PROCURANDO',
+          detail: _room.me.host
+              ? 'Toque para parar'
+              : free == 1
+              ? 'Falta 1 pessoa'
+              : 'Faltam $free pessoas',
+          color: AppColors.gold,
+          onTap: _room.me.host ? () => _seek(seek: false) : null,
+        ),
+      );
+    }
     final ready = _room.me.ready;
     final free = _room.free;
     final waiting = _room.seats.where((seat) => !seat.ready).length;
@@ -323,23 +350,39 @@ class _RoomPageState extends State<RoomPage> {
       if (free > 0) free == 1 ? '1 lugar' : '$free lugares',
       if (waiting > 0) '$waiting confirmar',
     ].join(' e ');
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-      child: SizedBox(
-        height: 76,
-        width: double.infinity,
-        child: GameButton(
-          title: ready ? 'ESPERANDO' : 'PRONTO',
-          detail: ready
-              ? '${free + waiting == 1 ? 'Falta' : 'Faltam'} $missing'
-              : 'Começa quando todos confirmarem',
-          color: ready ? AppColors.good : AppColors.ice,
-          onTap: () =>
-              unawaited(_change(() => _hall.gateway.ready(ready: !ready))),
-        ),
+    final confirm = GameButton(
+      title: ready ? 'ESPERANDO' : 'PRONTO',
+      detail: ready
+          ? '${free + waiting == 1 ? 'Falta' : 'Faltam'} $missing'
+          : _canSeek
+          ? 'Só com amigos'
+          : 'Começa quando todos confirmarem',
+      color: ready ? AppColors.good : AppColors.ice,
+      onTap: () => unawaited(_change(() => _hall.gateway.ready(ready: !ready))),
+    );
+    if (!_canSeek) return _button(confirm);
+    return _button(
+      Row(
+        spacing: 10,
+        children: [
+          Expanded(child: confirm),
+          Expanded(
+            child: GameButton(
+              title: 'COMPLETAR',
+              detail: 'Com desconhecidos',
+              color: AppColors.gold,
+              onTap: () => _seek(seek: true),
+            ),
+          ),
+        ],
       ),
     );
   }
+
+  Widget _button(Widget child) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+    child: SizedBox(height: 76, width: double.infinity, child: child),
+  );
 }
 
 /// Quem chamar para um lugar vazio.

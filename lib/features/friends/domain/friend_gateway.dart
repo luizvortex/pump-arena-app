@@ -61,6 +61,9 @@ abstract interface class FriendGateway {
   Future<Room> change({Exercise? exercise, int? kick});
   Future<Room> ready({required bool ready});
 
+  /// Só para quem comanda uma sala de 2x2: completar com desconhecidos.
+  Future<Room> seek({required bool seek});
+
   Future<RoomScore> report(String room, int round, int reps);
   Future<RoomScore> finish(String room, int round, int reps);
 }

@@ -95,6 +95,10 @@ class SupabaseFriendGateway implements FriendGateway {
       _inside('room_ready', {'ready': ready});
 
   @override
+  Future<Room> seek({required bool seek}) =>
+      _inside('room_seek', {'seek': seek});
+
+  @override
   Future<RoomScore> report(String room, int round, int reps) =>
       _count('room_report', room, round, reps);
 

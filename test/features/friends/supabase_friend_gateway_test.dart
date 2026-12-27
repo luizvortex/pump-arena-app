@@ -47,6 +47,7 @@ void main() {
     await gateway.change(exercise: Exercise.sitUp);
     await gateway.change(kick: 2);
     await gateway.ready(ready: true);
+    await gateway.seek(seek: true);
     reply = () => null;
     await gateway.answer('a', accept: false);
     await gateway.remove('a', block: true);
@@ -90,6 +91,10 @@ void main() {
         [
           'room_ready',
           {'ready': true},
+        ],
+        [
+          'room_seek',
+          {'seek': true},
         ],
         [
           'friend_answer',

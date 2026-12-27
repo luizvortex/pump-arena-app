@@ -20,6 +20,7 @@ alter default privileges in schema public grant execute on functions to anon, au
 \ir ../migrations/20261225120000_cla.sql
 \ir ../migrations/20261225130000_correcoes.sql
 \ir ../migrations/20261227120000_amigos.sql
+\ir ../migrations/20261229120000_busca.sql
 
 -- Ajudantes. As funções *_at são chamadas direto, com a hora escolhida.
 create schema teste;
@@ -239,3 +240,79 @@ do $$ begin
   assert not exists (select from public.friend_people where user_id = teste.id(1)), 'código';
 end $$;
 \echo OK
+
+\echo completar com desconhecidos
+insert into auth.users select teste.id(n) from generate_series(1, 30) n on conflict do nothing;
+do $$ declare a uuid; b uuid; r jsonb; base int := 90000;
+begin
+  delete from public.rooms;
+  -- Uma dupla e uma pessoa sozinha.
+  a := teste.junta(4, base);
+  delete from public.room_seats where room_id = a and seat in (2, 3);
+  perform teste.recusa(format('select public.room_seek_at(teste.id(2), true, teste.h(%s))', base), 'forbidden');
+  r := public.room_seek_at(teste.id(1), true, teste.h(base))->'room';
+  assert (r->>'seeking')::boolean and jsonb_array_length(r->'seats') = 2;
+  r := public.room_open_at(teste.id(11), 4, 'squat', teste.c(11), teste.h(base + 1))->'room';
+  r := public.room_seek_at(teste.id(11), true, teste.h(base + 1))->'room';
+  assert jsonb_array_length(r->'seats') = 3 and r->>'starts_at' is null, r::text;
+  -- A dupla estava em lados opostos e agora joga junta.
+  assert (select count(distinct seat % 2) from public.room_seats where user_id in (teste.id(1), teste.id(2))) = 1;
+  assert (select count(*) from public.rooms) = 1, 'sobrou sala';
+  r := teste.sala(1, base + 2);
+  assert jsonb_array_length(r->'seats') = 3 and (r->>'seeking')::boolean, r::text;
+  -- Outro exercício e 1 contra 1 não entram.
+  perform public.room_open_at(teste.id(12), 4, 'pushUp', teste.c(12), teste.h(base + 2));
+  r := public.room_seek_at(teste.id(12), true, teste.h(base + 2))->'room';
+  assert jsonb_array_length(r->'seats') = 1;
+  perform public.room_open_at(teste.id(13), 2, 'squat', teste.c(13), teste.h(base + 2));
+  perform teste.recusa(format('select public.room_seek_at(teste.id(13), true, teste.h(%s))', base + 2), '22023');
+  -- O último: começa sozinha, em 12 segundos.
+  perform public.room_open_at(teste.id(14), 4, 'squat', teste.c(14), teste.h(base + 3));
+  perform teste.sala(2, base + 3); perform teste.sala(11, base + 3);
+  r := public.room_seek_at(teste.id(14), true, teste.h(base + 3))->'room';
+  assert jsonb_array_length(r->'seats') = 4 and not (r->>'seeking')::boolean, r::text;
+  assert (r->>'starts_at')::timestamptz = teste.h(base + 15) and (r->>'round')::int >= 1, r::text;
+  -- Vale o normal da partida até o fim, e a sala continua.
+  perform teste.conta(14, (r->>'id')::uuid, 20, base + 40, false, (r->>'round')::int);
+  r := teste.sala(14, base + 90);
+  assert r->>'starts_at' is null and jsonb_array_length(r->'seats') = 4;
+end $$;
+
+do $$ declare r jsonb; base int := 91000; begin
+  delete from public.rooms;
+  -- Duas duplas: cada uma de um lado.
+  perform teste.junta(4, base);
+  delete from public.room_seats where user_id in (teste.id(3), teste.id(4));
+  perform public.room_seek_at(teste.id(1), true, teste.h(base));
+  r := public.room_open_at(teste.id(3), 4, 'squat', teste.c(3), teste.h(base))->'room';
+  perform public.room_join_at(teste.id(4), r->>'code', null, teste.c(4), teste.h(base));
+  r := public.room_seek_at(teste.id(3), true, teste.h(base))->'room';
+  assert r->>'starts_at' is not null;
+  assert (select count(*) from (select 1 from public.room_seats group by seat % 2
+    having array_agg(user_id order by user_id) in (array[teste.id(1), teste.id(2)], array[teste.id(3), teste.id(4)])) x) = 2;
+
+  -- Quem sumiu, quem parou e quem bloqueou não são juntados.
+  delete from public.rooms;
+  perform teste.casa(21); perform teste.casa(22);
+  perform public.room_open_at(teste.id(21), 4, 'squat', teste.c(21), teste.h(base));
+  perform public.room_seek_at(teste.id(21), true, teste.h(base));
+  perform public.room_open_at(teste.id(22), 4, 'squat', teste.c(22), teste.h(base + 20));
+  r := public.room_seek_at(teste.id(22), true, teste.h(base + 20))->'room';
+  assert jsonb_array_length(r->'seats') = 1, 'juntou ausente';
+  insert into public.friend_blocks values (teste.id(21), teste.id(22));
+  r := teste.sala(21, base + 21);
+  assert jsonb_array_length(r->'seats') = 1, 'juntou bloqueado';
+  delete from public.friend_blocks;
+  r := public.room_seek_at(teste.id(22), false, teste.h(base + 22))->'room';
+  assert not (r->>'seeking')::boolean;
+  r := teste.sala(21, base + 22);
+  assert jsonb_array_length(r->'seats') = 1, 'juntou quem parou';
+  -- Encheu por código: não começa sem confirmar.
+  for n in 23..25 loop
+    perform public.room_join_at(teste.id(n), r->>'code', null, teste.c(n), teste.h(base + 23));
+  end loop;
+  r := teste.sala(21, base + 23);
+  assert not (r->>'seeking')::boolean and r->>'starts_at' is null, r::text;
+  delete from public.rooms;
+end $$;
+\echo busca OK

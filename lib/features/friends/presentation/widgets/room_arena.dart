@@ -180,6 +180,7 @@ class RoomArena extends StatelessWidget {
     final (state, tone) = switch (seat) {
       RoomSeat(away: true) => ('Ausente', AppColors.gold),
       RoomSeat(ready: true) => ('Confirmou', AppColors.good),
+      _ when room.seeking => ('Procurando', AppColors.ice),
       _ => ('Se preparando', AppColors.muted),
     };
     final onTap = seat.me ? null : onSeat;

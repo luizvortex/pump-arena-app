@@ -104,7 +104,8 @@ class LegalText {
               'classe. Os amigos veem também se você está com o app aberto ou '
               'em uma partida.',
           'Quem está na mesma sala vê seu nome, avatar, classe e suas '
-              'repetições. Nunca o seu vídeo.',
+              'repetições. Nunca o seu vídeo. Ao completar a sala com '
+              'desconhecidos, eles também veem isso.',
           'O servidor guarda seu código, seus amigos, os pedidos, quem você '
               'bloqueou e quando você usou o app pela última vez.',
         ],

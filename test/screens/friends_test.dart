@@ -309,9 +309,56 @@ void main() {
       expect(server.calls, contains('move 3'));
     });
 
+    testWidgets('completa com desconhecidos, e a partida abre', (t) async {
+      // Já jogou nesta sala; a outra ainda está na primeira partida.
+      await openRoom(t, roomOf([myCard, camila, null, null], round: 3));
+      await shot(t, 'sala_completar');
+      await tap(t, find.text('COMPLETAR'));
+      expect(server.calls, contains('seek true'));
+      server.current = roomOf(
+        [myCard, null, camila, null],
+        round: 3,
+        seeking: true,
+      );
+      await advance(t, 2500);
+      expect(find.text('Toque para parar'), findsOneWidget);
+      expect(find.text('PRONTO'), findsNothing);
+      await shot(t, 'sala_procurando');
+      await tap(t, find.text('PROCURANDO'));
+      expect(server.calls, contains('seek false'));
+      server
+        ..score = ((reps) => RoomScore(reps: [reps, 12, 4, 33]))
+        ..current = roomOf(
+          [rafael, myCard, diego, camila],
+          id: 'outra',
+          me: 1,
+          round: 1,
+          startsAt: t.binding.clock.now().add(const Duration(seconds: 9)),
+        );
+      await advance(t, 2500);
+      expect(find.byType(DuelMatchPage), findsOneWidget);
+      await t.binding.handlePopRoute();
+      await advance(t, 600);
+    });
+
+    testWidgets('só quem comanda procura', (t) async {
+      await openRoom(t, roomOf([camila, null, myCard, null], me: 2));
+      expect(find.text('COMPLETAR'), findsNothing);
+      server.current = roomOf(
+        [camila, null, myCard, null],
+        me: 2,
+        seeking: true,
+      );
+      await advance(t, 2500);
+      expect(find.text('Faltam 2 pessoas'), findsOneWidget);
+      await tap(t, find.text('PROCURANDO'));
+      expect(server.count('seek'), 0);
+    });
+
     testWidgets('confirma e volta atrás', (t) async {
       await openRoom(t, roomOf([myCard, camila], ready: {1}));
       await shot(t, 'sala_1x1');
+      expect(find.text('COMPLETAR'), findsNothing);
       await tap(t, find.text('PRONTO'));
       expect(server.calls, contains('ready true'));
       server.current = roomOf([myCard, camila], ready: {0});

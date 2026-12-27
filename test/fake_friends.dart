@@ -170,6 +170,9 @@ class FakeFriends implements FriendGateway {
   Future<Room> ready({required bool ready}) => _room('ready', ready);
 
   @override
+  Future<Room> seek({required bool seek}) => _room('seek', seek);
+
+  @override
   Future<RoomScore> report(String room, int round, int reps) async {
     await _do('report', '$round $reps');
     return score!(reps);
@@ -212,8 +215,11 @@ Room roomOf(
   Set<String> invited = const {},
   int round = 0,
   DateTime? startsAt,
+  bool seeking = false,
+  String id = 'sala',
 }) => Room(
-  id: 'sala',
+  id: id,
+  seeking: seeking,
   code: 'W4TR9K',
   size: size ?? people.length,
   exercise: exercise,

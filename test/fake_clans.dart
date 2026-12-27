@@ -424,7 +424,11 @@ ClanWarRoom warring({
       people: [
         if (!quiet)
           for (final (i, n) in const [208, 192, 164, 156, 92, 24].indexed)
-            WarFighter(card: people[i].card, blows: n, me: people[i].id == 'dandara'),
+            WarFighter(
+              card: people[i].card,
+              blows: n,
+              me: people[i].id == 'dandara',
+            ),
       ],
     ),
     rival: WarSide(

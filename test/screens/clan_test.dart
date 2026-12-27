@@ -604,7 +604,8 @@ void main() {
 
     testWidgets('sem internet, dá para tentar de novo', (tester) async {
       setScreen(tester);
-      final server = FakeClans(inClan(me: 'dandara'))..errors['war'] = ClanError.offline;
+      final server = FakeClans(inClan(me: 'dandara'))
+        ..errors['war'] = ClanError.offline;
       await open(tester, server);
       await section(tester, 'GUERRA');
       server.errors.clear();

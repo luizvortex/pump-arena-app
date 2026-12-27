@@ -137,6 +137,7 @@ class Room {
     required this.seats,
     this.round = 0,
     this.startsAt,
+    this.seeking = false,
     this.invited = const {},
   });
 
@@ -154,6 +155,7 @@ class Room {
       final String at => local(DateTime.parse(at)),
       _ => null,
     },
+    seeking: json['seeking'] == true,
     seats: [
       for (final seat in json['seats']! as List<Object?>)
         RoomSeat.fromJson(seat! as Map<String, Object?>),
@@ -177,6 +179,9 @@ class Room {
 
   /// Nulo enquanto espera.
   final DateTime? startsAt;
+
+  /// O servidor está completando os lugares com desconhecidos.
+  final bool seeking;
   final List<RoomSeat> seats;
 
   /// Amizades já chamadas.

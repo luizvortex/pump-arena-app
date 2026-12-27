@@ -1014,6 +1014,9 @@ testar com celulares de verdade. Abre pelo botão Amigos da tela Jogar e precisa
 - Quando todos os lugares estão cheios e confirmados, começa em 10 segundos. Dura 60 segundos.
 - **2 contra 2:** as repetições da dupla se somam. Quem sai no meio deixa o que já fez.
 - **É amistoso:** não vale runas nem gasta fôlego, para amigos não combinarem resultado.
+- **Completar com desconhecidos** 💡: na sala de 2 contra 2, quem comanda toca em "Completar" e o
+  servidor junta quem procura o mesmo exercício. Quem chegou junto joga no mesmo time, e quem foi
+  bloqueado nunca é juntado. Com 4 pessoas a partida começa sozinha em 12 segundos.
 - A sala continua aberta para a revanche.
 - Depois: aviso com o app fechado.
 

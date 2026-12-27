@@ -40,4 +40,22 @@ if grep ERROR "$out"; then exit 1; fi
 run -c "select public.room_count_at(teste.id(1), '$room', 1, 40, true)" >/dev/null
 got=$(run -c "select jsonb_agg(x order by x) from public.rooms, jsonb_array_elements(result->'reps') x")
 [ "$got" = "[35, 40, 40, 40]" ] || { echo "placar: $got"; exit 1; }
+echo "vinte e quatro pessoas procuram ao mesmo tempo"
+run -c "delete from public.rooms; delete from auth.users;
+  insert into auth.users select teste.id(n) from generate_series(1, 24) n" >/dev/null
+: >"$out"
+for n in $(seq 24); do
+  {
+    echo "do \$\$ begin perform public.room_open_at(teste.id($n), 4, 'squat', '{}'); end \$\$;"
+    for i in $(seq 25); do
+      [ "$i" = 1 ] && echo "do \$\$ begin perform public.room_seek_at(teste.id($n), true); end \$\$;"
+      echo "do \$\$ begin perform public.room_state_at(teste.id($n)); perform pg_sleep(0.03); end \$\$;"
+    done
+  } | run >>"$out" &
+done
+wait
+if grep ERROR "$out"; then exit 1; fi
+got=$(run -c "select count(*) || ' ' || count(starts_at) || ' ' ||
+  (select count(*) from public.room_seats) from public.rooms")
+[ "$got" = "6 6 24" ] || { echo "salas: $got"; exit 1; }
 echo OK

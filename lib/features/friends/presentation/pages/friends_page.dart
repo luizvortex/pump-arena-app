@@ -217,7 +217,7 @@ class _FriendsPageState extends State<FriendsPage> {
                       Expanded(
                         child: GameButton(
                           title: '2 X 2',
-                          detail: 'Duas duplas',
+                          detail: 'Com amigos ou não',
                           color: AppColors.gold,
                           onTap: () => unawaited(_open(4)),
                         ),
