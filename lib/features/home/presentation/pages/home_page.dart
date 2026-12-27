@@ -30,6 +30,8 @@ import '../../../missions/domain/routine.dart';
 import '../../../missions/presentation/pages/missions_page.dart';
 import '../../../pose/domain/exercise.dart';
 import '../../../progress/data/progress_store.dart';
+import '../../../ranked/domain/season.dart';
+import '../../../ranked/presentation/pages/season_page.dart';
 import '../../../progress/domain/progress.dart';
 import '../../../progress/presentation/widgets/change_dialog.dart';
 import '../../../rank/presentation/pages/rank_page.dart';
@@ -366,6 +368,23 @@ class _HomePageState extends State<HomePage> {
     ),
   );
 
+  void _openSeason() {
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => SeasonPage(
+            gateway: switch (widget.duels) {
+              final SeasonGateway seasons => seasons,
+              _ => null,
+            },
+            mode: _exercise,
+            onSignIn: _openAccount,
+          ),
+        ),
+      ),
+    );
+  }
+
   FriendsFlow get _friendsFlow => FriendsFlow(
     hall: _friends!,
     card: _card,
@@ -433,6 +452,7 @@ class _HomePageState extends State<HomePage> {
           towerError: _towerError,
           online: widget.duels != null,
           onTowerRetry: () => unawaited(_loadTower()),
+          onSeason: _openSeason,
           exercise: _exercise,
           onExercise: (exercise) => setState(() => _exercise = exercise),
           onDuel: _openDuel,

@@ -64,6 +64,7 @@ import 'package:pump_arena/features/rank/domain/rank.dart';
 import 'package:pump_arena/features/rank/presentation/pages/rank_page.dart';
 import 'package:pump_arena/features/ranked/domain/breath.dart';
 import 'package:pump_arena/features/ranked/domain/ranked.dart';
+import 'package:pump_arena/features/ranked/presentation/pages/season_page.dart';
 import 'package:pump_arena/main.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -1549,6 +1550,19 @@ void main() {
     expect(find.text('AGACHAMENTO'), findsOneWidget);
     expect(find.byType(ModeCard), findsNothing);
     expect(find.text('Duelo online ainda não disponível'), findsOneWidget);
+  });
+
+  testWidgets('o troféu abre a classificação do modo escolhido', (
+    tester,
+  ) async {
+    await setScreen(tester, portrait);
+    await HunterStore().save(const Hunter(name: 'Luiz'));
+    await tester.pumpWidget(PumpArenaApp(duels: _Tower(_towers())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.leaderboard_outlined));
+    await tester.pumpAndSettle();
+    expect(find.byType(SeasonPage), findsOneWidget);
+    expect(find.text('CLASSIFICAÇÃO'), findsOneWidget);
   });
 
   testWidgets('a torre diz por que as runas não aparecem', (tester) async {

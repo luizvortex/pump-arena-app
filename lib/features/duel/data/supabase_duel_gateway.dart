@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../pose/domain/exercise.dart';
 import '../../ranked/domain/breath.dart';
 import '../../ranked/domain/ranked.dart';
+import '../../ranked/domain/season.dart';
 import '../domain/duel.dart';
 import '../domain/duel_gateway.dart';
 
@@ -14,7 +15,7 @@ typedef DuelRpc =
     Future<Object?> Function(String function, Map<String, Object?> params);
 
 /// Duelos no Supabase. As regras ficam em supabase/migrations.
-class SupabaseDuelGateway implements DuelGateway {
+class SupabaseDuelGateway implements DuelGateway, SeasonGateway {
   SupabaseDuelGateway({DuelRpc rpc = supabase, DateTime Function()? now})
     : _rpc = rpc,
       _now = now ?? DateTime.now;
@@ -45,8 +46,14 @@ class SupabaseDuelGateway implements DuelGateway {
         for (final mode in Exercise.values) mode: _ranked(modes[mode.name]),
       },
       breath: _breath(reply['breath']),
+      seasonGold: reply['season_gold'] as int? ?? 0,
     );
   });
+
+  @override
+  Future<Season> season(Exercise mode) => _ask('season', {
+    'mode': mode.name,
+  }, (reply) => Season.fromJson(reply, _now()));
 
   @override
   Future<Duel?> find(Exercise exercise, DuelCard card) {

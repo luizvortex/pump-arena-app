@@ -84,6 +84,8 @@ class LegalText {
         lines: [
           'No duelo com outra pessoa, o rival vê seu nome, avatar, classe e '
               'suas repetições. Nunca o seu vídeo.',
+          'Na classificação do mês, quem tem conta vê o nome, avatar, classe '
+              'e pontos dos 50 primeiros de cada modo.',
           'No clã, quem tem conta pode ver seu nome, avatar, classe, cargo e '
               'runas. Os colegas veem também seus golpes na Fenda, seus '
               'pedidos e doações de fôlego e o que você faz no mural.',

@@ -1,0 +1,80 @@
+{
+    "out": false,
+    "top": [
+        {
+            "me": true,
+            "card": {
+                "name": "P1"
+            },
+            "place": 1,
+            "points": 130
+        },
+        {
+            "me": false,
+            "card": {
+                "name": "P2"
+            },
+            "place": 2,
+            "points": 30
+        },
+        {
+            "me": false,
+            "card": {
+                "name": "Caçador"
+            },
+            "place": 3,
+            "points": 0
+        },
+        {
+            "me": false,
+            "card": {
+                "name": "P4"
+            },
+            "place": 4,
+            "points": 0
+        },
+        {
+            "me": false,
+            "card": {
+                "name": "P5"
+            },
+            "place": 5,
+            "points": 0
+        },
+        {
+            "me": false,
+            "card": {
+                "name": "P6"
+            },
+            "place": 6,
+            "points": 0
+        },
+        {
+            "me": false,
+            "card": {
+                "name": "P7"
+            },
+            "place": 7,
+            "points": 0
+        },
+        {
+            "me": false,
+            "card": {
+                "name": "P8"
+            },
+            "place": 8,
+            "points": 0
+        }
+    ],
+    "gold": 0,
+    "last": null,
+    "duels": 6,
+    "month": 1,
+    "place": 1,
+    "today": 1,
+    "number": 1,
+    "points": 130,
+    "players": 8,
+    "ends_in_s": 1767600,
+    "starts_in_s": 0
+}

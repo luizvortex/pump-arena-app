@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/sample/sample_data.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_button.dart';
 import '../../../../core/widgets/game_icons.dart';
@@ -38,6 +37,7 @@ class PlayPage extends StatelessWidget {
     required this.onSettings,
     required this.online,
     required this.onTowerRetry,
+    required this.onSeason,
     this.towers,
     this.towerError,
     this.onAccount,
@@ -75,6 +75,9 @@ class PlayPage extends StatelessWidget {
   final DuelRecord? towers;
   final DuelError? towerError;
   final VoidCallback onTowerRetry;
+
+  /// A classificação do mês.
+  final VoidCallback onSeason;
   final DateTime Function() now;
 
   void _menu(BuildContext context) => showModalBottomSheet<void>(
@@ -138,11 +141,7 @@ class PlayPage extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            _Square(
-              Icons.leaderboard_outlined,
-              'Classificação',
-              () => SampleNotice.tell(context),
-            ),
+            _Square(Icons.leaderboard_outlined, 'Classificação', onSeason),
             const SizedBox(width: 8),
             _Square(Icons.menu, 'Mais opções', () => _menu(context)),
           ],

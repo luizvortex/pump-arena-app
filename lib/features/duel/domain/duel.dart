@@ -46,15 +46,23 @@ class DuelPlayer {
 
 /// A torre de cada modo e o fôlego de quem joga.
 class DuelRecord {
-  const DuelRecord({this.modes = const {}, this.breath = const Breath()});
+  const DuelRecord({
+    this.modes = const {},
+    this.breath = const Breath(),
+    this.seasonGold = 0,
+  });
 
   final Map<Exercise, Ranked> modes;
   final Breath breath;
 
+  /// O ouro que as temporadas já deram.
+  final int seasonGold;
+
   Ranked operator [](Exercise mode) => modes[mode] ?? const Ranked();
 
-  /// O ouro das três torres.
-  int get gold => modes.values.fold(0, (sum, ranked) => sum + ranked.gold);
+  /// O ouro das três torres e das temporadas.
+  int get gold =>
+      modes.values.fold(seasonGold, (sum, ranked) => sum + ranked.gold);
 }
 
 /// Um duelo combinado: os dois começam no mesmo instante.

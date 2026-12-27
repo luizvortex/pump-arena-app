@@ -1048,7 +1048,16 @@ servidor (`supabase/migrations`, `ranqueada` e `ranqueada_modos`); o app só mos
   15 minutos, até 5. Sem fôlego, só treino. É gasto quando o rival é combinado, então sair no
   meio também conta. Não há limite por dia nem por semana.
 - Os pontos que começam em 1000 (seção 11.2) seguem escondidos, só para achar rivais parecidos.
-- Depois: classificação e temporadas.
+- **Temporadas** 💡: uma por mês em cada modo, no troféu ao lado de Campanha e Ranqueada. A
+  primeira é a de janeiro de 2027. Os pontos começam do zero: vitória +30, derrota -20. A torre,
+  as runas e os prêmios dela não voltam atrás. No fim do mês, quem fez 10 duelos recebe ouro: 500
+  para o 1º lugar, 300 até o 3º, 200 até o 10º, 100 até o 50º e 50 para os outros.
+- **Com descanso incluído:** contam os 5 primeiros duelos do dia em cada modo.
+- **Contra trapaça** 💡: o servidor só aceita o ritmo dos mais rápidos do mundo em cada exercício,
+  contado também desde o último sinal do celular. Contra a mesma pessoa contam 3 duelos por dia.
+  Quem manda contagem impossível em 3 duelos sai da classificação do mês. Um app alterado que
+  conte num ritmo humano ainda passa: isso só melhora na versão de loja, com a verificação de
+  aparelho do Google (Play Integrity).
 
 # 11.4 Clã 🎯
 

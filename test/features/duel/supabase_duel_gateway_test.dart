@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -124,16 +125,38 @@ void main() {
         'sitUp': {...tower, 'runes': 0, 'gold': 50},
         'squat': {...tower, 'gold': 0},
       },
+      'season_gold': 300,
     };
     final record = await gateway.record();
     expect(gateway.training, isFalse);
     final pushUp = record[Exercise.pushUp];
     expect((pushUp.runes, pushUp.wins), (625, 3));
     expect(record[Exercise.sitUp].runes, 0);
-    expect(record.gold, 500);
+    expect(record.gold, 800);
+    // Servidor antigo, sem temporadas.
+    server.answers['duel_record'] = () => {
+      'breath': {'left': 5, 'full_in': 0},
+      'modes': {'pushUp': tower, 'sitUp': tower, 'squat': tower},
+    };
+    expect((await gateway.record()).seasonGold, 0);
     final now = tester.binding.clock.now();
     expect(record.breath.left(now), 3);
     expect(record.breath.next(now), const Duration(minutes: 10));
+  });
+
+  check('lê a classificação de verdade do servidor', (tester, gateway) async {
+    server.answers['season'] = () =>
+        jsonDecode(File('test/fixtures/season.json').readAsStringSync())
+            as Map<String, Object?>;
+    final season = await gateway.season(Exercise.squat);
+    expect((season.number, season.month, season.players), (1, 1, 8));
+    expect(season.top.first.points, 130);
+    expect(season.top.first.me, isTrue);
+    expect((season.place, season.points, season.today), (1, 130, 1));
+    expect(season.last, isNull);
+    final now = tester.binding.clock.now();
+    expect(season.startsAt, now);
+    expect(season.endsAt.isAfter(now), isTrue);
   });
 
   check('pergunta até achar rival', (tester, gateway) async {
