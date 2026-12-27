@@ -12,6 +12,7 @@ import 'package:pump_arena/features/clan/domain/clan.dart';
 import 'package:pump_arena/features/clan/domain/clan_day.dart';
 import 'package:pump_arena/features/clan/domain/clan_gateway.dart';
 import 'package:pump_arena/features/clan/domain/clan_hall.dart';
+import 'package:pump_arena/features/clan/domain/clan_war.dart';
 import 'package:pump_arena/features/clan/domain/crest.dart';
 import 'package:pump_arena/features/clan/presentation/clan_page.dart';
 import 'package:pump_arena/features/clan/presentation/clan_words.dart';
@@ -525,6 +526,93 @@ void main() {
     });
   });
 
+  group('Guerra', () {
+    testWidgets('o Mestre procura, e pode desistir', (tester) async {
+      setScreen(tester);
+      final server = FakeClans(inClan(me: 'dandara'))
+        ..warEffects['findWar'] = const ClanWarRoom(searching: true)
+        ..warEffects['cancelWar'] = const ClanWarRoom();
+      await open(tester, server);
+      await section(tester, 'GUERRA');
+      await shot(tester, 'c60-guerra-nenhuma');
+      await tapSeen(tester, find.text('PROCURAR RIVAL'));
+      expect(find.text('PROCURANDO RIVAL'), findsOneWidget);
+      await shot(tester, 'c61-guerra-procurando');
+      await tapSeen(tester, find.text('Parar de procurar'));
+      expect(find.text('PROCURAR RIVAL'), findsOneWidget);
+      await tapSeen(tester, find.text('Como funciona a guerra'));
+      await shot(tester, 'c62-guerra-regras');
+    });
+
+    testWidgets('quem não tem cargo só acompanha', (tester) async {
+      setScreen(tester);
+      await open(tester, FakeClans(inClan(me: 'tome')));
+      await section(tester, 'GUERRA');
+      expect(find.text('PROCURAR RIVAL'), findsNothing);
+      expect(find.textContaining('Vice-Mestre começa'), findsOneWidget);
+    });
+
+    testWidgets('em andamento, mostra o placar e leva ao treino', (
+      tester,
+    ) async {
+      setScreen(tester);
+      var trained = false;
+      final server = FakeClans(inClan(me: 'dandara'))..warRoom = warring();
+      await open(tester, server, onTrain: () => trained = true);
+      await section(tester, 'GUERRA');
+      expect(find.text('812'), findsOneWidget);
+      expect(find.text('764'), findsOneWidget);
+      expect(find.text('PROCURAR RIVAL'), findsNothing);
+      await shot(tester, 'c63-guerra');
+      await tapSeen(tester, find.text('TREINAR'));
+      expect(trained, isTrue);
+      await tester.ensureVisible(find.text('Como funciona a guerra'));
+      await tester.pumpAndSettle();
+      await shot(tester, 'c64-guerra-quem-ajudou');
+
+      server.warRoom = warring(taking: false, quiet: true);
+      await open(tester, server);
+      await section(tester, 'GUERRA');
+      expect(find.textContaining('depois do começo'), findsOneWidget);
+      expect(find.text('Ninguém deu golpe ainda.'), findsNWidgets(2));
+      await shot(tester, 'c65-guerra-quieta');
+    });
+
+    testWidgets('o fim mostra o resultado e deixa começar outra', (
+      tester,
+    ) async {
+      setScreen(tester);
+      for (final (result, title) in [
+        (WarResult.won, 'VITÓRIA'),
+        (WarResult.draw, 'EMPATE'),
+        (WarResult.lost, 'DERROTA'),
+      ]) {
+        await open(
+          tester,
+          FakeClans(inClan(me: 'dandara'))
+            ..warRoom = warring(
+              result: result,
+              blows: result == WarResult.draw ? 20 : 156,
+            ),
+        );
+        await section(tester, 'GUERRA');
+        expect(find.text(title), findsOneWidget);
+        expect(find.text('PROCURAR RIVAL'), findsOneWidget);
+        await shot(tester, 'c66-guerra-${result.name}');
+      }
+    });
+
+    testWidgets('sem internet, dá para tentar de novo', (tester) async {
+      setScreen(tester);
+      final server = FakeClans(inClan(me: 'dandara'))..errors['war'] = ClanError.offline;
+      await open(tester, server);
+      await section(tester, 'GUERRA');
+      server.errors.clear();
+      await tapSeen(tester, find.text('Tentar de novo'));
+      expect(find.text('PROCURAR RIVAL'), findsOneWidget);
+    });
+  });
+
   group('Membros', () {
     const acts = [
       'Passar a liderança',
@@ -931,6 +1019,10 @@ void main() {
       await tapSeen(tester, find.text('Como funciona a Fenda'));
       await back(tester);
       await shot(tester, 'c54-$name-fenda-fim');
+      await section(tester, 'GUERRA');
+      await shot(tester, 'c54b-$name-guerra-nenhuma');
+      await tapSeen(tester, find.text('Como funciona a guerra'));
+      await back(tester);
       await section(tester, 'MEMBROS');
       await shot(tester, 'c55-$name-membros');
       await tapSeen(tester, find.text('Yara'));
@@ -940,6 +1032,10 @@ void main() {
       await shot(tester, 'c57-$name-mural');
       await tapSeen(tester, find.bySemanticsLabel('Ajustes do clã'));
       await shot(tester, 'c58-$name-ajustes');
+
+      await open(tester, FakeClans(inClan())..warRoom = warring());
+      await section(tester, 'GUERRA');
+      await shot(tester, 'c67-$name-guerra');
     });
   }
 }

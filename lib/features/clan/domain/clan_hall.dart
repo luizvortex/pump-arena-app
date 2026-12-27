@@ -7,6 +7,7 @@ import '../../pose/domain/exercise.dart';
 import 'clan.dart';
 import 'clan_day.dart';
 import 'clan_gateway.dart';
+import 'clan_war.dart';
 
 /// A situação do clã neste aparelho, dividida por todas as telas dele.
 /// Vive na casca do app: trocar de aba não perde nada.
@@ -22,6 +23,9 @@ class ClanHall extends ChangeNotifier {
   final ValueChanged<int> onGold;
 
   ClanHome? _home;
+  ClanWarRoom? _war;
+  ClanError? _warError;
+  int _warRequest = 0;
   ClanError? _error;
   bool _busy = false;
   bool _disposed = false;
@@ -39,6 +43,10 @@ class ClanHall extends ChangeNotifier {
   /// Nulo enquanto não chega.
   ClanHome? get home => _home;
   ClanError? get error => _error;
+
+  /// Nula enquanto não chega.
+  ClanWarRoom? get war => _war;
+  ClanError? get warError => _warError;
 
   /// Uma ação de cada vez.
   bool get busy => _busy;
@@ -64,6 +72,9 @@ class ClanHall extends ChangeNotifier {
 
   void _clear() {
     _home = null;
+    _war = null;
+    _warError = null;
+    _warRequest++;
     _struck = null;
     _sentCard = null;
     onGold(0);
@@ -75,6 +86,7 @@ class ClanHall extends ChangeNotifier {
     if (_home?.clan == null || _error != null) return;
     await strike(reps);
     await _showCard(card);
+    await refreshWar();
   }
 
   Future<void> refresh() async {
@@ -120,6 +132,59 @@ class ClanHall extends ChangeNotifier {
           debugPrint('Golpes não enviados: ${error.name}');
       }
     }
+  }
+
+  /// Depois dos golpes, para o placar já contar com eles.
+  Future<void> refreshWar() async {
+    if (_busy) return;
+    final request = ++_warRequest;
+    try {
+      final war = await _gateway.war();
+      if (request == _warRequest) _showWar(war);
+    } on Object catch (failure) {
+      if (request != _warRequest) return;
+      _warError = _errorOf(failure);
+      _notify();
+    }
+  }
+
+  /// Procura uma guerra ou desiste. Devolve o que deu errado, ou nulo.
+  Future<ClanError?> actOnWar(
+    Future<ClanWarRoom> Function(ClanGateway gateway) action,
+  ) async {
+    if (_busy) return null;
+    final account = _account;
+    final request = ++_warRequest;
+    _busy = true;
+    _notify();
+    ClanError? error;
+    try {
+      final war = await action(_gateway);
+      if (request == _warRequest) _showWar(war);
+    } on Object catch (failure) {
+      error = _errorOf(failure);
+    }
+    if (account != _account) return error;
+    _busy = false;
+    _notify();
+    // A situação era outra: mostra a de agora.
+    if (error
+        case ClanError.noClan ||
+            ClanError.forbidden ||
+            ClanError.already ||
+            ClanError.few ||
+            ClanError.signedOut) {
+      await refresh();
+      if (_home?.clan != null) await refreshWar();
+    }
+    return error;
+  }
+
+  void _showWar(ClanWarRoom war) {
+    _war = war;
+    _warError = null;
+    onGold(war.gold);
+    _notify();
   }
 
   Future<void> _showCard(DuelCard card) async {
@@ -181,6 +246,12 @@ class ClanHall extends ChangeNotifier {
   }
 
   void _show(ClanHome home) {
+    // Outro clã, outra guerra.
+    if (home.clan?.brief.id != _home?.clan?.brief.id) {
+      _war = null;
+      _warError = null;
+      _warRequest++;
+    }
     _home = home;
     _error = null;
     onGold(home.gold);

@@ -224,17 +224,22 @@ class _Score extends StatelessWidget {
 
 /// Quem está na frente empurra a divisa para o lado do outro.
 class TugOfWar extends StatelessWidget {
-  const TugOfWar({super.key, required this.mine, required this.rival});
+  const TugOfWar({
+    super.key,
+    required this.mine,
+    required this.rival,
+    this.pull = 0.05,
+  });
 
   final int mine;
   final int rival;
 
   /// Quanto a divisa anda por repetição de vantagem.
-  static const _pull = 0.05;
+  final double pull;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: (0.5 + (mine - rival) * _pull).clamp(0.08, 0.92)),
+    tween: Tween(end: (0.5 + (mine - rival) * pull).clamp(0.08, 0.92)),
     duration: const Duration(milliseconds: 350),
     curve: Curves.easeOutCubic,
     builder: (_, share, _) => CustomPaint(

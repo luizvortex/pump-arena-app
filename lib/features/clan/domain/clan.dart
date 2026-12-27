@@ -245,6 +245,10 @@ enum ClanEvent {
   gift,
   phrase,
   founded,
+  war,
+  warWon,
+  warLost,
+  warDraw,
 }
 
 class ClanLine {

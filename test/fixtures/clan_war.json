@@ -1,0 +1,71 @@
+{
+    "war": {
+        "in": true,
+        "mine": {
+            "name": "Lobos do Norte",
+            "crest": {
+                "field": 2,
+                "frame": 4,
+                "shape": 1,
+                "colorA": 5,
+                "colorB": 6,
+                "colorC": 7,
+                "symbol": 3
+            },
+            "people": [
+                {
+                    "me": false,
+                    "card": {
+                        "name": "P101",
+                        "class": "warrior",
+                        "avatar": {
+                        }
+                    },
+                    "blows": 90
+                },
+                {
+                    "me": true,
+                    "card": {
+                        "name": "P102",
+                        "class": "warrior",
+                        "avatar": {
+                        }
+                    },
+                    "blows": 30
+                }
+            ],
+            "points": 120
+        },
+        "size": 3,
+        "blows": 30,
+        "rival": {
+            "name": "Corvos",
+            "crest": {
+                "field": 2,
+                "frame": 4,
+                "shape": 1,
+                "colorA": 5,
+                "colorB": 6,
+                "colorC": 7,
+                "symbol": 3
+            },
+            "people": [
+                {
+                    "me": false,
+                    "card": {
+                        "name": "P111",
+                        "class": "warrior",
+                        "avatar": {
+                        }
+                    },
+                    "blows": 36
+                }
+            ],
+            "points": 36
+        },
+        "result": null,
+        "ends_in_s": 212400
+    },
+    "gold": 0,
+    "searching": false
+}

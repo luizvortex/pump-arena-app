@@ -14,6 +14,7 @@ import 'crest_view.dart';
 import 'members_section.dart';
 import 'rift_section.dart';
 import 'wall_section.dart';
+import 'war_section.dart';
 
 /// O meu clã: a Fenda, quem faz parte e o mural.
 class MyClanView extends StatefulWidget {
@@ -37,7 +38,7 @@ class MyClanView extends StatefulWidget {
 }
 
 class _MyClanViewState extends State<MyClanView> {
-  static const _sections = ['Fenda', 'Membros', 'Mural'];
+  static const _sections = ['Fenda', 'Guerra', 'Membros', 'Mural'];
   int _section = 0;
 
   @override
@@ -51,11 +52,14 @@ class _MyClanViewState extends State<MyClanView> {
         Positioned.fill(
           child: ClanBackdrop(
             '1-fenda.webp',
-            strength: _section == 0 ? 0.9 : 0.4,
+            strength: _section <= 1 ? 0.9 : 0.4,
           ),
         ),
         RefreshIndicator(
-          onRefresh: hall.refresh,
+          onRefresh: () async {
+            await hall.refresh();
+            await hall.refreshWar();
+          },
           edgeOffset: MediaQuery.paddingOf(context).top,
           child: LayoutBuilder(
             builder: (context, area) => SingleChildScrollView(
@@ -83,7 +87,10 @@ class _MyClanViewState extends State<MyClanView> {
                             Segments(
                               labels: _sections,
                               selected: _section,
-                              onChanged: (i) => setState(() => _section = i),
+                              onChanged: (i) {
+                                setState(() => _section = i);
+                                if (i == 1) unawaited(hall.refreshWar());
+                              },
                             ),
                             if (hall.error case final error?)
                               Padding(
@@ -97,12 +104,12 @@ class _MyClanViewState extends State<MyClanView> {
                                   ),
                                 ),
                               ),
-                            if (clan.requests.isNotEmpty && _section != 1)
+                            if (clan.requests.isNotEmpty && _section != 2)
                               Padding(
                                 padding: const EdgeInsets.only(top: 10),
                                 child: _RequestNotice(
                                   clan.requests.length,
-                                  onTap: () => setState(() => _section = 1),
+                                  onTap: () => setState(() => _section = 2),
                                 ),
                               ),
                             switch (_section) {
@@ -112,7 +119,13 @@ class _MyClanViewState extends State<MyClanView> {
                                 wide: wide,
                                 onTrain: widget.onTrain,
                               ),
-                              1 => MembersSection(
+                              1 => WarSection(
+                                hall: hall,
+                                role: me.role,
+                                members: clan.brief.count,
+                                onTrain: widget.onTrain,
+                              ),
+                              2 => MembersSection(
                                 hall: hall,
                                 clan: clan,
                                 me: me,

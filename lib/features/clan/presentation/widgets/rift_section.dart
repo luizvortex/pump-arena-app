@@ -75,68 +75,37 @@ class RiftSection extends StatelessWidget {
           );
   }
 
-  Future<void> _explain(BuildContext context) => showClanSheet<void>(context, (
+  Future<void> _explain(BuildContext context) => explainClan(
     context,
-  ) {
-    final text = Theme.of(context).textTheme;
-    Widget rule(IconData icon, String title, String detail) => Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: AppColors.gold, size: 24),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: text.labelLarge),
-                const SizedBox(height: 2),
-                Text(
-                  detail,
-                  style: text.bodyLarge?.copyWith(fontSize: 14, height: 1.4),
-                ),
-              ],
-            ),
-          ),
-        ],
+    title: 'COMO FUNCIONA A FENDA',
+    rules: [
+      (
+        Icons.bolt,
+        'Treino vira golpe',
+        'Cada repetição contada pela câmera acerta o monstro: '
+            '${blowsText()}.',
       ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'COMO FUNCIONA A FENDA',
-          style: text.displayLarge?.copyWith(fontSize: 28),
-        ),
-        rule(
-          Icons.bolt,
-          'Treino vira golpe',
-          'Cada repetição contada pela câmera acerta o monstro: '
-              '${[for (final e in Exercise.values) '${e.singular} ${e.damage.round()}'].join(', ')}.',
-        ),
-        rule(
-          Icons.self_improvement,
-          'Com descanso incluído',
-          'Contam até ${ClanRift.dailyBlows} golpes por dia e os seus '
-              '${ClanRift.bestDays} melhores dias da semana. Passou disso, '
-              'descansar rende o mesmo.',
-        ),
-        rule(
-          Icons.emoji_events_outlined,
-          'Marcos do clã',
-          'Em 40%, 70% e 100% da vida, cada pessoa com '
-              '${ClanRift.enoughBlows} golpes na semana recebe ouro. O que '
-              'foi conquistado não se perde.',
-        ),
-        rule(
-          Icons.event_repeat,
-          'De segunda a domingo',
-          'Toda segunda-feira outro monstro atravessa a Fenda.',
-        ),
-      ],
-    );
-  });
+      (
+        Icons.self_improvement,
+        'Com descanso incluído',
+        'Contam até ${ClanRift.dailyBlows} golpes por dia e os seus '
+            '${ClanRift.bestDays} melhores dias da semana. Passou disso, '
+            'descansar rende o mesmo.',
+      ),
+      (
+        Icons.emoji_events_outlined,
+        'Marcos do clã',
+        'Em 40%, 70% e 100% da vida, cada pessoa com '
+            '${ClanRift.enoughBlows} golpes na semana recebe ouro. O que '
+            'foi conquistado não se perde.',
+      ),
+      (
+        Icons.event_repeat,
+        'De segunda a domingo',
+        'Toda segunda-feira outro monstro atravessa a Fenda.',
+      ),
+    ],
+  );
 }
 
 /// Palco, nome, vida e marcos.

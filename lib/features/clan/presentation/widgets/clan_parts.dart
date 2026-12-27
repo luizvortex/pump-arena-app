@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/game_icons.dart';
 import '../../../../core/widgets/whole_words.dart';
+import '../../../pose/domain/exercise.dart';
 import '../../domain/clan.dart';
 import '../../domain/clan_gateway.dart';
 import '../../domain/clan_hall.dart';
@@ -509,6 +510,53 @@ Future<T?> showClanSheet<T>(BuildContext context, WidgetBuilder builder) =>
         ),
       ),
     );
+
+/// Quantos golpes vale cada repetição, por extenso.
+String blowsText() => [
+  for (final e in Exercise.values) '${e.singular} ${e.damage.round()}',
+].join(', ');
+
+/// Folha com as regras de uma parte do clã: ícone, nome e explicação.
+Future<void> explainClan(
+  BuildContext context, {
+  required String title,
+  required List<(IconData, String, String)> rules,
+}) => showClanSheet<void>(context, (context) {
+  final text = Theme.of(context).textTheme;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(title, style: text.displayLarge?.copyWith(fontSize: 28)),
+      for (final (icon, name, detail) in rules)
+        Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: AppColors.gold, size: 24),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, style: text.labelLarge),
+                    const SizedBox(height: 2),
+                    Text(
+                      detail,
+                      style: text.bodyLarge?.copyWith(
+                        fontSize: 14,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+    ],
+  );
+});
 
 /// Uma ação em folha ou ajustes: ícone, nome e explicação.
 class ClanAction extends StatelessWidget {

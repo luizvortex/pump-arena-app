@@ -132,6 +132,30 @@ void main() {
     fail('deveria falhar');
   }
 
+  test('lê a guerra de verdade do servidor', () async {
+    reply = () =>
+        jsonDecode(File('test/fixtures/clan_war.json').readAsStringSync());
+    final room = await gateway.war();
+    await gateway.findWar();
+    await gateway.cancelWar();
+    expect(calls.map((c) => c.$1), [
+      'clan_war',
+      'clan_war_find',
+      'clan_war_cancel',
+    ]);
+    expect(room.free, isFalse);
+    final war = room.war!;
+    expect(war.result, isNull);
+    expect((war.size, war.taking, war.blows, war.enough), (3, true, 30, false));
+    expect((war.mine.points, war.rival.points), (120, 36));
+    expect(war.mine.people.map((p) => p.me), [false, true]);
+    final left = war.endsAt.difference(DateTime.now());
+    expect(left.inHours, inInclusiveRange(58, 59));
+
+    reply = () => {'gold': 100, 'searching': true, 'war': null};
+    expect((await gateway.war()).searching, isTrue);
+  });
+
   test('cada recusa do servidor tem a sua mensagem', () async {
     const codes = {
       'in_clan': ClanError.inClan,
@@ -147,6 +171,7 @@ void main() {
       'no_breath': ClanError.noBreath,
       'breath_full': ClanError.breathFull,
       'already': ClanError.already,
+      'few': ClanError.few,
       'algo_novo': ClanError.unknown,
     };
     for (final MapEntry(:key, :value) in codes.entries) {

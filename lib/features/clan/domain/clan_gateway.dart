@@ -1,6 +1,7 @@
 import '../../duel/domain/duel.dart';
 import '../../pose/domain/exercise.dart';
 import 'clan.dart';
+import 'clan_war.dart';
 
 enum ClanError {
   offline('Sem internet agora. Tente de novo em instantes.'),
@@ -18,6 +19,7 @@ enum ClanError {
   noBreath('Você está sem fôlego para doar agora. Ele volta com o tempo.'),
   breathFull('O fôlego deste pedido já está completo.'),
   already('Isso já foi feito.'),
+  few('A guerra pede pelo menos 3 Caçadores no clã.'),
   invalid('Confira o que foi preenchido e tente de novo.'),
   unknown('Não deu certo agora. Tente de novo mais tarde.');
 
@@ -76,6 +78,13 @@ abstract interface class ClanGateway {
 
   /// [reps] é o total de hoje. Repetir a chamada não soma de novo.
   Future<ClanHome> strike(Map<Exercise, int> reps);
+
+  /// A guerra do clã. Também paga o prêmio das que acabaram.
+  Future<ClanWarRoom> war();
+
+  /// Só Mestre e Vice-Mestre.
+  Future<ClanWarRoom> findWar();
+  Future<ClanWarRoom> cancelWar();
 
   /// Atualiza a aparência de quem joga.
   Future<ClanHome> updateCard(DuelCard card);

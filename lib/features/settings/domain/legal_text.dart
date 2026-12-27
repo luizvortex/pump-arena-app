@@ -87,6 +87,8 @@ class LegalText {
           'No clã, quem tem conta pode ver seu nome, avatar, classe, cargo e '
               'runas. Os colegas veem também seus golpes na Fenda, seus '
               'pedidos e doações de fôlego e o que você faz no mural.',
+          'Na guerra de clãs, o clã rival vê o nome, avatar, classe e golpes '
+              'de quem ajudou.',
           'Para contar os golpes, o app envia o total de repetições do dia em '
               'cada exercício.',
           'O servidor guarda ainda suas vitórias, derrotas, runas, fôlego e o '

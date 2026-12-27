@@ -7,6 +7,7 @@ import 'package:pump_arena/features/clan/domain/clan.dart';
 import 'package:pump_arena/features/clan/domain/clan_day.dart';
 import 'package:pump_arena/features/clan/domain/clan_gateway.dart';
 import 'package:pump_arena/features/clan/domain/clan_hall.dart';
+import 'package:pump_arena/features/clan/domain/clan_war.dart';
 import 'package:pump_arena/features/clan/domain/crest.dart';
 import 'package:pump_arena/features/clan/presentation/clan_words.dart';
 import 'package:pump_arena/features/pose/domain/exercise.dart';
@@ -166,12 +167,45 @@ void main() {
     test('abre, manda os golpes e não repete', () async {
       const reps = {Exercise.squat: 10};
       await hall.open(card, reps);
-      expect(server.calls, ['home', 'strike']);
+      expect(server.calls, ['home', 'strike', 'war']);
       expect(gold.last, 125);
       await hall.open(card, reps);
       expect(server.count('strike'), 1);
       await hall.open(card, const {Exercise.squat: 12});
       expect(server.count('strike'), 2);
+    });
+
+    test('a guerra traz o ouro, e some ao sair do clã', () async {
+      server.warRoom = warring(result: WarResult.won);
+      await hall.refresh();
+      await hall.refreshWar();
+      expect(hall.war!.war!.result!.gold, 100);
+      expect(gold.last, 325);
+      server.effects['leave'] = () => const ClanHome();
+      await hall.act((gateway) => gateway.leave());
+      expect(hall.war, isNull);
+    });
+
+    test('se outro já começou a guerra, mostra a de agora', () async {
+      await hall.refresh();
+      server
+        ..errors['findWar'] = ClanError.already
+        ..warRoom = warring();
+      expect(await hall.actOnWar((g) => g.findWar()), ClanError.already);
+      expect(hall.war!.war, isNotNull);
+      expect(hall.busy, isFalse);
+    });
+
+    test('a resposta da guerra para a conta anterior é ignorada', () async {
+      final gate = server.gate = Completer();
+      final pending = [hall.refreshWar(), hall.actOnWar((g) => g.findWar())];
+      await pumpEventQueue();
+      hall.forget();
+      server.gate = null;
+      gate.complete();
+      await Future.wait(pending);
+      expect(hall.war, isNull);
+      expect(gold, [0]);
     });
 
     test('a mesma quantidade no dia seguinte vai de novo', () async {

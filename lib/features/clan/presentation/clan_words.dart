@@ -41,6 +41,10 @@ String wallText(ClanLine line) {
       _ => '…',
     },
     ClanEvent.founded => '$who fundou o clã',
+    ClanEvent.war => 'Uma guerra de clãs começou',
+    ClanEvent.warWon => 'O clã venceu a guerra!',
+    ClanEvent.warLost => 'A guerra acabou: o rival levou desta vez',
+    ClanEvent.warDraw => 'A guerra acabou empatada',
   };
 }
 

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:pump_arena/features/clan/domain/clan.dart';
 import 'package:pump_arena/features/clan/domain/clan_gateway.dart';
+import 'package:pump_arena/features/clan/domain/clan_war.dart';
 import 'package:pump_arena/features/clan/domain/crest.dart';
 import 'package:pump_arena/features/duel/domain/duel.dart';
 import 'package:pump_arena/features/hunter/domain/avatar.dart';
@@ -13,6 +14,9 @@ class FakeClans implements ClanGateway {
   FakeClans([this.state = const ClanHome()]);
 
   ClanHome state;
+
+  /// Nula: nenhuma guerra, com o ouro de [state].
+  ClanWarRoom? warRoom;
 
   /// Falha em toda chamada enquanto não for nulo.
   ClanError? error;
@@ -107,6 +111,22 @@ class FakeClans implements ClanGateway {
     struck = reps;
     return _do('strike');
   }
+
+  /// O que cada ação faz com [warRoom].
+  final warEffects = <String, ClanWarRoom>{};
+
+  Future<ClanWarRoom> _war(String name) async {
+    await _do(name);
+    return (warRoom = warEffects[name] ?? warRoom) ??
+        ClanWarRoom(gold: state.gold);
+  }
+
+  @override
+  Future<ClanWarRoom> war() => _war('war');
+  @override
+  Future<ClanWarRoom> findWar() => _war('findWar');
+  @override
+  Future<ClanWarRoom> cancelWar() => _war('cancelWar');
 
   @override
   Future<ClanHome> updateCard(DuelCard card) => _do('card', card.name);
@@ -382,3 +402,40 @@ ClanHome inClan({
     ),
   );
 }
+
+/// Uma guerra pela metade, ou acabada com [result].
+ClanWarRoom warring({
+  WarResult? result,
+  bool taking = true,
+  int blows = 156,
+  bool quiet = false,
+}) => ClanWarRoom(
+  gold: 325,
+  war: ClanWar(
+    size: 5,
+    endsAt: DateTime.now().add(const Duration(days: 1, hours: 7, minutes: 5)),
+    result: result,
+    taking: taking,
+    blows: taking ? blows : 0,
+    mine: WarSide(
+      name: 'Lobos do Norte',
+      crest: wolves,
+      points: quiet ? 0 : 812,
+      people: [
+        if (!quiet)
+          for (final (i, n) in const [208, 192, 164, 156, 92, 24].indexed)
+            WarFighter(card: people[i].card, blows: n, me: people[i].id == 'dandara'),
+      ],
+    ),
+    rival: WarSide(
+      name: recommended.first.name,
+      crest: recommended.first.crest,
+      points: quiet ? 0 : 764,
+      people: [
+        if (!quiet)
+          for (final (i, n) in const [240, 180, 164, 120, 60].indexed)
+            WarFighter(card: people[people.length - 1 - i].card, blows: n),
+      ],
+    ),
+  ),
+);

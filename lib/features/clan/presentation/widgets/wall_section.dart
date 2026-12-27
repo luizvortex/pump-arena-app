@@ -448,6 +448,10 @@ class _News extends StatelessWidget {
       ClanEvent.joined => (Icons.login, AppColors.good),
       ClanEvent.promoted => (Icons.keyboard_double_arrow_up, AppColors.ice),
       ClanEvent.demoted => (Icons.swap_vert, AppColors.muted),
+      ClanEvent.war => (Icons.sports_mma, AppColors.ice),
+      ClanEvent.warWon => (Icons.military_tech, AppColors.gold),
+      ClanEvent.warLost ||
+      ClanEvent.warDraw => (Icons.sports_mma, AppColors.muted),
       _ => (Icons.logout, AppColors.muted),
     };
     return Padding(
@@ -463,7 +467,9 @@ class _News extends StatelessWidget {
                   wallText(line),
                   style: text.labelLarge?.copyWith(
                     fontSize: 14,
-                    color: line.event == ClanEvent.goal
+                    color:
+                        line.event == ClanEvent.goal ||
+                            line.event == ClanEvent.warWon
                         ? AppColors.gold
                         : AppColors.text,
                   ),

@@ -1015,7 +1015,7 @@ testar com celulares de verdade. Abre pelo botão Amigos da tela Jogar e precisa
 - **2 contra 2:** as repetições da dupla se somam. Quem sai no meio deixa o que já fez.
 - **É amistoso:** não vale runas nem gasta fôlego, para amigos não combinarem resultado.
 - A sala continua aberta para a revanche.
-- Depois: aviso com o app fechado, dupla contra dupla desconhecida e guerra de clãs.
+- Depois: aviso com o app fechado.
 
 # 11.3 Torre ranqueada 🎯
 
@@ -1070,7 +1070,12 @@ A lógica dos clãs de jogos de arena, em RPG. Quem calcula é o servidor
 - **Segurança:** filtro de palavras no nome e na descrição, denúncia de clã e de pessoa. As
   denúncias ainda só são vistas no banco.
 - As repetições vêm do celular: dá para trapacear, com ganho pequeno por causa dos limites.
-- Depois: guerra entre clãs e duelo em dupla (2 contra 2).
+- **Guerra de clãs** 💡: o Mestre ou um Vice-Mestre procura um rival, de tamanho parecido, com 3
+  Caçadores ou mais. Dura 3 dias, contando o do começo. O mesmo treino acerta a Fenda e soma na
+  guerra, com o mesmo limite de 120 golpes por dia, e valem os 2 melhores dias de cada um. Contam
+  só os melhores de cada lado, na quantidade do clã menor. Quem deu 60 golpes recebe 100 de ouro na
+  vitória, 60 no empate e 30 na derrota. Quem entra no meio participa da próxima. A procura para
+  sozinha em 2 dias. O clã rival vê nome, avatar, classe e golpes de quem ajudou.
 
 ---
 

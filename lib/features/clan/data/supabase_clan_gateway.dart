@@ -6,6 +6,7 @@ import '../../duel/domain/duel_gateway.dart';
 import '../../pose/domain/exercise.dart';
 import '../domain/clan.dart';
 import '../domain/clan_gateway.dart';
+import '../domain/clan_war.dart';
 
 /// Clãs no Supabase. As regras ficam em supabase/migrations.
 class SupabaseClanGateway implements ClanGateway {
@@ -89,6 +90,19 @@ class SupabaseClanGateway implements ClanGateway {
   });
 
   @override
+  Future<ClanWarRoom> war() => _war('clan_war');
+  @override
+  Future<ClanWarRoom> findWar() => _war('clan_war_find');
+  @override
+  Future<ClanWarRoom> cancelWar() => _war('clan_war_cancel');
+
+  Future<ClanWarRoom> _war(String function) => _ask(
+    function,
+    const {},
+    (reply) => ClanWarRoom.fromJson(reply as Map<String, Object?>, _now()),
+  );
+
+  @override
   Future<ClanHome> updateCard(DuelCard card) =>
       _change('clan_card', {'card': card.toJson()});
 
@@ -141,6 +155,7 @@ class SupabaseClanGateway implements ClanGateway {
       'no_breath' => ClanError.noBreath,
       'breath_full' => ClanError.breathFull,
       'already' => ClanError.already,
+      'few' => ClanError.few,
       _ => ClanError.unknown,
     },
     PostgrestException(code: '22023') => ClanError.invalid,
