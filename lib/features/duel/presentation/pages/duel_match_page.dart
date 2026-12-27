@@ -23,6 +23,7 @@ import '../../domain/duel.dart';
 import '../../domain/duel_gateway.dart';
 import '../cubit/duel_cubit.dart';
 import '../widgets/duel_scoreboard.dart';
+import '../widgets/team_scoreboard.dart';
 
 /// O duelo ao vivo. Do rival só chegam os números, nunca o vídeo.
 class DuelMatchPage extends StatefulWidget {
@@ -36,7 +37,7 @@ class DuelMatchPage extends StatefulWidget {
     this.now = DateTime.now,
   });
 
-  final DuelGateway gateway;
+  final DuelReferee gateway;
   final Duel duel;
 
   /// A página assume o controle e libera a fonte ao fechar.
@@ -166,11 +167,17 @@ class _DuelMatchPageState extends State<DuelMatchPage> {
         'Sair sem ver o resultado?',
         widget.duel.training
             ? 'O treino já terminou e não vale runas.'
+            : widget.duel.friendly
+            ? 'Você também sai da sala.'
             : 'Vale o último placar que chegou ao servidor.',
       ),
       _ when widget.duel.training => (
         'Sair do treino?',
         'O duelo de treino termina aqui. Você não perde runas.',
+      ),
+      _ when widget.duel.friendly => (
+        'Sair da partida?',
+        'Vale só o que você já fez, e você sai da sala.',
       ),
       _ => (
         'Sair do duelo?',
@@ -248,15 +255,24 @@ class _DuelMatchPageState extends State<DuelMatchPage> {
     final top = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        DuelScoreboard(
-          duel: widget.duel,
-          mine: match.reps.length,
-          rival: match.rivalReps,
-          rivalLeft: match.rivalLeft,
-          seconds: match.clock,
-          running: match.phase == DuelPhase.running,
-          compact: landscape,
-        ),
+        if (widget.duel.teams)
+          TeamScoreboard(
+            duel: widget.duel,
+            score: match.score,
+            seconds: match.clock,
+            running: match.phase == DuelPhase.running,
+            compact: landscape,
+          )
+        else
+          DuelScoreboard(
+            duel: widget.duel,
+            mine: match.reps.length,
+            rival: match.rivalReps,
+            rivalLeft: match.rivalLeft,
+            seconds: match.clock,
+            running: match.phase == DuelPhase.running,
+            compact: landscape,
+          ),
         if (error != null && match.phase == DuelPhase.waiting)
           _Notice(
             icon: Icons.timer_outlined,
@@ -269,10 +285,14 @@ class _DuelMatchPageState extends State<DuelMatchPage> {
             text: 'SEM CONEXÃO. CONTINUE!',
             color: AppColors.gold,
           )
-        else if (match.rivalLeft && match.phase == DuelPhase.running)
-          const _Notice(
+        else if (match.rivalLeft &&
+            (match.team?.rivalMateLeft ?? true) &&
+            match.phase == DuelPhase.running)
+          _Notice(
             icon: Icons.logout,
-            text: 'O RIVAL SAIU. VÁ ATÉ O FIM!',
+            text: widget.duel.teams
+                ? 'OS RIVAIS SAÍRAM. VÁ ATÉ O FIM!'
+                : 'O RIVAL SAIU. VÁ ATÉ O FIM!',
             color: AppColors.good,
           )
         else if (widget.source is! CameraPoseSource &&
@@ -624,12 +644,12 @@ class _Ending extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(
-                  text: '${match.reps.length}',
+                  text: '${match.score.ours}',
                   style: const TextStyle(color: DuelScoreboard.myColor),
                 ),
                 const TextSpan(text: '  x  '),
                 TextSpan(
-                  text: '${match.rivalReps}',
+                  text: '${match.score.theirs}',
                   style: const TextStyle(color: DuelScoreboard.rivalColor),
                 ),
               ],

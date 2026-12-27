@@ -114,6 +114,7 @@ do $$ declare a text; b text; x uuid; begin
   assert public.friend_add_at(teste.id(2), a, teste.h())->>'accepted' = 'true', 'os dois pediram';
   perform teste.recusa(format('select public.friend_add_at(teste.id(2), %L, teste.h())', a), 'already');
   assert teste.casa(1)->'friends'->0->'card' = '{"name":"P2","class":"warrior","avatar":{}}', 'só o que se pode ver';
+  assert public.friend_pulse_at(teste.id(1), teste.h(30))->>'online' = '1', 'um por perto';
   assert (teste.casa(1, 30)->'friends'->0->>'online')::boolean, 'por perto';
   assert not (teste.casa(1, 50)->'friends'->0->>'online')::boolean, 'longe';
 end $$;

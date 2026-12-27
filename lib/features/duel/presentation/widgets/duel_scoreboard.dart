@@ -44,7 +44,11 @@ class DuelScoreboard extends StatelessWidget {
       color: AppColors.muted,
     );
     final title = Text(
-      duel.training ? 'TREINO' : 'DUELO',
+      duel.training
+          ? 'TREINO'
+          : duel.friendly
+          ? 'AMISTOSO'
+          : 'DUELO',
       style: small?.copyWith(
         fontSize: compact ? 12 : 14,
         letterSpacing: 2,
@@ -88,7 +92,7 @@ class DuelScoreboard extends StatelessWidget {
     );
     final myScore = _Score(value: mine, color: myColor, label: 'Você');
     final otherScore = _Score(value: rival, color: rivalColor, label: 'Rival');
-    final tug = _TugOfWar(mine: mine, rival: rival);
+    final tug = TugOfWar(mine: mine, rival: rival);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -219,8 +223,8 @@ class _Score extends StatelessWidget {
 }
 
 /// Quem está na frente empurra a divisa para o lado do outro.
-class _TugOfWar extends StatelessWidget {
-  const _TugOfWar({required this.mine, required this.rival});
+class TugOfWar extends StatelessWidget {
+  const TugOfWar({super.key, required this.mine, required this.rival});
 
   final int mine;
   final int rival;

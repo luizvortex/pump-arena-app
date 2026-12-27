@@ -847,6 +847,11 @@ begin
     'now', t,
     'requests', (select count(*) from public.friend_links l
       where who in (l.low, l.high) and l.sender <> who and not l.accepted),
+    'online', (select count(*) from public.friend_links l
+      join public.friend_people p
+        on p.user_id = case when l.low = who then l.high else l.low end
+      where who in (l.low, l.high) and l.accepted
+        and p.seen_at > t - interval '40 seconds'),
     'invites', coalesce((
       select jsonb_agg(jsonb_build_object('room', r.id, 'size', r.size,
         'exercise', r.exercise, 'from', p.card) order by i.at desc)

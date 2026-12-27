@@ -16,6 +16,7 @@ class DuelMatchState {
     this.reps = const [],
     this.rivalReps = 0,
     this.rivalLeft = false,
+    this.team,
     this.offline = false,
     this.error,
     this.result,
@@ -31,12 +32,23 @@ class DuelMatchState {
   final int rivalReps;
   final bool rivalLeft;
 
+  /// Os outros dois, no 2 contra 2.
+  final TeamScore? team;
+
   /// O último envio falhou; a contagem segue e o app tenta de novo.
   final bool offline;
 
   /// O resultado não pôde ser enviado; veja [DuelCubit.retryFinish].
   final DuelError? error;
   final DuelResult? result;
+
+  /// O placar de agora: as próprias repetições não esperam o servidor.
+  DuelScore get score => DuelScore(
+    mine: reps.length,
+    rival: rivalReps,
+    rivalLeft: rivalLeft,
+    team: team,
+  );
 
   /// Segundos no relógio do duelo.
   int get clock => switch (phase) {
@@ -51,6 +63,7 @@ class DuelMatchState {
     List<RepEvent>? reps,
     int? rivalReps,
     bool? rivalLeft,
+    TeamScore? team,
     bool? offline,
     DuelError? Function()? error,
     DuelResult? result,
@@ -60,6 +73,7 @@ class DuelMatchState {
     reps: reps ?? this.reps,
     rivalReps: rivalReps ?? this.rivalReps,
     rivalLeft: rivalLeft ?? this.rivalLeft,
+    team: team ?? this.team,
     offline: offline ?? this.offline,
     error: error == null ? this.error : error(),
     result: result ?? this.result,
@@ -90,7 +104,7 @@ class DuelCubit extends Cubit<DuelMatchState> {
   /// O "TEMPO!" fica na tela ao menos isto antes do resultado.
   static const _endPause = Duration(milliseconds: 1200);
 
-  final DuelGateway gateway;
+  final DuelReferee gateway;
   final Duel duel;
   final DateTime Function() now;
 
@@ -158,6 +172,7 @@ class DuelCubit extends Cubit<DuelMatchState> {
         offline: score == null,
         rivalReps: score?.rival,
         rivalLeft: score?.rivalLeft,
+        team: score?.team,
       ),
     );
   }
@@ -198,6 +213,7 @@ class DuelCubit extends Cubit<DuelMatchState> {
         error: () => error,
         rivalReps: result?.score.rival,
         rivalLeft: result?.score.rivalLeft,
+        team: result?.score.team,
       ),
     );
   }

@@ -23,6 +23,8 @@ import 'features/face/data/device_face_camera.dart';
 import 'features/face/domain/face_camera.dart';
 import 'features/food/data/device_food_camera.dart';
 import 'features/food/domain/food_camera.dart';
+import 'features/friends/data/supabase_friend_gateway.dart';
+import 'features/friends/domain/friend_gateway.dart';
 import 'features/home/presentation/pages/home_page.dart';
 import 'features/hunter/data/hunter_store.dart';
 import 'features/hunter/domain/hunter.dart';
@@ -48,6 +50,7 @@ void main() {
       // Duelos e clãs usam o mesmo servidor e a mesma sessão da conta.
       duels: accounts == null ? null : SupabaseDuelGateway(),
       clans: accounts == null ? null : SupabaseClanGateway(),
+      friends: accounts == null ? null : SupabaseFriendGateway(),
     ),
   );
 }
@@ -63,6 +66,7 @@ class PumpArenaApp extends StatefulWidget {
     this.accounts,
     this.duels,
     this.clans,
+    this.friends,
     this.now = DateTime.now,
   });
 
@@ -83,6 +87,9 @@ class PumpArenaApp extends StatefulWidget {
 
   /// Servidor dos clãs; nulo enquanto o app não tem servidor.
   final ClanGateway? clans;
+
+  /// Servidor de amigos e salas; nulo enquanto o app não tem servidor.
+  final FriendGateway? friends;
 
   /// Que horas são; os testes trocam.
   final DateTime Function() now;
@@ -264,6 +271,7 @@ class _PumpArenaAppState extends State<PumpArenaApp> {
       account: _account,
       duels: widget.duels,
       clans: widget.clans,
+      friends: widget.friends,
       now: widget.now,
     ),
     final hunter => OnboardingPage(

@@ -66,6 +66,9 @@ class Duel {
     required this.rival,
     required this.startsAt,
     this.training = false,
+    this.friendly = false,
+    this.mate,
+    this.rivalMate,
   });
 
   /// Quem fizer mais repetições neste tempo vence.
@@ -82,8 +85,24 @@ class Duel {
   /// Contra um rival simulado: não vale runas.
   final bool training;
 
+  /// Em uma sala de amigos: também não vale runas.
+  final bool friendly;
+
+  /// No 2 contra 2, quem joga ao lado de cada um.
+  final DuelPlayer? mate;
+  final DuelPlayer? rivalMate;
+
+  bool get teams => mate != null;
+
   DateTime get endsAt => startsAt.add(length);
 }
+
+typedef TeamScore = ({
+  int mate,
+  int rivalMate,
+  bool mateLeft,
+  bool rivalMateLeft,
+});
 
 /// O que o servidor sabe agora.
 class DuelScore {
@@ -91,10 +110,18 @@ class DuelScore {
     required this.mine,
     required this.rival,
     this.rivalLeft = false,
+    this.team,
   });
 
   final int mine;
   final int rival;
+
+  /// Os outros dois, no 2 contra 2.
+  final TeamScore? team;
+
+  /// O que vale: a soma de cada lado.
+  int get ours => mine + (team?.mate ?? 0);
+  int get theirs => rival + (team?.rivalMate ?? 0);
 
   /// O rival fechou o app ou perdeu a conexão.
   final bool rivalLeft;

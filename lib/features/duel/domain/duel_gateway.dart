@@ -23,7 +23,7 @@ class DuelFailure implements Exception {
 }
 
 /// De onde vêm os rivais. Todas as falhas chegam como [DuelFailure].
-abstract interface class DuelGateway {
+abstract interface class DuelGateway implements DuelReferee {
   /// Verdadeiro quando os rivais são simulados.
   bool get training;
 
@@ -35,7 +35,10 @@ abstract interface class DuelGateway {
 
   /// Sai da fila.
   Future<void> leave();
+}
 
+/// Quem conta uma partida já combinada. As falhas são [DuelFailure].
+abstract interface class DuelReferee {
   /// Informa o total de repetições até agora e recebe o placar. O app chama
   /// de tempos em tempos durante o duelo, mesmo sem repetição nova.
   Future<DuelScore> report(Duel duel, int reps);

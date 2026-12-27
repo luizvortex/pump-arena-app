@@ -7,9 +7,11 @@ class BoltShape {
   const BoltShape(this.from, this.to, {this.swing = 0.05});
 
   /// Divide a área: deitada, esquerda e direita; em pé, cima e baixo.
-  factory BoltShape.split(Size size) => size.width >= size.height
-      ? const BoltShape(Offset(0.6, -0.04), Offset(0.4, 1.04))
-      : const BoltShape(Offset(1.04, 0.63), Offset(-0.04, 0.37));
+  factory BoltShape.split(Size size) =>
+      size.width >= size.height ? columns : rows;
+
+  static const columns = BoltShape(Offset(0.6, -0.04), Offset(0.4, 1.04));
+  static const rows = BoltShape(Offset(1.04, 0.63), Offset(-0.04, 0.37));
 
   final Offset from;
   final Offset to;
@@ -82,15 +84,20 @@ class BoltShape {
 
 /// Recorta um lado do raio.
 class BoltClipper extends CustomClipper<Path> {
-  const BoltClipper({required this.first});
+  const BoltClipper({required this.first, this.shape});
 
   final bool first;
 
-  @override
-  Path getClip(Size size) => BoltShape.split(size).side(size, first: first);
+  /// Nulo: o que divide a área.
+  final BoltShape? shape;
 
   @override
-  bool shouldReclip(BoltClipper old) => old.first != first;
+  Path getClip(Size size) =>
+      (shape ?? BoltShape.split(size)).side(size, first: first);
+
+  @override
+  bool shouldReclip(BoltClipper old) =>
+      old.first != first || old.shape != shape;
 }
 
 class BoltPainter extends CustomPainter {

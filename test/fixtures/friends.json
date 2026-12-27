@@ -1,0 +1,102 @@
+{
+    "home": {
+        "now": "2027-01-05T12:00:00+00:00",
+        "code": "KF8ASA",
+        "sent": [
+        ],
+        "friends": [
+        ],
+        "received": [
+            {
+                "id": "dc150822-3905-4a8c-8384-db37dd734f81",
+                "card": {
+                    "name": "Camila",
+                    "class": "monk",
+                    "avatar": {
+                    }
+                }
+            }
+        ]
+    },
+    "room": {
+        "now": "2027-01-05T12:00:00+00:00",
+        "room": {
+            "id": "218b2e02-f0e5-403b-9f1d-9627061ebc62",
+            "code": "PZMSRD",
+            "size": 2,
+            "round": 1,
+            "seats": [
+                {
+                    "me": true,
+                    "away": false,
+                    "card": {
+                        "name": "Camila",
+                        "class": "monk",
+                        "avatar": {
+                        }
+                    },
+                    "host": true,
+                    "seat": 0,
+                    "ready": true
+                },
+                {
+                    "me": false,
+                    "away": false,
+                    "card": {
+                        "name": "Luiz",
+                        "class": "warrior",
+                        "avatar": {
+                        }
+                    },
+                    "host": false,
+                    "seat": 1,
+                    "ready": true
+                }
+            ],
+            "result": null,
+            "invited": [
+            ],
+            "exercise": "squat",
+            "starts_at": "2027-01-05T12:00:10+00:00"
+        }
+    },
+    "pulse": {
+        "now": "2027-01-05T12:00:00+00:00",
+        "online": 1,
+        "invites": [
+            {
+                "from": {
+                    "name": "Camila",
+                    "class": "monk",
+                    "avatar": {
+                    }
+                },
+                "room": "218b2e02-f0e5-403b-9f1d-9627061ebc62",
+                "size": 2,
+                "exercise": "squat"
+            }
+        ],
+        "requests": 0
+    },
+    "finish": {
+        "now": "2027-01-05T12:01:10+00:00",
+        "reps": [
+            18,
+            20
+        ],
+        "winner": 1,
+        "settled": true
+    },
+    "report": {
+        "now": "2027-01-05T12:00:40+00:00",
+        "left": [
+            true,
+            false
+        ],
+        "reps": [
+            0,
+            12
+        ],
+        "settled": false
+    }
+}

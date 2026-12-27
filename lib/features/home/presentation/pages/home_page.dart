@@ -16,6 +16,10 @@ import '../../../duel/domain/duel_gateway.dart';
 import '../../../duel/presentation/duel_flow.dart';
 import '../../../food/domain/food_camera.dart';
 import '../../../food/presentation/pages/food_page.dart';
+import '../../../friends/domain/friend_gateway.dart';
+import '../../../friends/domain/friend_hall.dart';
+import '../../../friends/presentation/friends_flow.dart';
+import '../../../friends/presentation/widgets/friend_parts.dart';
 import '../../../hunter/domain/hunter.dart';
 import '../../../hunter/presentation/pages/hunter_page.dart';
 import '../../../market/domain/market.dart';
@@ -46,6 +50,7 @@ class HomePage extends StatefulWidget {
     this.account,
     this.duels,
     this.clans,
+    this.friends,
     this.now = DateTime.now,
   });
 
@@ -60,6 +65,9 @@ class HomePage extends StatefulWidget {
 
   /// Servidor dos clãs; nulo enquanto o app não tem servidor.
   final ClanGateway? clans;
+
+  /// Servidor de amigos e salas; nulo enquanto o app não tem servidor.
+  final FriendGateway? friends;
   final DateTime Function() now;
 
   @override
@@ -96,6 +104,14 @@ class _HomePageState extends State<HomePage> {
     null => null,
   };
 
+  late final FriendHall? _friends = switch (widget.friends) {
+    final gateway? => FriendHall(gateway),
+    null => null,
+  };
+
+  /// Só com o app à vista a pessoa aparece como online.
+  late final AppLifecycleListener _lifecycle;
+
   /// A casca está à vista, sem outra tela ou aviso por cima.
   bool _onTop = false;
 
@@ -113,7 +129,22 @@ class _HomePageState extends State<HomePage> {
       setState(() => _market = Sample.marketOn(widget.now(), _market));
       _remind();
     });
+    _lifecycle = AppLifecycleListener(
+      onHide: () => _friends?.sleep(),
+      onShow: _wakeFriends,
+    );
+    _wakeFriends();
     unawaited(_load());
+  }
+
+  /// Sem conta não há o que perguntar ao servidor.
+  void _wakeFriends() {
+    final account = widget.account;
+    if (account == null || (account.ready && account.user != null)) {
+      _friends?.wake();
+    } else {
+      _friends?.sleep();
+    }
   }
 
   @override
@@ -141,6 +172,8 @@ class _HomePageState extends State<HomePage> {
     widget.account?.removeListener(_followAccount);
     _day.dispose();
     _clan?.dispose();
+    _friends?.dispose();
+    _lifecycle.dispose();
     super.dispose();
   }
 
@@ -206,8 +239,10 @@ class _HomePageState extends State<HomePage> {
       });
       unawaited(_store.setTowerGold(0));
       _clan?.forget();
+      _friends?.forget();
     }
     _owner = owner;
+    _wakeFriends();
     unawaited(_loadTower());
     unawaited(_openClan());
     return true;
@@ -331,6 +366,14 @@ class _HomePageState extends State<HomePage> {
     ),
   );
 
+  FriendsFlow get _friendsFlow => FriendsFlow(
+    hall: _friends!,
+    card: _card,
+    onSignIn: _openAccount,
+    onGuest: _enterAsGuest,
+    now: widget.now,
+  );
+
   void _openDuel() => DuelFlow(
     hunter: widget.hunter,
     online: widget.duels,
@@ -354,6 +397,22 @@ class _HomePageState extends State<HomePage> {
     if (tab == MainTab.play && _ranked) unawaited(_loadTower());
   }
 
+  /// O convite de um amigo aparece por cima de qualquer aba.
+  Widget _withInvite(Widget tab) {
+    final hall = _friends;
+    if (hall == null) return tab;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        tab,
+        InviteWindow(
+          hall: hall,
+          onEnter: (invite) => unawaited(_friendsFlow.accept(context, invite)),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) => PopScope(
     // Voltar leva primeiro a Jogar.
@@ -363,7 +422,7 @@ class _HomePageState extends State<HomePage> {
     },
     child: Scaffold(
       extendBody: true,
-      body: switch (_tab) {
+      body: _withInvite(switch (_tab) {
         MainTab.play => PlayPage(
           hunter: widget.hunter,
           progress: _progress,
@@ -381,6 +440,8 @@ class _HomePageState extends State<HomePage> {
           onMissions: () => _open(MainTab.missions),
           onSettings: _openSettings,
           onAccount: _openAccount,
+          friends: _friends,
+          onFriends: () => _friendsFlow.openList(context, exercise: _exercise),
         ),
         MainTab.clan => ClanPage(
           hall: _clan,
@@ -420,7 +481,7 @@ class _HomePageState extends State<HomePage> {
           avatar: widget.hunter.avatar,
           onChanged: (market) => setState(() => _market = market),
         ),
-      },
+      }),
       bottomNavigationBar: MainMenu(
         selected: _tab,
         onChanged: _open,

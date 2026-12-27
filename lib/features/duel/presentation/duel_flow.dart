@@ -22,7 +22,7 @@ class DuelFlow {
     required this.hunter,
     this.online,
     DuelGateway? training,
-    this.openSource = _camera,
+    this.openSource = camera,
     this.onSignIn,
     this.now = DateTime.now,
   }) : training = training ?? TrainingDuelGateway();
@@ -39,7 +39,7 @@ class DuelFlow {
   final DateTime Function() now;
 
   // O ML Kit não existe na web, então lá só há a simulação.
-  static PoseSource _camera(Exercise exercise) => kIsWeb
+  static PoseSource camera(Exercise exercise) => kIsWeb
       ? SimulatedPoseSource(exercise: () => exercise)
       : CameraPoseSource();
 

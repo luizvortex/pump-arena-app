@@ -12,6 +12,7 @@ import '../../../duel/domain/duel.dart';
 import '../../../duel/domain/duel_gateway.dart';
 import '../../../dungeon/presentation/pages/portals_page.dart';
 import '../../../dungeon/presentation/widgets/daily_portal_card.dart';
+import '../../../friends/domain/friend_hall.dart';
 import '../../../hunter/domain/hunter.dart';
 import '../../../missions/domain/day_log.dart';
 import '../../../pose/domain/exercise.dart';
@@ -40,6 +41,8 @@ class PlayPage extends StatelessWidget {
     this.towers,
     this.towerError,
     this.onAccount,
+    this.friends,
+    this.onFriends,
     this.now = DateTime.now,
   });
 
@@ -60,6 +63,10 @@ class PlayPage extends StatelessWidget {
 
   /// Nulo enquanto o app não tem servidor.
   final VoidCallback? onAccount;
+
+  /// Amigos e convites; nulos enquanto o app não tem servidor.
+  final FriendHall? friends;
+  final VoidCallback? onFriends;
 
   /// Existe servidor de duelos.
   final bool online;
@@ -147,9 +154,22 @@ class PlayPage extends StatelessWidget {
         final frame = PlayFrame(
           top: top,
           // O meio cresce com a tela; o resto tem altura própria.
-          stageHeight: (area.maxHeight - 510).clamp(190, 340).toDouble(),
+          // Com os amigos, cabem dois botões de um lado.
+          stageHeight: (area.maxHeight - 510)
+              .clamp(friends == null ? 190 : 250, 340)
+              .toDouble(),
           minHeight: max(0, area.maxHeight),
-          left: const _DailyPortalButton(),
+          left: switch (friends) {
+            null => const _DailyPortalButton(),
+            final hall => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const _DailyPortalButton(),
+                const SizedBox(height: 8),
+                _FriendsButton(hall, onTap: onFriends),
+              ],
+            ),
+          },
           right: _ChestButton(progress.day(now()), onTap: onMissions),
         );
         return rankedMode
@@ -289,16 +309,14 @@ class _Square extends StatelessWidget {
 /// Atalho redondo ao lado do cenário.
 class _RoundButton extends StatelessWidget {
   const _RoundButton({
-    required this.symbol,
+    required this.icon,
     required this.title,
     required this.detail,
     required this.onTap,
-    this.color,
     this.count = 0,
   });
 
-  final GameSymbol symbol;
-  final Color? color;
+  final Widget icon;
   final String title;
   final String detail;
   final int count;
@@ -337,7 +355,7 @@ class _RoundButton extends StatelessWidget {
                         width: 2,
                       ),
                     ),
-                    child: GameIcon(symbol, size: 36, color: color),
+                    child: icon,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -394,8 +412,11 @@ class _DailyPortalButton extends StatelessWidget {
     builder: (context, now) {
       final closed = now.defeated != null && now.open == null;
       return _RoundButton(
-        symbol: GameSymbol.portal,
-        color: closed ? AppColors.muted : AppColors.danger,
+        icon: GameIcon(
+          GameSymbol.portal,
+          size: 36,
+          color: closed ? AppColors.muted : AppColors.danger,
+        ),
         title: 'Portal do dia',
         detail: closed
             ? 'Fechado'
@@ -404,6 +425,28 @@ class _DailyPortalButton extends StatelessWidget {
             : '${now.left.inMinutes + 1} min',
         count: now.open == null ? 0 : 1,
         onTap: now.open,
+      );
+    },
+  );
+}
+
+class _FriendsButton extends StatelessWidget {
+  const _FriendsButton(this.hall, {required this.onTap});
+
+  final FriendHall hall;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: hall,
+    builder: (context, _) {
+      final online = hall.pulse.online;
+      return _RoundButton(
+        icon: const Icon(Icons.group, size: 32, color: AppColors.ice),
+        title: 'Amigos',
+        detail: online == 0 ? '1x1 e 2x2' : '$online online',
+        count: hall.pulse.requests,
+        onTap: onTap,
       );
     },
   );
@@ -418,7 +461,7 @@ class _ChestButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _RoundButton(
-    symbol: GameSymbol.chest,
+    icon: const GameIcon(GameSymbol.chest, size: 36),
     title: 'Baú do dia',
     detail: day.chestOpen
         ? 'Aberto'

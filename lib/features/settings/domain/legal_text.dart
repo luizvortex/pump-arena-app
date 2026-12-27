@@ -7,7 +7,7 @@ typedef LegalSection = ({String title, List<String> lines});
 ///
 /// São rascunhos: falta revisão jurídica, e o que ainda falta decidir está na
 /// seção 9.2 de docs/PUMP_ARENA_VISAO_2.md. Cada frase descreve o que o código
-/// faz; mudou a câmera, a conta, o duelo ou o clã, muda aqui também.
+/// faz; mudou a câmera, a conta, o duelo, o clã ou os amigos, muda aqui também.
 class LegalText {
   const LegalText({
     required this.title,
@@ -96,6 +96,18 @@ class LegalText {
         ],
       ),
       (
+        title: 'Com os amigos',
+        lines: [
+          'Quem está na sua lista, ou pediu para entrar, vê seu nome, avatar e '
+              'classe. Os amigos veem também se você está com o app aberto ou '
+              'em uma partida.',
+          'Quem está na mesma sala vê seu nome, avatar, classe e suas '
+              'repetições. Nunca o seu vídeo.',
+          'O servidor guarda seu código, seus amigos, os pedidos, quem você '
+              'bloqueou e quando você usou o app pela última vez.',
+        ],
+      ),
+      (
         title: 'Quem mais participa',
         lines: [
           'O servidor da conta usa o serviço Supabase e fica em São Paulo. '
@@ -116,7 +128,7 @@ class LegalText {
               'rosto ou do prato.',
           'Notificações: só para os lembretes que você ligar. Eles são '
               'criados no próprio celular.',
-          'Internet: para a conta, os duelos e o clã.',
+          'Internet: para a conta, os duelos, os amigos e o clã.',
           'O Android pode mostrar também o microfone, porque a peça que abre '
               'a câmera pede essa permissão. O app não usa o microfone.',
         ],
@@ -136,7 +148,7 @@ class LegalText {
           'Na tela Conta, você copia os seus dados deste aparelho e apaga a '
               'conta quando quiser.',
           'Apagar a conta tira do servidor seu e-mail, seu progresso, suas '
-              'runas e sua participação no clã.',
+              'runas, seus amigos e sua participação no clã.',
           'Podem restar por mais um tempo os duelos que você já fez, com seu '
               'nome e avatar, denúncias que você mandou, sem dizer quem '
               'denunciou, e registros técnicos do servidor. Um clã que você '
@@ -221,8 +233,8 @@ class LegalText {
       (
         title: 'Respeito',
         lines: [
-          'Seu nome aparece para outras pessoas nos duelos e no clã. Não use '
-              'nome, descrição ou brasão para ofender, ameaçar, discriminar ou '
+          'Seu nome aparece para outras pessoas nos duelos, nas salas e no '
+              'clã. Não use nome, descrição ou brasão para ofender, ameaçar, discriminar ou '
               'se passar por outra pessoa.',
           'O app recusa palavras ofensivas no nome e na descrição do clã, e a '
               'moderação pode esconder um clã.',
