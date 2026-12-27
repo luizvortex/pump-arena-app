@@ -14,6 +14,27 @@ enum DungeonReveal {
 
   /// Slime que salta e estoura na tela.
   slime,
+
+  /// Três garras rasgam a tela.
+  claws,
+
+  /// Teia que se fecha e se rompe.
+  web,
+
+  /// Pancada que racha o chão em metal derretido.
+  lava,
+
+  /// Névoa com luzes que se acendem dentro.
+  fog,
+
+  /// Muro de pedra com runas, que se abre.
+  stones,
+
+  /// Chamas azuis de fantasma.
+  ghosts,
+
+  /// Sopro de fogo que varre a tela.
+  fire,
 }
 
 class DungeonFloor {
@@ -75,12 +96,25 @@ class Dungeon {
     required this.rank,
     required this.reveal,
     required this.floors,
+    this.article = 'a',
     this.requires,
     this.rule,
     this.day,
   });
 
-  static const all = [cavernaDosGoblins, criptaDosEsqueletos, covilDoSlime];
+  /// Na ordem da campanha; a posição é a mesma de PortalPlace.
+  static final all = [
+    cavernaDosGoblins,
+    criptaDosEsqueletos,
+    covilDoSlime,
+    tocaDaMatilha,
+    ninhoDasAranhas,
+    forjaDosOrcs,
+    pantanoDasBruxas,
+    ruinasDosGolens,
+    casteloDosCaidos,
+    covilDoDragao,
+  ];
 
   static const _crypt = 'cripta-esqueletos.webp';
   static const _mine = 'caverna-slimes.webp';
@@ -220,6 +254,7 @@ class Dungeon {
   static const covilDoSlime = Dungeon(
     id: 'covil-slime',
     name: 'Covil do Slime Gigante',
+    article: 'o',
     rank: 'C',
     reveal: DungeonReveal.slime,
     requires: criptaDosEsqueletos,
@@ -281,9 +316,131 @@ class Dungeon {
     ],
   );
 
+  static final tocaDaMatilha = Dungeon(
+    id: 'toca-matilha',
+    name: 'Toca da Matilha',
+    article: 'a',
+    rank: 'C',
+    reveal: DungeonReveal.claws,
+    requires: covilDoSlime,
+    floors: _tower('matilha-cenario.webp', const [
+      Enemy.loboDeGelo,
+      Enemy.loboDeCristal,
+      Enemy.cacadorDaMatilha,
+    ], Enemy.loboAlfa),
+  );
+
+  static final ninhoDasAranhas = Dungeon(
+    id: 'ninho-aranhas',
+    name: 'Ninho das Aranhas',
+    article: 'o',
+    rank: 'B',
+    reveal: DungeonReveal.web,
+    requires: tocaDaMatilha,
+    floors: _tower('aranhas-cenario.webp', const [
+      Enemy.aranhaDaCaverna,
+      Enemy.aranhaDeVeneno,
+      Enemy.aranhaCouracada,
+    ], Enemy.rainhaAranha),
+  );
+
+  static final forjaDosOrcs = Dungeon(
+    id: 'forja-orcs',
+    name: 'Forja dos Orcs',
+    article: 'a',
+    rank: 'B',
+    reveal: DungeonReveal.lava,
+    requires: ninhoDasAranhas,
+    floors: _tower('orcs-cenario.webp', const [
+      Enemy.orcAprendiz,
+      Enemy.orcGuerreiro,
+      Enemy.orcFundidor,
+    ], Enemy.senhorDaForja),
+  );
+
+  static final pantanoDasBruxas = Dungeon(
+    id: 'pantano-bruxas',
+    name: 'Pântano das Bruxas',
+    article: 'o',
+    rank: 'A',
+    reveal: DungeonReveal.fog,
+    requires: forjaDosOrcs,
+    floors: _tower('bruxas-cenario.webp', const [
+      Enemy.sapoDoPantano,
+      Enemy.bruxaDoPantano,
+      Enemy.raizViva,
+    ], Enemy.bruxaAncia),
+  );
+
+  static final ruinasDosGolens = Dungeon(
+    id: 'ruinas-golens',
+    name: 'Ruínas dos Golens',
+    article: 'as',
+    rank: 'A',
+    reveal: DungeonReveal.stones,
+    requires: pantanoDasBruxas,
+    floors: _tower('golens-cenario.webp', const [
+      Enemy.golemDePedra,
+      Enemy.golemDeMusgo,
+      Enemy.golemDeCristal,
+    ], Enemy.golemColosso),
+  );
+
+  static final casteloDosCaidos = Dungeon(
+    id: 'castelo-caidos',
+    name: 'Castelo dos Cavaleiros Caídos',
+    article: 'o',
+    rank: 'S',
+    reveal: DungeonReveal.ghosts,
+    requires: ruinasDosGolens,
+    floors: _tower('cavaleiros-cenario.webp', const [
+      Enemy.cavaleiroCaido,
+      Enemy.lanceiroCaido,
+      Enemy.cavaleiroPesado,
+    ], Enemy.reiCaido),
+  );
+
+  static final covilDoDragao = Dungeon(
+    id: 'covil-dragao',
+    name: 'Covil do Dragão',
+    article: 'o',
+    rank: 'S',
+    reveal: DungeonReveal.fire,
+    requires: casteloDosCaidos,
+    floors: _tower('dragao-cenario.webp', const [
+      Enemy.draco,
+      Enemy.cultistaDoDragao,
+      Enemy.guardiaoDourado,
+    ], Enemy.dragaoAnciao),
+  );
+
+  /// Cinco andares de [scene], com três inimigos do mais fraco ao mais forte e
+  /// o chefe no fim. O portal vem depois dos três primeiros, então os trios já
+  /// começam mais comuns.
+  static List<DungeonFloor> _tower(
+    String scene,
+    List<Enemy> enemies,
+    Enemy boss,
+  ) {
+    final [a, b, c] = enemies;
+    return [
+      for (final (i, floor) in [
+        [a, b, c, a],
+        [b, a, c, b, a],
+        [c, b, a, c, b],
+        [a, c, b, a, c, b],
+        [c, b, a, boss],
+      ].indexed)
+        DungeonFloor(scene: scene, trioChance: 0.2 + i * 0.05, enemies: floor),
+    ];
+  }
+
   /// Identifica o progresso salvo; não mudar.
   final String id;
   final String name;
+
+  /// Para falar dela no meio de uma frase: "a", "o" ou "as".
+  final String article;
   final String rank;
   final DungeonReveal reveal;
   final List<DungeonFloor> floors;

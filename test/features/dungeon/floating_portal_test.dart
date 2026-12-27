@@ -22,10 +22,7 @@ void main() {
 
   test('cada andar da torre tem a sua ilha, e as dungeons também', () {
     expect(PortalPlace.values, hasLength(Ranked.floors));
-    // As primeiras já têm dungeon; as outras esperam a vez, com nome.
-    for (final place in PortalPlace.values) {
-      expect(place.soon == null, place.index < Dungeon.all.length);
-    }
+    expect(Dungeon.all, hasLength(PortalPlace.values.length));
     expect({for (final p in PortalPlace.values) p.image}, hasLength(10));
   });
 

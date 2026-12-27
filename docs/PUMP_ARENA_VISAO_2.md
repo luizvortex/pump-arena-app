@@ -450,6 +450,13 @@ informada, fica para depois 💡.
 | Caverna dos Goblins | E | Flexão | ✅ 5 andares, 27 inimigos e chefe |
 | Cripta dos Esqueletos | D | Abdominal; chefe com flexão | ✅ 5 andares, 25 inimigos e chefe de duas fases |
 | Covil do Slime Gigante | C | Agachamento; chefe com os três | ✅ 5 andares, 24 inimigos e chefe de três fases |
+| Toca da Matilha | C | Flexão; chefe com agachamento | ✅ 5 andares, 24 inimigos e chefe |
+| Ninho das Aranhas | B | Abdominal; chefe com agachamento | ✅ 5 andares, 24 inimigos e chefe |
+| Forja dos Orcs | B | Agachamento; chefe com flexão | ✅ 5 andares, 24 inimigos e chefe |
+| Pântano das Bruxas | A | Flexão; chefe com abdominal | ✅ 5 andares, 24 inimigos e chefe |
+| Ruínas dos Golens | A | Abdominal; chefe com os três | ✅ 5 andares, 24 inimigos e chefe |
+| Castelo dos Cavaleiros Caídos | S | Agachamento; chefe com os três | ✅ 5 andares, 24 inimigos e chefe |
+| Covil do Dragão | S | Flexão; chefe com os três | ✅ 5 andares, 24 inimigos e chefe |
 
 ## 5.0 Andares ✅ 🎯
 
@@ -510,6 +517,30 @@ Esta tabela substitui a da seção 6.2 do documento 1.0.
 - Abertura própria: um slime cai do teto, salta na câmera e estoura em gosma.
 - O portal abre ao conquistar a Cripta.
 
+### Portais 4 a 10 ✅ 💡
+
+Todos têm 5 andares: os três inimigos comuns se misturam nos quatro primeiros (4, 5, 5 e 6
+inimigos) e o chefe fecha o quinto, depois de um de cada. A chance de trio vai de 20% a 40%.
+Cada portal abre ao conquistar o anterior, e o exercício alterna de um para o outro. Todo chefe
+recupera 1 de vida por segundo e troca de exercício em partes iguais.
+
+| Portal | Inimigos (vida) | Chefe (vida) | Exercícios do chefe | Abertura própria |
+|---|---|---|---|---|
+| Toca da Matilha | Lobo de Gelo (31), Lobo de Cristal (40), Caçador da Matilha (51) | Lobo Alfa (178) | Flexão → agachamento | Três garras rasgam o gelo da tela |
+| Ninho das Aranhas | Aranha da Caverna (22), Aranha de Veneno (28), Aranha Couraçada (36) | Rainha Aranha (165) | Abdominal → agachamento | Uma teia se fecha e arrebenta |
+| Forja dos Orcs | Orc Aprendiz (46), Orc Guerreiro (60), Orc Fundidor (75) | Senhor da Forja (210) | Agachamento → flexão | Uma pancada racha a placa de ferro, com metal derretido nas rachaduras |
+| Pântano das Bruxas | Sapo do Pântano (33), Bruxa do Pântano (43), Raiz Viva (54) | Bruxa Anciã (190) | Flexão → abdominal | A névoa fecha e luzes se acendem dentro dela |
+| Ruínas dos Golens | Golem de Pedra (25), Golem de Musgo (32), Golem de Cristal (41) | Golem Colosso (185) | Abdominal → agachamento → flexão | Um muro sobe, a runa acende e ele se abre ao meio |
+| Castelo dos Cavaleiros Caídos | Cavaleiro Caído (50), Lanceiro Caído (64), Cavaleiro Pesado (82) | Rei Caído (230) | Agachamento → abdominal → flexão | Chamas azuis de fantasma cobrem a tela |
+| Covil do Dragão | Draco (38), Cultista do Dragão (49), Guardião Dourado (63) | Dragão Ancião (220) | Flexão → agachamento → abdominal | Um sopro de fogo varre a tela |
+
+- As aberturas são desenhadas em código (`lib/game/place_reveal.dart`) e não mostram inimigos.
+- A dificuldade sobe devagar de propósito: o Covil do Dragão pede só um quarto a mais de
+  repetições que o Covil do Slime. Falta sentir isso em gente de verdade.
+- O portal do dia continua só com os três primeiros temas, para não revelar os inimigos novos.
+- As artes foram geradas no Figma em dezembro de 2026; os pedidos estão em
+  `docs/ARTES_DOS_PORTAIS.md` e o recorte, em `tool/prepare_assets.py`.
+
 ### Pendente de arte 🎯
 
 Integrar os inimigos ao cenário: hoje parecem recortes flutuando sobre o fundo. Refazer
@@ -533,6 +564,14 @@ dungeon, em média, sem atributos (500 lutas simuladas por andar):
 | 30%, rasa | 95 | 136 | 182 |
 | 60%, média | 76 | 102 | 136 |
 | 95%, funda | 62 | 80 | 104 |
+
+Os portais 4 a 10 crescem devagar, também em repetições:
+
+| Amplitude | Matilha | Aranhas | Orcs | Bruxas | Golens | Cavaleiros | Dragão |
+|---|---|---|---|---|---|---|---|
+| 30%, rasa | 177 | 196 | 203 | 203 | 213 | 219 | 218 |
+| 60%, média | 138 | 149 | 156 | 154 | 165 | 170 | 168 |
+| 95%, funda | 102 | 117 | 123 | 127 | 125 | 129 | 128 |
 
 A classe soma 5% no exercício dela (seção 3.3). Falta o equipamento 💡: até +50%, somando
 tudo.
@@ -585,6 +624,7 @@ Ritmo constante é a defesa. Quem fica 5 segundos sem repetição leva um golpe,
 | Goblins | 3 a 6 | 7 |
 | Esqueletos | 4 a 6 | 7 |
 | Slimes | 4 a 6 | 5, porque a luta é a mais longa |
+| Portais 4 a 10 | 4 a 6 | 4 ou 5, pelo mesmo motivo |
 
 - **Começa só depois da primeira repetição**, para dar tempo de se posicionar. Apresentações,
   troca de exercício, queda de inimigo e câmera fechada não contam como tempo parado.
@@ -602,6 +642,10 @@ Chance de vencer o último andar, simulada com uma repetição a cada 3 s e 60% 
 | Séries de 8, 20 s de descanso | 100% | 100% | 92% |
 | Séries de 8, 30 s de descanso | 74% | 21% | 0% |
 | Séries de 4, 60 s de descanso | 0% | 0% | 0% |
+
+Nos portais 4 a 10, descansar 15 s entre séries de 8 sempre basta. Com 20 s, a Matilha e os
+Orcs ainda caem sempre; os últimos caem em cerca de metade das vezes ou menos, e aí os
+atributos ajudam.
 
 Falta conferir em celular, com gente de verdade cansada.
 
@@ -951,8 +995,7 @@ ranqueada, os 10 andares têm a sua ilha ✅: os três primeiros usam essas mesm
 vêm a toca da matilha no gelo, o ninho das aranhas, a forja dos orcs, o pântano das
 bruxas, as ruínas dos golens, o castelo dos cavaleiros caídos e o covil do dragão. A tela
 mostra só "Andar 4", sem dizer o que há lá. Na
-campanha, os portais 4 a 10 já aparecem trancados, com "Em breve", até ganharem os seus
-andares e inimigos. O portal do dia continua como fenda, porque
+campanha, cada um dos 10 portais fica trancado até conquistar o anterior ✅. O portal do dia continua como fenda, porque
 muda todo dia. O desenho fica em `assets/game/portals/` e o movimento em
 `floating_portal.dart` (1 a 3) e `floor_life.dart` (4 a 10).
 

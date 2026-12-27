@@ -7,6 +7,7 @@ import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/painting.dart' show TextPainter, TextSpan, TextStyle;
 
 import '../features/dungeon/domain/dungeon.dart';
+import 'place_reveal.dart';
 import 'reveal.dart';
 import 'skull_reveal.dart';
 import 'slime_reveal.dart';
@@ -84,6 +85,7 @@ class PortalGame extends FlameGame {
       DungeonReveal.eyes => null,
       DungeonReveal.skull => await SkullReveal.load(_scenes),
       DungeonReveal.slime => await SlimeReveal.load(_scenes),
+      _ => PlaceReveal(reveal),
     };
     _image = await _scenes.load(scene);
   }

@@ -84,6 +84,13 @@ void main() {
       (Dungeon.cavernaDosGoblins, [95, 76, 62]),
       (Dungeon.criptaDosEsqueletos, [136, 102, 80]),
       (Dungeon.covilDoSlime, [182, 136, 104]),
+      (Dungeon.tocaDaMatilha, [177, 138, 102]),
+      (Dungeon.ninhoDasAranhas, [196, 149, 117]),
+      (Dungeon.forjaDosOrcs, [203, 156, 123]),
+      (Dungeon.pantanoDasBruxas, [203, 154, 127]),
+      (Dungeon.ruinasDosGolens, [213, 165, 125]),
+      (Dungeon.casteloDosCaidos, [219, 170, 129]),
+      (Dungeon.covilDoDragao, [218, 168, 128]),
     ]) {
       for (final (i, amplitude) in [0.3, 0.6, 0.95].indexed) {
         expect(

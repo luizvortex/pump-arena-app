@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -33,10 +34,27 @@ void main() {
     }
   }
 
+  test('cada portal abre com o anterior, tem a sua abertura e a sua arte', () {
+    final all = Dungeon.all;
+    for (var i = 0; i < all.length; i++) {
+      expect(all[i].requires, i == 0 ? isNull : all[i - 1]);
+      // O exercício alterna de um portal para o outro.
+      expect(all[i].floors.first.exercise, Exercise.values[i % 3]);
+      for (final floor in all[i].floors) {
+        expect(File('assets/game/scenes/${floor.scene}').existsSync(), isTrue);
+        for (final enemy in floor.enemies) {
+          final art = File('assets/game/enemies/${enemy.sprite}');
+          expect(art.existsSync(), isTrue, reason: enemy.sprite);
+          expect(enemy.isBoss || enemy.exercises.length == 1, isTrue);
+        }
+      }
+    }
+    expect({for (final d in all) d.id}, hasLength(all.length));
+    expect({for (final d in all) d.reveal}, hasLength(all.length));
+  });
+
   for (final (dungeon, boss) in [
-    (Dungeon.cavernaDosGoblins, Enemy.chefeGoblin),
-    (Dungeon.criptaDosEsqueletos, Enemy.necromante),
-    (Dungeon.covilDoSlime, Enemy.slimeRei),
+    for (final d in Dungeon.all) (d, d.floors.last.enemies.last),
   ]) {
     group(dungeon.name, () {
       test('andares ficam mais difíceis e só o último tem chefe', () {

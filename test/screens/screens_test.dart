@@ -590,15 +590,18 @@ void main() {
     expect(find.text('CRIPTA DOS ESQUELETOS'), findsOneWidget);
     expect(find.text('TRANCADO'), findsOneWidget);
     await shot(tester, 'h1b-trancado');
-    // Do quarto em diante, o portal aparece, mas ainda não abre.
+    // Cada um diz qual é preciso conquistar antes.
     for (var i = 0; i < 2; i++) {
       await tester.tap(find.byTooltip('Próximo portal'));
       await tester.pumpAndSettle();
     }
     expect(find.text('PORTAL 4 DE 10'), findsOneWidget);
-    expect(find.text('Em breve'), findsOneWidget);
+    expect(
+      find.text('Conquiste o Covil do Slime Gigante para abrir'),
+      findsOneWidget,
+    );
     expect(find.text('TRANCADO'), findsOneWidget);
-    await shot(tester, 'h1b-em-breve');
+    await shot(tester, 'h1b-quarto');
     for (var i = 0; i < 2; i++) {
       await tester.tap(find.byTooltip('Portal anterior'));
       await tester.pumpAndSettle();
@@ -1767,7 +1770,7 @@ void main() {
       const DungeonProgress(cleared: 5),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Conquistada'), findsOneWidget);
+    expect(find.text('Portal conquistado'), findsOneWidget);
     await shot(tester, 'e2-portais-abertos');
     await tester.tap(find.text('CRIPTA DOS ESQUELETOS'));
     await advance(tester, 600);
@@ -1969,6 +1972,67 @@ void main() {
     expect(find.textContaining('AGACHAMENTO'), findsOneWidget);
     await shot(tester, 'f6-vitoria');
   });
+
+  for (final (i, dungeon) in Dungeon.all.skip(3).indexed) {
+    testWidgets('${dungeon.name}: abertura, trio e chefe', (tester) async {
+      await setScreen(tester, portrait);
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.darkTheme,
+          home: DungeonOpeningPage(dungeon: dungeon),
+        ),
+      );
+      await loadSprites(tester);
+      // A travessia acaba em 3,4 s; o título vem 2,5 s depois.
+      await advance(tester, 4900);
+      await shot(tester, 'p${i + 4}-abertura');
+      await advance(tester, 1100);
+      await shot(tester, 'p${i + 4}-abertura-2');
+      await advance(tester, 1600);
+      expect(find.text('Toque para pular'), findsOneWidget);
+      await shot(tester, 'p${i + 4}-titulo');
+      // Termina sozinha, sem ninguém pular.
+      for (var i = 0; i < 40; i++) {
+        if (find.text('Toque para pular').evaluate().isEmpty) break;
+        await advance(tester, 100);
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('ENTRAR NO ANDAR 1'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      final [a, b, c, _] = dungeon.floors.first.enemies;
+      await tester.pumpWidget(
+        dungeonPage(
+          scene: dungeon.floors.first.scene,
+          waves: [
+            [c, b, a],
+          ],
+        ),
+      );
+      await loadSprites(tester);
+      await until(tester, find.textContaining('COMBO x2'));
+      await advance(tester, 1000);
+      await shot(tester, 'p${i + 4}-trio');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+
+      await tester.pumpWidget(
+        dungeonPage(
+          scene: dungeon.floors.last.scene,
+          waves: [
+            [dungeon.floors.last.enemies.last],
+          ],
+        ),
+      );
+      await loadSprites(tester);
+      await until(tester, find.textContaining('COMBO x2'));
+      await advance(tester, 1000);
+      await shot(tester, 'p${i + 4}-chefe');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    });
+  }
 
   testWidgets('Necromante pede flexão na metade da vida', (tester) async {
     await setScreen(tester, portrait);

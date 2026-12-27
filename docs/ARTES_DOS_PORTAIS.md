@@ -1,5 +1,8 @@
 # Artes dos portais 4 a 10
 
+**Feito:** as 14 imagens foram geradas no Figma e estão no app. Os pedidos ficam aqui para refazer
+alguma, se for preciso; depois de trocar o arquivo, rode `python3 tool/prepare_assets.py`.
+
 Pedidos prontos para um gerador de imagens. Cada portal precisa de duas imagens: a folha com
 quatro inimigos e o cenário. O modelo dos orcs foi testado e saiu no traço dos inimigos atuais.
 

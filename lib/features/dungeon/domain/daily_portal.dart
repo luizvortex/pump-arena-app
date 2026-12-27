@@ -16,7 +16,7 @@ class DailyPortal {
     final number = day.difference(DateTime.utc(2026)).inDays;
     // O exercício alterna, para o corpo descansar de um dia para o outro. Com
     // três temas e quatro regras, a combinação só se repete depois de 12 dias.
-    final theme = Dungeon.all[number % Dungeon.all.length];
+    final theme = _themes[number % _themes.length];
     final rule = BattleRule.values[number % BattleRule.values.length];
     return DailyPortal._(
       day,
@@ -37,6 +37,14 @@ class DailyPortal {
       ),
     );
   }
+
+  /// Só os três primeiros portais: os de depois não mostram os seus inimigos
+  /// antes da hora, e o exercício alterna certinho.
+  static const _themes = [
+    Dungeon.cavernaDosGoblins,
+    Dungeon.criptaDosEsqueletos,
+    Dungeon.covilDoSlime,
+  ];
 
   /// Vida somada dos inimigos, em golpes de força mínima do exercício do dia.
   /// Dá cerca de 25 repetições em qualquer tema.

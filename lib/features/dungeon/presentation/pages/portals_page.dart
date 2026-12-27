@@ -60,9 +60,10 @@ class _PortalsPageState extends State<PortalsPage> {
 
   String _status(Dungeon dungeon, Map<Dungeon, DungeonProgress> progress) =>
       !_open(dungeon, progress)
-      ? 'Conquiste a ${dungeon.requires!.name} para abrir'
+      ? 'Conquiste ${dungeon.requires!.article} '
+            '${dungeon.requires!.name} para abrir'
       : progress[dungeon]!.conquers(dungeon)
-      ? 'Conquistada'
+      ? 'Portal conquistado'
       : '${progress[dungeon]!.cleared} de ${dungeon.floors.length} andares';
 
   @override
@@ -116,16 +117,6 @@ class _PortalsPageState extends State<PortalsPage> {
                                   ),
                                 ),
                               ),
-                            // Já têm lugar na campanha, mas ainda não dá para entrar.
-                            for (final place in PortalPlace.values)
-                              if (place.soon case final name?)
-                                _Portal(
-                                  place: place,
-                                  rank: 'PORTAL ${place.index + 1}',
-                                  name: name,
-                                  status: 'Em breve',
-                                  mirrored: place.index.isOdd,
-                                ),
                           ],
                         ),
                       ),
@@ -157,10 +148,10 @@ class _Portal extends StatelessWidget {
     required this.name,
     required this.status,
     required this.mirrored,
-    this.exercise,
-    this.conquered = false,
-    this.open = false,
-    this.onTap,
+    required this.exercise,
+    required this.conquered,
+    required this.open,
+    required this.onTap,
   });
 
   final PortalPlace place;
@@ -168,10 +159,10 @@ class _Portal extends StatelessWidget {
   final String name;
   final String status;
   final bool mirrored;
-  final String? exercise;
+  final String exercise;
   final bool conquered;
   final bool open;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -218,14 +209,13 @@ class _Portal extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    if (exercise case final exercise?)
-                      Text(
-                        exercise,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          fontSize: 15,
-                          color: open ? Colors.white : Colors.white60,
-                        ),
+                    Text(
+                      exercise,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontSize: 15,
+                        color: open ? Colors.white : Colors.white60,
                       ),
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       status,

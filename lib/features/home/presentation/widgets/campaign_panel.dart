@@ -75,8 +75,6 @@ class _CampaignPanelState extends State<CampaignPanel> {
   @override
   Widget build(BuildContext context) {
     final index = _chosen ?? _current;
-    final place = PortalPlace.values[index];
-    if (place.soon case final name?) return _soon(index, name);
     final dungeon = Dungeon.all[index];
     final progress = _of(dungeon);
     final floors = dungeon.floors.length;
@@ -167,7 +165,7 @@ class _CampaignPanelState extends State<CampaignPanel> {
         const SizedBox(height: 10),
         PlayCaption(
           !open
-              ? 'Conquiste a ${required.name} para abrir'
+              ? 'Conquiste ${required.article} ${required.name} para abrir'
               : conquered
               ? 'Você já pode voltar quando quiser'
               : index == Dungeon.all.length - 1
@@ -188,41 +186,6 @@ class _CampaignPanelState extends State<CampaignPanel> {
     icon: const Icon(Icons.checklist, color: AppColors.ice, size: 30),
     label: 'Portais',
     onTap: () => _push(const PortalsPage()),
-  );
-
-  /// Portal que já tem lugar na campanha, mas ainda não dá para entrar.
-  Widget _soon(int index, String name) => _frame(
-    index,
-    name: name,
-    open: false,
-    bottom: [
-      SurfaceCard(
-        border: AppColors.line,
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            const Icon(Icons.lock_rounded, color: AppColors.gold, size: 26),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Em breve',
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(fontSize: 16),
-              ),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 14),
-      PlayActions(
-        left: _freeTraining,
-        main: const GameButton(title: 'TRANCADO', onTap: null),
-        right: _allPortals,
-      ),
-      const SizedBox(height: 10),
-      const PlayCaption('Este portal chega em uma próxima atualização'),
-    ],
   );
 
   /// O portal no meio, com o nome; [bottom] é o que muda em cada um.
