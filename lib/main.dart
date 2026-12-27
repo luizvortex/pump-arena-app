@@ -23,6 +23,7 @@ import 'features/face/data/device_face_camera.dart';
 import 'features/face/domain/face_camera.dart';
 import 'features/food/data/device_food_camera.dart';
 import 'features/food/domain/food_camera.dart';
+import 'features/friends/data/server_invite_alerts.dart';
 import 'features/friends/data/supabase_friend_gateway.dart';
 import 'features/friends/domain/friend_gateway.dart';
 import 'features/home/presentation/pages/home_page.dart';
@@ -42,7 +43,8 @@ void main() {
       'AIY food_V1 (Google)',
     ], await rootBundle.loadString('assets/food/LICENSE.txt'));
   });
-  final accounts = SupabaseGateway.fromEnvironment();
+  final alerts = ServerInviteAlerts.fromEnvironment();
+  final accounts = SupabaseGateway.fromEnvironment(leaving: alerts?.leave);
   runApp(
     PumpArenaApp(
       opening: true,
@@ -50,7 +52,7 @@ void main() {
       // Duelos e clãs usam o mesmo servidor e a mesma sessão da conta.
       duels: accounts == null ? null : SupabaseDuelGateway(),
       clans: accounts == null ? null : SupabaseClanGateway(),
-      friends: accounts == null ? null : SupabaseFriendGateway(),
+      friends: accounts == null ? null : SupabaseFriendGateway(alerts: alerts),
     ),
   );
 }

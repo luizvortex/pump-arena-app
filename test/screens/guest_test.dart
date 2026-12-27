@@ -13,6 +13,8 @@ import 'package:pump_arena/features/hunter/data/hunter_store.dart';
 import 'package:pump_arena/features/hunter/domain/hunter.dart';
 import 'package:pump_arena/features/reminders/domain/reminder_plan.dart';
 import 'package:pump_arena/features/reminders/domain/reminder_scheduler.dart';
+import 'package:pump_arena/features/settings/domain/legal_text.dart';
+import 'package:pump_arena/features/settings/presentation/pages/legal_page.dart';
 import 'package:pump_arena/main.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -122,6 +124,22 @@ void main() {
     final accounts = await open(tester);
     await tap(tester, find.text('Clã'));
     await shot(tester, 'cla-entrar-sem-conta');
+    // O aceite fica à vista antes de criar a conta, e cada texto abre.
+    await tap(tester, find.text('ENTRAR NA CONTA'));
+    await shot(tester, 'conta-aceite');
+    expect(find.textContaining('você aceita os termos'), findsOneWidget);
+    for (final (link, title) in [
+      ('Ler os termos', LegalText.terms.title),
+      ('Ler a privacidade', LegalText.privacy.title),
+    ]) {
+      await tap(tester, find.text(link));
+      expect(find.byType(LegalPage), findsOneWidget);
+      expect(find.text(title.toUpperCase()), findsWidgets);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+    }
+    await tester.binding.handlePopRoute();
+    await settle(tester);
     await tap(tester, button);
     expect(accounts.user!.guest, isTrue);
     expect(find.text('JUNTE-SE A UM CLÃ'), findsOneWidget);

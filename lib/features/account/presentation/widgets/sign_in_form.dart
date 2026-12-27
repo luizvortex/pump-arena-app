@@ -7,6 +7,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/widgets/game_button.dart';
 import '../../../../core/widgets/game_page.dart';
+import '../../../settings/domain/legal_text.dart';
+import '../../../settings/presentation/pages/legal_page.dart';
 import '../../domain/account.dart';
 import '../../domain/account_gateway.dart';
 import '../pages/account_page.dart';
@@ -83,6 +85,12 @@ class _SignInFormState extends State<SignInForm> {
     if (mounted) await Navigator.of(context).maybePop();
   });
 
+  void _read(LegalText legal) => unawaited(
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => LegalPage(legal))),
+  );
+
   Future<void> _confirm() => _run(() async {
     // Mantém o progresso à mostra: a tela muda quando a conta responde.
     await widget.account.confirm(_sentTo!, _code.text);
@@ -144,7 +152,26 @@ class _SignInFormState extends State<SignInForm> {
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13),
       ),
     ],
-    const SizedBox(height: 20),
+    const SizedBox(height: 12),
+    Text(
+      'Ao entrar, você aceita os termos de uso e a política de privacidade.',
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13),
+    ),
+    Wrap(
+      alignment: WrapAlignment.center,
+      children: [
+        TextButton(
+          onPressed: () => _read(LegalText.terms),
+          child: const Text('Ler os termos'),
+        ),
+        TextButton(
+          onPressed: () => _read(LegalText.privacy),
+          child: const Text('Ler a privacidade'),
+        ),
+      ],
+    ),
+    const SizedBox(height: 12),
     const TileRow([
       HintTile(Icons.key_off_outlined, 'Sem senha para lembrar'),
       HintTile(Icons.phone_android, 'Seu progresso em qualquer celular'),

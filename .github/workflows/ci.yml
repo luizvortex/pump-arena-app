@@ -43,6 +43,7 @@ jobs:
           --dart-define=SUPABASE_URL=https://iazrqvlpixvisfmkyesj.supabase.co
           --dart-define=SUPABASE_KEY=sb_publishable_DhB9IGcmCLrNiEOpBgimOA_Gd2gzeBe
           --dart-define=GUEST_ACCOUNTS=true
+          $([ -f firebase_app.json ] && echo --dart-define-from-file=firebase_app.json)
       - uses: actions/upload-artifact@v4
         with:
           name: pump-arena-debug-apk

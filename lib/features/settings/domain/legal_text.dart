@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../friends/data/server_invite_alerts.dart';
+
 typedef LegalSection = ({String title, List<String> lines});
 
 /// Política de privacidade e termos de uso.
@@ -123,6 +125,10 @@ class LegalText {
           'A leitura da câmera usa o ML Kit, do Google, dentro do celular. O '
               'ML Kit pode enviar ao Google dados técnicos, como modelo do '
               'aparelho e desempenho da leitura. As imagens não vão.',
+          if (ServerInviteAlerts.configured)
+            'Os avisos de convite com o app fechado passam pelo Firebase, do '
+                'Google. O servidor guarda um endereço deste celular, e o '
+                'aviso leva o nome de quem convidou e o tipo de partida.',
           'O app não tem anúncios.',
         ],
       ),
@@ -133,9 +139,11 @@ class LegalText {
               'rosto ou do prato.',
           'Notificações: só para os lembretes que você ligar. Eles são '
               'criados no próprio celular.',
+          if (ServerInviteAlerts.configured)
+            'Os avisos de convite também usam as notificações, e você pode '
+                'desligar só eles nos ajustes do Android.',
           'Internet: para a conta, os duelos, os amigos e o clã.',
-          'O Android pode mostrar também o microfone, porque a peça que abre '
-              'a câmera pede essa permissão. O app não usa o microfone.',
+          'O app não pede nem usa o microfone.',
         ],
       ),
       (

@@ -1,8 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// A chave da loja fica só no computador de quem publica: android/key.properties,
+// que o git ignora. Ver docs/PUBLICAR_NA_LOJA.md.
+val storeKey = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
 }
 
 android {
@@ -22,21 +31,30 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Não muda nunca mais depois da primeira publicação.
         applicationId = "com.mpdevelop.pump_arena"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (!storeKey.isEmpty) {
+            create("store") {
+                storeFile = rootProject.file(storeKey.getProperty("storeFile"))
+                storePassword = storeKey.getProperty("storePassword")
+                keyAlias = storeKey.getProperty("keyAlias")
+                keyPassword = storeKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Sem a chave da loja, sai assinado como teste, e a loja recusa.
+            signingConfig = signingConfigs.findByName("store")
+                ?: signingConfigs.getByName("debug")
         }
     }
 }

@@ -7,7 +7,9 @@ projeto. Sem isso, o app segue funcionando só no aparelho.
    duelo ao vivo; `ranqueada` e `ranqueada_modos` cuidam de runas, fôlego e prêmios; `cla`,
    dos clãs; `correcoes`, de acertos nos duelos. Os testes das regras são os de `tests/`,
    sempre em um Postgres vazio. `amigos` cuida de amigos e salas de 1x1 e 2x2; `guerra`, das
-   guerras de clãs; `busca`, do 2x2 com desconhecidos; `temporadas`, da classificação do mês.
+   guerras de clãs; `busca`, do 2x2 com desconhecidos; `temporadas`, da classificação do mês;
+   `avisos`, do aviso de convite com o app fechado, que precisa também da função
+   `functions/avisa-convite` e do segredo `FIREBASE_SERVICE_ACCOUNT` (`docs/PUBLICAR_NA_LOJA.md`).
 2. Em Authentication, no modelo dos e-mails "Magic Link" e "Confirm signup", mostrar o
    código com `{{ .Token }}`; o app não usa o link. O código tem 6 números.
 3. Configurar um envio de e-mail próprio (SMTP): o do Supabase é só para testes.

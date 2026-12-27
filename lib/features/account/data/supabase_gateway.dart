@@ -8,7 +8,7 @@ import '../domain/save_data.dart';
 
 /// Conta no Supabase. As regras de acesso ficam em supabase/migrations.
 class SupabaseGateway implements AccountGateway {
-  SupabaseGateway._(this._url, this._key);
+  SupabaseGateway._(this._url, this._key, this._leaving);
 
   static const _envUrl = String.fromEnvironment('SUPABASE_URL');
   static const _envKey = String.fromEnvironment('SUPABASE_KEY');
@@ -16,14 +16,17 @@ class SupabaseGateway implements AccountGateway {
   static const _guests = bool.fromEnvironment('GUEST_ACCOUNTS');
 
   /// Nulo enquanto o projeto não estiver configurado: o app segue sem conta.
-  static AccountGateway? fromEnvironment() => _envUrl.isEmpty || _envKey.isEmpty
+  /// [leaving] roda antes de a conta sair, ainda com a sessão aberta.
+  static AccountGateway? fromEnvironment({Future<void> Function()? leaving}) =>
+      _envUrl.isEmpty || _envKey.isEmpty
       ? null
-      : SupabaseGateway._(_envUrl, _envKey);
+      : SupabaseGateway._(_envUrl, _envKey, leaving);
 
   final String _url;
 
   /// Chave pública: quem protege os dados são as regras do banco.
   final String _key;
+  final Future<void> Function()? _leaving;
   SupabaseClient? _client;
   Future<Supabase>? _starting;
 
@@ -77,6 +80,7 @@ class SupabaseGateway implements AccountGateway {
 
   @override
   Future<void> signOut() async {
+    await _leaving?.call();
     try {
       await _client?.auth.signOut();
     } on Object {

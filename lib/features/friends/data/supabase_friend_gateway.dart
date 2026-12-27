@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../duel/data/supabase_duel_gateway.dart';
@@ -6,17 +8,23 @@ import '../../duel/domain/duel_gateway.dart';
 import '../../pose/domain/exercise.dart';
 import '../domain/friend_gateway.dart';
 import '../domain/friends.dart';
+import '../domain/invite_alerts.dart';
 
 /// Amigos e salas no Supabase. As regras ficam em supabase/migrations.
 class SupabaseFriendGateway implements FriendGateway {
   SupabaseFriendGateway({
     DuelRpc rpc = SupabaseDuelGateway.supabase,
     DateTime Function()? now,
+    InviteAlerts? alerts,
   }) : _rpc = rpc,
+       _alerts = alerts,
        _now = now ?? DateTime.now;
 
   final DuelRpc _rpc;
   final DateTime Function() _now;
+
+  /// Nulo enquanto não há avisos com o app fechado.
+  final InviteAlerts? _alerts;
 
   // Quanto o servidor está adiantado, pela resposta mais rápida desta sala.
   String? _timed;
@@ -24,9 +32,14 @@ class SupabaseFriendGateway implements FriendGateway {
   Duration _ahead = Duration.zero;
 
   @override
-  Future<Friends> home(DuelCard card) => _ask('friend_home', {
-    'card': card.toJson(),
-  }, (reply) => Friends.fromJson(reply! as Map<String, Object?>));
+  Future<Friends> home(DuelCard card) async {
+    final home = await _ask('friend_home', {
+      'card': card.toJson(),
+    }, (reply) => Friends.fromJson(reply! as Map<String, Object?>));
+    // Só quem abre a lista de amigos é perguntado sobre os avisos.
+    if (_alerts case final alerts?) unawaited(alerts.join());
+    return home;
+  }
 
   @override
   Future<FriendPulse> pulse() => _ask(
@@ -80,8 +93,11 @@ class SupabaseFriendGateway implements FriendGateway {
   Future<void> leave() => _ask('room_leave', const {}, (_) {});
 
   @override
-  Future<Room> invite(String friend) =>
-      _inside('room_invite', {'friend': friend});
+  Future<Room> invite(String friend) async {
+    final room = await _inside('room_invite', {'friend': friend});
+    if (_alerts case final alerts?) unawaited(alerts.send());
+    return room;
+  }
 
   @override
   Future<Room> move(int seat) => _inside('room_move', {'seat': seat});

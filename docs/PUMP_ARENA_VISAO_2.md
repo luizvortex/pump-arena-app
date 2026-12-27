@@ -907,11 +907,10 @@ Os dois textos são **rascunhos e ainda não passaram por revisão jurídica**. 
   provisória), base legal, prazos de resposta, foro e data de vigência.
 - Pôr a política também em um endereço na internet: as lojas pedem o link. Se houver
   cadastro, elas pedem ainda um caminho para apagar a conta fora do app.
-- Mostrar os textos e pedir o aceite antes de criar a conta; hoje eles só estão em
-  Configurações.
+- ✅ A tela de entrar diz que a pessoa aceita os dois textos e abre cada um.
 - Preencher as declarações de dados das lojas, contando o ML Kit, que envia ao Google dados
   técnicos do aparelho e do desempenho, sem as imagens.
-- Tirar a permissão de microfone que a peça da câmera acrescenta no Android: o app não usa.
+- ✅ A permissão de microfone que a peça da câmera acrescentava saiu.
 - Conferir no projeto do Supabase por quanto tempo ficam registros de acesso e cópias de
   segurança depois de apagar a conta. O serviço que enviará os e-mails entra no texto.
 
@@ -1061,7 +1060,9 @@ testar com celulares de verdade. Abre pelo botão Amigos da tela Jogar e precisa
   servidor junta quem procura o mesmo exercício. Quem chegou junto joga no mesmo time, e quem foi
   bloqueado nunca é juntado. Com 4 pessoas a partida começa sozinha em 12 segundos.
 - A sala continua aberta para a revanche.
-- Depois: aviso com o app fechado.
+- **Aviso com o app fechado** 💡: programado, mas **desligado** até existir um projeto no
+  Firebase (passo a passo em `docs/PUBLICAR_NA_LOJA.md`). Só avisa quem está com o app fechado
+  e aceitou notificações, no máximo uma vez por minuto para cada amigo que convida.
 
 # 11.3 Torre ranqueada 🎯
 
